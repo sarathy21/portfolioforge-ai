@@ -940,7 +940,7 @@ app.delete('/api/resumes/:resumeId', requireAuth, async (req: Request, res: Resp
   }
 });
 
-const server = app.listen(port, () => {
+const server = app.listen(port as number, '0.0.0.0', () => {
   console.log(`Backend server is running on port ${port}`);
 });
 

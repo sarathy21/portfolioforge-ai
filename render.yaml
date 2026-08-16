@@ -1,7 +1,7 @@
 services:
   - type: web
     name: portfolioforge-frontend
-    env: node
+    runtime: node
     rootDir: frontend
     buildCommand: npm install && npm run build
     startCommand: npm start
@@ -15,7 +15,7 @@ services:
 
   - type: web
     name: portfolioforge-backend
-    env: node
+    runtime: node
     rootDir: backend
     buildCommand: npm install && npx tsc
     startCommand: node dist/index.js
