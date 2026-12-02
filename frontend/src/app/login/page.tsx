@@ -1,16 +1,15 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
+import { formatSignInError } from '@/lib/login-guard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 export default function LoginPage() {
-  const router = useRouter();
   const { data: session } = authClient.useSession();
 
   const [email, setEmail] = useState('');
@@ -19,14 +18,24 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Synchronous lock to prevent concurrent requests on rapid clicks / Enter presses
+  const isSubmittingRef = useRef(false);
+  const hasRedirectedRef = useRef(false);
+
   useEffect(() => {
-    if (session?.user) {
-      router.replace('/dashboard');
+    if (session?.user && !hasRedirectedRef.current && !isSubmittingRef.current) {
+      hasRedirectedRef.current = true;
+      window.location.assign('/dashboard');
     }
-  }, [session, router]);
+  }, [session]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (isSubmittingRef.current || loading || hasRedirectedRef.current) {
+      return;
+    }
+
     setError(null);
 
     if (!email.trim() || !password) {
@@ -34,7 +43,9 @@ export default function LoginPage() {
       return;
     }
 
+    isSubmittingRef.current = true;
     setLoading(true);
+
     try {
       const { error: signInError } = await authClient.signIn.email({
         email: email.trim(),
@@ -42,15 +53,19 @@ export default function LoginPage() {
       });
 
       if (signInError) {
-        setError(signInError.message || 'Invalid email or password.');
+        setError(formatSignInError(signInError));
+        isSubmittingRef.current = false;
+        setLoading(false);
         return;
       }
 
-      router.push('/dashboard');
-      router.refresh();
-    } catch (err: any) {
-      setError(err?.message || 'Unable to sign in. Please try again.');
-    } finally {
+      if (!hasRedirectedRef.current) {
+        hasRedirectedRef.current = true;
+        window.location.assign('/dashboard');
+      }
+    } catch (err: unknown) {
+      setError(formatSignInError(err));
+      isSubmittingRef.current = false;
       setLoading(false);
     }
   };
@@ -132,10 +147,17 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-[#4F46E5] hover:bg-[#4338CA] text-white"
+              aria-busy={loading}
+              className="w-full bg-[#4F46E5] hover:bg-[#4338CA] text-white disabled:opacity-70"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-              Sign In
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                  Signing in...
+                </>
+              ) : (
+                'Sign In'
+              )}
             </Button>
           </form>
         </div>

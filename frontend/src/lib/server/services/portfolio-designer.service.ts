@@ -1,9 +1,10 @@
+import type OpenAI from 'openai';
 import { PortfolioSpecification, PortfolioSpecificationSchema } from '../schemas/portfolio-specification.schema';
 import { ResumeAnalysis } from './nemotron.service';
-import { createNvidiaChatCompletion, setNvidiaClientForTest } from './ai-client';
+import { AiChatClient, createAiChatCompletion, setNvidiaClientForTest } from './ai-client';
 
 // For unit testing dependency injection
-export function setOpenAIClientForTest(client: any) {
+export function setOpenAIClientForTest(client: AiChatClient | null) {
   setNvidiaClientForTest(client);
 }
 
@@ -198,55 +199,62 @@ This is an example of the STRUCTURE.
 
 Do not copy the project name unless it actually exists in the supplied ResumeAnalysis.`;
 
-async function callDesignerAPI(messages: any[]): Promise<any> {
-  const completion = await createNvidiaChatCompletion({
-    messages,
-    temperature: 0,
-    max_tokens: 2048,
-    tools: [
-      {
-        type: "function",
+async function callDesignerAPI(
+  messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[]
+): Promise<Record<string, unknown>> {
+  const { completion, provider, model } = await createAiChatCompletion(
+    {
+      messages,
+      temperature: 0,
+      max_tokens: 2048,
+      tools: [
+        {
+          type: 'function',
+          function: {
+            name: 'design_portfolio',
+            description: 'Design the portfolio presentation structure.',
+            parameters: EXPLICIT_TOOL_PARAMETERS,
+          },
+        },
+      ],
+      tool_choice: {
+        type: 'function',
         function: {
-          name: "design_portfolio",
-          description: "Design the portfolio presentation structure.",
-          parameters: EXPLICIT_TOOL_PARAMETERS
-        }
-      }
-    ],
-    tool_choice: {
-      type: "function",
-      function: {
-        name: "design_portfolio"
-      }
+          name: 'design_portfolio',
+        },
+      },
+    },
+    {
+      timeoutMs: 12000,
+      totalBudgetMs: 36000,
+      maxNvidiaAttempts: 2,
+      allowGroqFallback: true,
     }
-  }, 20000, 1);
-  
+  );
+
   const toolCalls = completion.choices[0]?.message?.tool_calls;
   if (!toolCalls || toolCalls.length === 0) {
-    throw new Error('Nemotron did not return structured portfolio data');
+    throw new Error(`${provider}/${model} did not return structured portfolio data`);
   }
 
-  const designCall = toolCalls.find((call) => call.type === 'function' && call.function.name === 'design_portfolio');
+  const designCall = toolCalls.find(
+    (call) => call.type === 'function' && call.function.name === 'design_portfolio'
+  );
   if (!designCall || designCall.type !== 'function') {
-    throw new Error('Nemotron did not return structured portfolio data');
+    throw new Error(`${provider}/${model} did not return structured portfolio data`);
   }
 
-  /* Temporary Debugging
-  console.log({
-    toolName: designCall.function.name,
-    argumentType: typeof designCall.function.arguments,
-    argumentKeys: Object.keys(JSON.parse(designCall.function.arguments || "{}")),
-    rawArgumentLength: designCall.function.arguments?.length
-  });
-  */
-
-  let parsedJson;
+  let parsedJson: Record<string, unknown>;
   try {
-    parsedJson = JSON.parse(designCall.function.arguments);
-  } catch (error: any) {
-    throw new Error('Failed to parse model tool arguments as JSON: ' + error.message);
+    parsedJson = JSON.parse(designCall.function.arguments) as Record<string, unknown>;
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Failed to parse ${provider}/${model} tool arguments as JSON: ${message}`
+    );
   }
 
+  console.log(`[PortfolioDesigner] provider=${provider} model=${model} status=parsed`);
   return parsedJson;
 }
 
@@ -272,9 +280,7 @@ function buildFallbackSpecification(
   preferences?: { template?: string; direction?: string }
 ): PortfolioSpecification {
   const validTemplates = ['modern-developer', 'professional', 'minimal'] as const;
-  const chosenTemplate = validTemplates.includes(preferences?.template as any)
-    ? (preferences!.template as (typeof validTemplates)[number])
-    : 'modern-developer';
+  const chosenTemplate = validTemplates.find((t) => t === preferences?.template) ?? 'modern-developer';
 
   const isMinimal = chosenTemplate === 'minimal';
   const candidateType =
@@ -315,7 +321,7 @@ export async function designPortfolio(
 
   const finalSystemPrompt = SYSTEM_PROMPT.replace('{OVERRIDE_RULES}', overrideRules);
 
-  const messages = [
+  const messages: OpenAI.Chat.Completions.ChatCompletionMessageParam[] = [
     { role: 'system', content: finalSystemPrompt },
     { role: 'user', content: `Design a portfolio presentation for this candidate.\n\nResumeAnalysis:\n\n${JSON.stringify(analysis, null, 2)}` }
   ];
@@ -373,8 +379,9 @@ export async function designPortfolio(
 
     console.warn('[PortfolioDesigner] AI output failed schema validation; using deterministic fallback:', parseResult.error.message);
     return buildFallbackSpecification(analysis, preferences);
-  } catch (error: any) {
-    console.warn('[PortfolioDesigner] AI call failed or timed out; using deterministic fallback:', error?.message || error);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn('[PortfolioDesigner] AI call failed or timed out; using deterministic fallback:', message);
     return buildFallbackSpecification(analysis, preferences);
   }
 }

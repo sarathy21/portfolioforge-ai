@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createNvidiaChatCompletion } from './ai-client';
+import { createAiChatCompletion } from './ai-client';
 
 // Zod Schema for ResumeAnalysis
 export const ResumeAnalysisSchema = z.object({
@@ -185,66 +185,88 @@ Do not provide a normal prose response.
 The output will be used to generate a personalized portfolio.`;
 
 export async function analyzeResume(text: string): Promise<ResumeAnalysis> {
-  let completion;
-  try {
-    completion = await createNvidiaChatCompletion({
-      messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: `Extract the structured information from this resume:\n\n--- RESUME START ---\n${text}\n--- RESUME END ---` }
-      ],
-      temperature: 0,
-      max_tokens: 4096,
-      tools: [
-        {
-          type: "function",
-          function: {
-            name: "extract_resume",
-            description: "Extract structured information from the supplied resume without inventing information.",
-            parameters: RESUME_ANALYSIS_JSON_SCHEMA as any
-          }
-        }
-      ],
-      tool_choice: {
-        type: "function",
-        function: {
-          name: "extract_resume"
-        }
-      }
-    });
-  } catch (error: any) {
-    throw new Error('OpenAI API request failed: ' + error.message);
+  if (!text || !text.trim()) {
+    throw new Error('Resume text is empty');
   }
 
+  let result;
+  try {
+    result = await createAiChatCompletion(
+      {
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          {
+            role: 'user',
+            content: `Extract the structured information from this resume:\n\n--- RESUME START ---\n${text}\n--- RESUME END ---`,
+          },
+        ],
+        temperature: 0,
+        max_tokens: 4096,
+        tools: [
+          {
+            type: 'function',
+            function: {
+              name: 'extract_resume',
+              description:
+                'Extract structured information from the supplied resume without inventing information.',
+              parameters: RESUME_ANALYSIS_JSON_SCHEMA as Record<string, unknown>,
+            },
+          },
+        ],
+        tool_choice: {
+          type: 'function',
+          function: {
+            name: 'extract_resume',
+          },
+        },
+      },
+      {
+        timeoutMs: 16000,
+        totalBudgetMs: 46000,
+        maxNvidiaAttempts: 2,
+        allowGroqFallback: true,
+      }
+    );
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(`Resume analysis AI request failed: ${message}`);
+  }
+
+  const { completion, provider, model } = result;
   const toolCalls = completion.choices[0]?.message?.tool_calls;
   if (!toolCalls || toolCalls.length === 0) {
-    throw new Error('Nemotron did not return structured resume data');
+    throw new Error(`${provider}/${model} did not return structured resume data`);
   }
 
-  const extractCall = toolCalls.find((call) => call.type === 'function' && call.function.name === 'extract_resume');
+  const extractCall = toolCalls.find(
+    (call) => call.type === 'function' && call.function.name === 'extract_resume'
+  );
   if (!extractCall || extractCall.type !== 'function') {
-    throw new Error('Nemotron did not return structured resume data');
+    throw new Error(`${provider}/${model} did not return structured resume data`);
   }
 
-  // Debug Output
-  console.log("Tool call exists:", !!extractCall);
-  console.log("Tool function name:", extractCall.function.name);
-
-  let parsedJson;
+  let parsedJson: unknown;
   try {
     parsedJson = JSON.parse(extractCall.function.arguments);
-  } catch (error: any) {
-    throw new Error('Failed to parse model tool arguments as JSON: ' + error.message);
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Failed to parse ${provider}/${model} tool arguments as JSON: ${message}`
+    );
   }
 
-  // Debug Output
-  console.log("Nemotron response keys:", Object.keys(parsedJson));
-
-  // Validate strictly against the Zod schema
+  // Validate strictly against the Zod schema before saving
   const parseResult = ResumeAnalysisSchema.safeParse(parsedJson);
-  
+
   if (!parseResult.success) {
-    throw new Error('Model output failed schema validation: ' + parseResult.error.message);
+    throw new Error(
+      `${provider}/${model} output failed schema validation: ${parseResult.error.message}`
+    );
   }
+
+  console.log(
+    `[ResumeAnalysis] provider=${provider} model=${model} keys=${Object.keys(parseResult.data).join(',')}`
+  );
 
   return parseResult.data;
 }
