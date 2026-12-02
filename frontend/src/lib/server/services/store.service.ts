@@ -56,7 +56,7 @@ async function readJsonFromS3<T>(filename: string, fallback: T): Promise<T> {
     const res = await getS3Client().send(
       new GetObjectCommand({
         Bucket: getBucketName(),
-        Key: `data/${filename}`,
+        Key: `resumes/_data/${filename}`,
       })
     );
     if (!res.Body) return fallback;
@@ -66,7 +66,7 @@ async function readJsonFromS3<T>(filename: string, fallback: T): Promise<T> {
     if (err?.name === 'NoSuchKey' || err?.$metadata?.httpStatusCode === 404) {
       return fallback;
     }
-    console.error(`Error reading data/${filename} from S3:`, err?.message || err);
+    console.error(`Error reading resumes/_data/${filename} from S3:`, err?.message || err);
     return fallback;
   }
 }
@@ -75,7 +75,7 @@ async function writeJsonToS3<T>(filename: string, data: T): Promise<void> {
   await getS3Client().send(
     new PutObjectCommand({
       Bucket: getBucketName(),
-      Key: `data/${filename}`,
+      Key: `resumes/_data/${filename}`,
       Body: JSON.stringify(data, null, 2),
       ContentType: 'application/json',
     })
