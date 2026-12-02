@@ -1,10 +1,10 @@
 import { PortfolioSpecification, PortfolioSpecificationSchema } from '../schemas/portfolio-specification.schema';
 import { ResumeAnalysis } from './nemotron.service';
-import { createNvidiaChatCompletion } from './ai-client';
+import { createNvidiaChatCompletion, setNvidiaClientForTest } from './ai-client';
 
 // For unit testing dependency injection
 export function setOpenAIClientForTest(client: any) {
-  openaiInstance = client;
+  setNvidiaClientForTest(client);
 }
 
 const EXPLICIT_TOOL_PARAMETERS = {

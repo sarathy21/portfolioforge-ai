@@ -4,6 +4,10 @@ export const DEFAULT_NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 
 let openaiInstance: OpenAI | null = null;
 
+export function setNvidiaClientForTest(client: any): void {
+  openaiInstance = client;
+}
+
 export function getNvidiaClient(): OpenAI {
   if (!openaiInstance) {
     if (!process.env.NVIDIA_API_KEY) {
