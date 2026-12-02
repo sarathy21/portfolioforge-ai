@@ -46,12 +46,12 @@ export default function ReviewStep({ analysis, onContinue }: ReviewStepProps) {
         {/* Profile */}
         <section>
           <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3">Profile</h4>
-          <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-2">
-            {p.name && <div className="flex"><span className="w-24 text-[12px] text-slate-500">Name</span><span className="text-[13px] font-medium text-slate-900">{p.name}</span></div>}
-            {p.email && <div className="flex"><span className="w-24 text-[12px] text-slate-500">Email</span><span className="text-[13px] text-slate-700">{p.email}</span></div>}
-            {p.location && <div className="flex"><span className="w-24 text-[12px] text-slate-500">Location</span><span className="text-[13px] text-slate-700">{p.location}</span></div>}
-            {prof.headline && <div className="flex mt-2 pt-2 border-t border-slate-100"><span className="w-24 text-[12px] text-slate-500">Headline</span><span className="text-[13px] text-slate-700 leading-relaxed">{prof.headline}</span></div>}
-            {prof.summary && <div className="flex mt-2 pt-2 border-t border-slate-100"><span className="w-24 text-[12px] text-slate-500">Summary</span><span className="text-[13px] text-slate-700 leading-relaxed line-clamp-3">{prof.summary}</span></div>}
+          <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-2.5">
+            {p.name && <div className="flex items-baseline gap-4"><span className="w-24 shrink-0 text-[12px] text-slate-500">Name</span><span className="text-[13px] font-medium text-slate-900 flex-1 min-w-0">{p.name}</span></div>}
+            {p.email && <div className="flex items-baseline gap-4"><span className="w-24 shrink-0 text-[12px] text-slate-500">Email</span><span className="text-[13px] text-slate-700 flex-1 min-w-0 break-all">{p.email}</span></div>}
+            {p.location && <div className="flex items-baseline gap-4"><span className="w-24 shrink-0 text-[12px] text-slate-500">Location</span><span className="text-[13px] text-slate-700 flex-1 min-w-0">{p.location}</span></div>}
+            {prof.headline && <div className="flex items-baseline gap-4 mt-2 pt-2.5 border-t border-slate-100"><span className="w-24 shrink-0 text-[12px] text-slate-500">Headline</span><span className="text-[13px] text-slate-700 leading-relaxed flex-1 min-w-0">{prof.headline}</span></div>}
+            {prof.summary && <div className="flex items-start gap-4 mt-2 pt-2.5 border-t border-slate-100"><span className="w-24 shrink-0 text-[12px] text-slate-500 pt-0.5">Summary</span><span className="text-[13px] text-slate-700 leading-relaxed line-clamp-3 flex-1 min-w-0">{prof.summary}</span></div>}
           </div>
         </section>
 

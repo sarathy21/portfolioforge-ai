@@ -280,7 +280,20 @@ export async function designPortfolio(
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       parsedJson = await callDesignerAPI(messages);
-      
+
+      // Coerce stringified nested fields (some models serialize nested objects/arrays as JSON strings)
+      if (parsedJson && typeof parsedJson === 'object') {
+        for (const key of ['theme', 'sections', 'featuredProjects', 'layout']) {
+          if (typeof parsedJson[key] === 'string') {
+            try {
+              parsedJson[key] = JSON.parse(parsedJson[key]);
+            } catch {
+              // leave as-is for Zod validation or retry
+            }
+          }
+        }
+      }
+
       const parseResult = PortfolioSpecificationSchema.safeParse(parsedJson);
       
       if (!parseResult.success) {

@@ -50,12 +50,12 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
 
   return (
     <Dialog open={open} onOpenChange={(val) => !val && handleClose()}>
-      <DialogContent className="sm:max-w-[850px] p-0 overflow-hidden bg-white border-0 shadow-2xl rounded-xl">
-        <div className="flex flex-col md:flex-row min-h-[500px]">
+      <DialogContent className="sm:max-w-[850px] max-h-[90vh] flex flex-col p-0 overflow-hidden bg-white border-0 shadow-2xl rounded-xl">
+        <div className="flex flex-col md:flex-row flex-1 min-h-[500px] max-h-[90vh] overflow-hidden">
           
           <CreateProgress currentStep={step} />
 
-          <div className="flex-1 relative flex flex-col">
+          <div className="flex-1 relative flex flex-col min-h-0 overflow-hidden">
             {/* Close Button */}
             {(step !== 'analysis' && step !== 'generating') && (
               <button 
@@ -67,7 +67,7 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
               </button>
             )}
 
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 overflow-y-auto min-h-0">
               {step === 'source' && (
                 <SourceStep 
                   resumes={resumes}
