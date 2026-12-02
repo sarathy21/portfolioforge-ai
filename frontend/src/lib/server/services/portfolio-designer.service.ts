@@ -202,7 +202,7 @@ async function callDesignerAPI(messages: any[]): Promise<any> {
   const completion = await createNvidiaChatCompletion({
     messages,
     temperature: 0,
-    max_tokens: 1024,
+    max_tokens: 2048,
     tools: [
       {
         type: "function",
@@ -281,17 +281,34 @@ export async function designPortfolio(
     try {
       parsedJson = await callDesignerAPI(messages);
 
-      // Coerce stringified nested fields (some models serialize nested objects/arrays as JSON strings)
+      // Coerce stringified nested fields and fill safe defaults if the model omits optional-looking fields
       if (parsedJson && typeof parsedJson === 'object') {
         for (const key of ['theme', 'sections', 'featuredProjects', 'layout']) {
           if (typeof parsedJson[key] === 'string') {
             try {
               parsedJson[key] = JSON.parse(parsedJson[key]);
             } catch {
-              // leave as-is for Zod validation or retry
+              // leave as-is for Zod validation or default fallback
             }
           }
         }
+
+        if (!parsedJson.theme || typeof parsedJson.theme !== 'object') {
+          parsedJson.theme = { mode: 'dark', accent: 'purple' };
+        }
+        if (!Array.isArray(parsedJson.featuredProjects)) {
+          parsedJson.featuredProjects = (analysis.projects || []).slice(0, 3).map((p) => p.name);
+        }
+        const defaultLayout = {
+          hero: 'centered',
+          skills: 'grouped',
+          projects: 'grid',
+          education: 'timeline',
+        };
+        parsedJson.layout =
+          parsedJson.layout && typeof parsedJson.layout === 'object'
+            ? { ...defaultLayout, ...parsedJson.layout }
+            : defaultLayout;
       }
 
       const parseResult = PortfolioSpecificationSchema.safeParse(parsedJson);
