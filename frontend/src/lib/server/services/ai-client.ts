@@ -39,14 +39,16 @@ function isTransientAiError(err: any): boolean {
 
 export async function createNvidiaChatCompletion(
   params: Omit<OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming, 'model'>,
-  timeoutMs = 35000
+  timeoutMs = 22000,
+  maxAttempts = 2
 ): Promise<OpenAI.Chat.Completions.ChatCompletion> {
   const client = getNvidiaClient();
   const primaryModel = process.env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL;
-  const modelsToTry =
+  const candidateModels =
     primaryModel === FALLBACK_NVIDIA_MODEL
       ? [primaryModel]
       : [primaryModel, FALLBACK_NVIDIA_MODEL];
+  const modelsToTry = candidateModels.slice(0, Math.max(1, maxAttempts));
 
   let lastError: any;
   for (let i = 0; i < modelsToTry.length; i++) {
@@ -61,7 +63,7 @@ export async function createNvidiaChatCompletion(
       if (!isTransientAiError(err) || i === modelsToTry.length - 1) {
         throw err;
       }
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 800));
     }
   }
   throw lastError;

@@ -219,7 +219,7 @@ async function callDesignerAPI(messages: any[]): Promise<any> {
         name: "design_portfolio"
       }
     }
-  });
+  }, 20000, 1);
   
   const toolCalls = completion.choices[0]?.message?.tool_calls;
   if (!toolCalls || toolCalls.length === 0) {
@@ -250,6 +250,54 @@ async function callDesignerAPI(messages: any[]): Promise<any> {
   return parsedJson;
 }
 
+function buildDefaultSections(analysis: ResumeAnalysis) {
+  return [
+    { id: 'hero' as const, enabled: true, priority: 1 },
+    { id: 'about' as const, enabled: !!analysis.professional?.summary, priority: 2 },
+    { id: 'skills' as const, enabled: (analysis.skills || []).length > 0, priority: 3 },
+    { id: 'projects' as const, enabled: (analysis.projects || []).length > 0, priority: 4 },
+    { id: 'experience' as const, enabled: (analysis.experience || []).length > 0, priority: 5 },
+    { id: 'education' as const, enabled: (analysis.education || []).length > 0, priority: 6 },
+    { id: 'certifications' as const, enabled: (analysis.certifications || []).length > 0, priority: 7 },
+    {
+      id: 'contact' as const,
+      enabled: !!(analysis.personal?.email || analysis.personal?.linkedin || analysis.personal?.github || analysis.personal?.website),
+      priority: 8,
+    },
+  ];
+}
+
+function buildFallbackSpecification(
+  analysis: ResumeAnalysis,
+  preferences?: { template?: string; direction?: string }
+): PortfolioSpecification {
+  const validTemplates = ['modern-developer', 'professional', 'minimal'] as const;
+  const chosenTemplate = validTemplates.includes(preferences?.template as any)
+    ? (preferences!.template as (typeof validTemplates)[number])
+    : 'modern-developer';
+
+  const isMinimal = chosenTemplate === 'minimal';
+  const candidateType =
+    (analysis.experience || []).length > 0 ? 'experienced' : 'fresher';
+
+  return {
+    candidateType,
+    template: chosenTemplate,
+    theme: {
+      mode: isMinimal ? 'light' : 'dark',
+      accent: chosenTemplate === 'professional' ? 'blue' : 'purple',
+    },
+    sections: buildDefaultSections(analysis),
+    featuredProjects: (analysis.projects || []).slice(0, 3).map((p) => p.name),
+    layout: {
+      hero: 'centered',
+      skills: 'grouped',
+      projects: 'grid',
+      education: 'timeline',
+    },
+  };
+}
+
 export async function designPortfolio(
   analysis: ResumeAnalysis,
   preferences?: { template?: string; direction?: string }
@@ -267,99 +315,66 @@ export async function designPortfolio(
 
   const finalSystemPrompt = SYSTEM_PROMPT.replace('{OVERRIDE_RULES}', overrideRules);
 
-  let messages = [
+  const messages = [
     { role: 'system', content: finalSystemPrompt },
     { role: 'user', content: `Design a portfolio presentation for this candidate.\n\nResumeAnalysis:\n\n${JSON.stringify(analysis, null, 2)}` }
   ];
 
-  let parsedJson;
-  let validationError: Error | null = null;
-  let spec: PortfolioSpecification | null = null;
+  const existingProjectNames = new Set((analysis.projects || []).map(p => p.name));
 
-  // Maximum 2 attempts (1 initial + 1 retry)
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try {
-      parsedJson = await callDesignerAPI(messages);
+  // Single bounded AI call (20s) + deterministic normalization/fallback so Vercel 60s limit is never exceeded
+  try {
+    const parsedJson = await callDesignerAPI(messages);
 
-      // Coerce stringified nested fields and fill safe defaults if the model omits optional-looking fields
-      if (parsedJson && typeof parsedJson === 'object') {
-        for (const key of ['theme', 'sections', 'featuredProjects', 'layout']) {
-          if (typeof parsedJson[key] === 'string') {
-            try {
-              parsedJson[key] = JSON.parse(parsedJson[key]);
-            } catch {
-              // leave as-is for Zod validation or default fallback
-            }
+    if (parsedJson && typeof parsedJson === 'object') {
+      for (const key of ['theme', 'sections', 'featuredProjects', 'layout']) {
+        if (typeof parsedJson[key] === 'string') {
+          try {
+            parsedJson[key] = JSON.parse(parsedJson[key]);
+          } catch {
+            // leave as-is for default fallback below
           }
         }
-
-        if (!parsedJson.theme || typeof parsedJson.theme !== 'object') {
-          parsedJson.theme = { mode: 'dark', accent: 'purple' };
-        }
-        if (!Array.isArray(parsedJson.featuredProjects)) {
-          parsedJson.featuredProjects = (analysis.projects || []).slice(0, 3).map((p) => p.name);
-        }
-        const defaultLayout = {
-          hero: 'centered',
-          skills: 'grouped',
-          projects: 'grid',
-          education: 'timeline',
-        };
-        parsedJson.layout =
-          parsedJson.layout && typeof parsedJson.layout === 'object'
-            ? { ...defaultLayout, ...parsedJson.layout }
-            : defaultLayout;
       }
 
-      const parseResult = PortfolioSpecificationSchema.safeParse(parsedJson);
-      
-      if (!parseResult.success) {
-        throw new Error('Model output failed schema validation: ' + parseResult.error.message);
+      if (!parsedJson.theme || typeof parsedJson.theme !== 'object') {
+        parsedJson.theme = { mode: 'dark', accent: 'purple' };
       }
-      
-      spec = parseResult.data;
-      break; // Success!
+      if (!Array.isArray(parsedJson.sections) || parsedJson.sections.length === 0) {
+        parsedJson.sections = buildDefaultSections(analysis);
+      }
+      if (!Array.isArray(parsedJson.featuredProjects)) {
+        parsedJson.featuredProjects = (analysis.projects || []).slice(0, 3).map((p) => p.name);
+      } else {
+        parsedJson.featuredProjects = parsedJson.featuredProjects.filter((name: string) =>
+          existingProjectNames.has(name)
+        );
+      }
+      const defaultLayout = {
+        hero: 'centered',
+        skills: 'grouped',
+        projects: 'grid',
+        education: 'timeline',
+      };
+      parsedJson.layout =
+        parsedJson.layout && typeof parsedJson.layout === 'object'
+          ? { ...defaultLayout, ...parsedJson.layout }
+          : defaultLayout;
 
-    } catch (error: any) {
-      validationError = error;
-      
-      if (attempt === 1) {
-        // Prepare retry message
-        messages.push({
-          role: 'user',
-          content: `The previous tool call did not conform to the required function schema.
-
-Call design_portfolio again.
-
-Use EXACTLY the enum values defined by the function.
-
-Every required field must be present.
-
-theme MUST be an object.
-
-sections MUST be an array of objects.
-
-featuredProjects MUST be an array.
-
-layout MUST be an object.
-
-Do not provide prose.`
-        });
+      if (preferences?.template && ['modern-developer', 'professional', 'minimal'].includes(preferences.template)) {
+        parsedJson.template = preferences.template;
       }
     }
-  }
 
-  if (!spec) {
-    throw validationError || new Error('Failed to generate valid portfolio specification after retries');
-  }
-
-  // 3. FEATURED PROJECTS VERIFICATION
-  const existingProjectNames = new Set((analysis.projects || []).map(p => p.name));
-  for (const featured of spec.featuredProjects) {
-    if (!existingProjectNames.has(featured)) {
-      throw new Error(`Invented project rejected: Featured project "${featured}" does not exist in ResumeAnalysis`);
+    const parseResult = PortfolioSpecificationSchema.safeParse(parsedJson);
+    if (parseResult.success) {
+      return parseResult.data;
     }
-  }
 
-  return spec;
+    console.warn('[PortfolioDesigner] AI output failed schema validation; using deterministic fallback:', parseResult.error.message);
+    return buildFallbackSpecification(analysis, preferences);
+  } catch (error: any) {
+    console.warn('[PortfolioDesigner] AI call failed or timed out; using deterministic fallback:', error?.message || error);
+    return buildFallbackSpecification(analysis, preferences);
+  }
 }

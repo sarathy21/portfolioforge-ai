@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { API_BASE_URL } from '@/config/api'
+import { parseApiResponse } from '@/lib/http'
 import { Loader2, ArrowRight, ShieldCheck, PaintRoller, Sparkles, AlertCircle } from 'lucide-react'
 
 interface GeneratingStepProps {
@@ -38,17 +39,12 @@ export default function GeneratingStep({ resumeId, template, direction, analysis
         body: JSON.stringify({ resumeId, template, direction })
       })
 
-      if (!response.ok) {
-        const errData = await response.json()
-        throw new Error(errData.error || 'Generation failed')
-      }
-
-      const data = await response.json()
+      const data = await parseApiResponse<{ portfolio: { id: string } }>(response)
       setPortfolioId(data.portfolio.id)
       setStatus('success')
       
     } catch (err: any) {
-      setErrorMsg(err.message || 'Unknown error occurred')
+      setErrorMsg(err?.message || 'Unknown error occurred')
       setStatus('error')
     }
   }
