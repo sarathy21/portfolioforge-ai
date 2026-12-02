@@ -1,32 +1,21 @@
-import { createClient } from '@/utils/supabase/server'
-import { redirect } from 'next/navigation'
 import AnalyticsDashboard from './AnalyticsDashboard'
+import { fetchApi } from '@/lib/api-server'
+import { Portfolio } from '@/types/portfolio'
 
 export const metadata = {
   title: 'Analytics | PortfolioForge',
 }
 
 export default async function AnalyticsPage() {
-  const supabase = await createClient()
+  const portfoliosRes = await fetchApi<{ portfolios: Portfolio[] }>('/api/portfolios')
+  const portfolios = portfoliosRes?.portfolios || []
 
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    redirect('/login')
-  }
-
-  // Get user's portfolios to pass as options (if multiple)
-  const { data: portfolios } = await supabase
-    .from('portfolios')
-    .select('id, slug, is_published, content')
-    .eq('user_id', user.id)
-
-  const activePortfolios = portfolios?.map(p => ({
+  const activePortfolios = portfolios.map((p) => ({
     id: p.id,
     slug: p.slug,
     name: (p.content as any)?.resumeAnalysis?.personal?.name || p.slug,
-    is_published: !!p.is_published
-  })) || []
+    is_published: !!p.is_published,
+  }))
 
   return (
     <div className="w-full">

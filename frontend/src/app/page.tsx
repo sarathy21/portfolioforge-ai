@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col justify-between">
@@ -18,12 +20,12 @@ export default function Home() {
             <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
           </nav>
           <div className="flex items-center space-x-4">
-            <button className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-4 py-2">
-              Sign In
-            </button>
-            <button className="text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors px-4 py-2 rounded-lg shadow-lg shadow-indigo-500/20">
+            <Link href="/dashboard" className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-4 py-2">
+              Dashboard
+            </Link>
+            <Link href="/dashboard" className="text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors px-4 py-2 rounded-lg shadow-lg shadow-indigo-500/20">
               Get Started
-            </button>
+            </Link>
           </div>
         </div>
       </header>
@@ -42,12 +44,12 @@ export default function Home() {
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button className="w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl shadow-xl shadow-indigo-500/25 transition-all text-lg">
+            <Link href="/dashboard" className="w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl shadow-xl shadow-indigo-500/25 transition-all text-lg inline-block">
               Upload Your Resume
-            </button>
-            <button className="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold rounded-xl transition-all text-lg">
-              View Live Demo
-            </button>
+            </Link>
+            <Link href="/dashboard/portfolios" className="w-full sm:w-auto px-8 py-4 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold rounded-xl transition-all text-lg inline-block">
+              View Portfolios
+            </Link>
           </div>
 
           {/* Feature Highlights Grid */}

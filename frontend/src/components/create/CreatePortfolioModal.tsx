@@ -30,6 +30,7 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
   const [resumeAnalysis, setResumeAnalysis] = useState<any | null>(null)
   const [direction, setDirection] = useState<string>('technical')
   const [template, setTemplate] = useState<string>('modern-developer')
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
   const handleClose = () => {
     // Prevent closing during async operations
@@ -43,6 +44,7 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
       setResumeAnalysis(null)
       setDirection('technical')
       setTemplate('modern-developer')
+      setUploadError(null)
     }, 200)
   }
 
@@ -69,16 +71,25 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
               {step === 'source' && (
                 <SourceStep 
                   resumes={resumes}
+                  externalError={uploadError}
                   onSelect={(id, analysis) => {
+                    setUploadError(null)
                     setResumeId(id)
                     setResumeAnalysis(analysis)
                     setStep('review')
                   }}
-                  onUploadStart={() => setStep('analysis')}
+                  onUploadStart={() => {
+                    setUploadError(null)
+                    setStep('analysis')
+                  }}
                   onUploadComplete={(id, analysis) => {
                     setResumeId(id)
                     setResumeAnalysis(analysis)
                     setStep('review')
+                  }}
+                  onUploadError={(msg) => {
+                    setUploadError(msg)
+                    setStep('source')
                   }}
                 />
               )}

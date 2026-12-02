@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import { Portfolio } from '@/types/portfolio'
-import { createClient } from '@/utils/supabase/client'
 import { Settings2, ExternalLink, CheckCircle2, Copy } from 'lucide-react'
 import {
   Dialog,
@@ -39,7 +38,7 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
 
   const [saveStatus, setSaveStatus] = useState<'saved' | 'unsaved' | 'saving' | 'error'>('saved')
   const [isPublishing, setIsPublishing] = useState(false)
-  const [token, setToken] = useState<string>('')
+  const token = ''
   
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit') // For mobile layout
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
@@ -60,16 +59,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
     setCopilotOpen(true)
   }
 
-  const supabase = createClient()
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) {
-        setToken(data.session.access_token)
-      }
-    })
-  }, [supabase.auth])
-
   // Sync dirty state to status string
   useEffect(() => {
     if (saveStatus === 'saving') return
@@ -81,14 +70,12 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
   }, [isDirty, saveStatus])
 
   const handleSave = async () => {
-    if (!token) return
     setSaveStatus('saving')
     try {
       const res = await fetch(`${API_BASE_URL}/api/portfolios/${workingPortfolio.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({ content: workingPortfolio.content, template: workingPortfolio.template })
       })
@@ -105,7 +92,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
   }
 
   const handlePublish = async () => {
-    if (!token) return
     setIsPublishing(true)
     
     try {
@@ -117,7 +103,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({ isPublished: true })
       })

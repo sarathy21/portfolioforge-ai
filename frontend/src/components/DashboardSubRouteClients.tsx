@@ -4,7 +4,17 @@ import { useDashboard } from './DashboardProvider'
 import PortfolioCard from './PortfolioCard'
 import ResumeCard from './ResumeCard'
 import { Button } from '@/components/ui/button'
-import { Briefcase, FileText } from 'lucide-react'
+import { Briefcase, FileText, Plus, UploadCloud } from 'lucide-react'
+
+export function OpenCreateModalButton({ label, icon = 'plus' }: { label: string; icon?: 'plus' | 'upload' }) {
+  const { setCreateDialogOpen } = useDashboard()
+  return (
+    <Button onClick={() => setCreateDialogOpen(true)} className="h-9 px-4 bg-slate-950 hover:bg-slate-900 text-white shadow-sm">
+      {icon === 'upload' ? <UploadCloud className="w-4 h-4 mr-1.5" /> : <Plus className="w-4 h-4 mr-1.5" />}
+      {label}
+    </Button>
+  )
+}
 
 export function DashboardPortfoliosPageClient() {
   const { portfolios, handlePublish, handleRegenerate, handleDeletePortfolio, setCreateDialogOpen } = useDashboard()

@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState } from 'react'
 import { Portfolio } from '@/types/portfolio'
-import { createClient } from '@/utils/supabase/client'
 import { useRouter } from 'next/navigation'
 import { API_BASE_URL } from '@/config/api'
 
@@ -38,11 +37,8 @@ export function DashboardProvider({
   const [isCreateDialogOpen, setCreateDialogOpen] = useState(false)
 
   const getAuthHeader = async () => {
-    const supabase = createClient()
-    const { data: { session } } = await supabase.auth.getSession()
     return {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${session?.access_token}`
     }
   }
 

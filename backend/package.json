@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "test": "tsx src/services/resume-normalizer.service.test.ts && tsx src/services/portfolio-designer.service.test.ts"
   },
   "keywords": [],
   "author": "",

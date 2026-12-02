@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { createClient } from '@/utils/supabase/client'
 import { BarChart3, Users, MousePointerClick, ExternalLink, Loader2, ArrowUpRight } from 'lucide-react'
 import { API_BASE_URL } from '@/config/api'
 
@@ -37,16 +36,7 @@ export default function AnalyticsDashboard({ portfolios }: { portfolios: Portfol
       setLoading(true)
       setError(null)
       try {
-        const supabase = createClient()
-        const { data: sessionData } = await supabase.auth.getSession()
-        if (!sessionData.session) throw new Error('No session')
-        
-        const token = sessionData.session.access_token
-        const res = await fetch(`${API_BASE_URL}/api/analytics/${selectedPortfolio}?days=${days}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
+        const res = await fetch(`${API_BASE_URL}/api/analytics/${selectedPortfolio}?days=${days}`)
         
         if (!res.ok) throw new Error('Failed to fetch analytics')
         

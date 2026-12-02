@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { createClient } from '@/utils/supabase/client'
 import { API_BASE_URL } from '@/config/api'
 import { Loader2, ArrowRight, ShieldCheck, PaintRoller, Sparkles, AlertCircle } from 'lucide-react'
 
@@ -31,14 +30,10 @@ export default function GeneratingStep({ resumeId, template, direction, analysis
     setErrorMsg(null)
 
     try {
-      const supabase = createClient()
-      const { data: { session } } = await supabase.auth.getSession()
-
       const response = await fetch(`${API_BASE_URL}/api/portfolios/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session?.access_token}`
         },
         body: JSON.stringify({ resumeId, template, direction })
       })

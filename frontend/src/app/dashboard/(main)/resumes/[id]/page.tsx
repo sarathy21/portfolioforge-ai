@@ -1,24 +1,14 @@
-import { createClient } from '@/utils/supabase/server'
 import PageHeader from '@/components/app/design/PageHeader'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, Play, Briefcase, GraduationCap, Code } from 'lucide-react'
+import { fetchApi } from '@/lib/api-server'
 
-export default async function ResumeDetailPage({ params }: { params: { id: string } }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-
-  if (!user) {
-    return null
-  }
-
-  const { data: resume } = await supabase
-    .from('resumes')
-    .select('*')
-    .eq('id', params.id)
-    .eq('user_id', user.id)
-    .single()
+export default async function ResumeDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const res = await fetchApi<{ resume: any }>(`/api/resumes/${id}`)
+  const resume = res?.resume
 
   if (!resume) {
     notFound()

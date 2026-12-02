@@ -2,8 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { LayoutGrid, Briefcase, FileText, Settings, LogOut, HelpCircle, BarChart2 } from 'lucide-react'
-import { logout } from '@/app/actions'
+import { LayoutGrid, Briefcase, FileText, Settings, HelpCircle, BarChart2 } from 'lucide-react'
 
 interface AppSidebarProps {
   user: {
@@ -100,20 +99,17 @@ export default function AppSidebar({ user, isOpen, onClose, currentPath }: AppSi
         </button>
         
         {/* Minimal User Profile Footer */}
-        <form action={logout}>
-          <button type="submit" className="flex items-center justify-between px-2 py-2 w-full rounded-md hover:bg-[#F7F8FA] transition-colors group mt-2 text-left">
-            <div className="flex items-center gap-2 overflow-hidden">
-              <div className="w-6 h-6 rounded-full bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center font-bold text-[10px] shrink-0">
-                {user.name.charAt(0).toUpperCase()}
-              </div>
-              <div className="flex flex-col overflow-hidden leading-tight">
-                <span className="text-[13px] font-medium text-[#172033] truncate">{user.name}</span>
-                <span className="text-[11px] text-[#667085] truncate">{user.email}</span>
-              </div>
+        <Link href="/dashboard/settings" onClick={onClose} className="flex items-center justify-between px-2 py-2 w-full rounded-md hover:bg-[#F7F8FA] transition-colors group mt-2 text-left">
+          <div className="flex items-center gap-2 overflow-hidden">
+            <div className="w-6 h-6 rounded-full bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center font-bold text-[10px] shrink-0">
+              {user.name.charAt(0).toUpperCase()}
             </div>
-            <LogOut className="w-[14px] h-[14px] text-[#98A2B3] opacity-0 group-hover:opacity-100 group-hover:text-red-500 transition-all shrink-0" />
-          </button>
-        </form>
+            <div className="flex flex-col overflow-hidden leading-tight">
+              <span className="text-[13px] font-medium text-[#172033] truncate">{user.name}</span>
+              <span className="text-[11px] text-[#667085] truncate">{user.email}</span>
+            </div>
+          </div>
+        </Link>
       </div>
     </div>
   )

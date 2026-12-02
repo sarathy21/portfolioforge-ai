@@ -1,46 +1,27 @@
-import { createClient } from '@/utils/supabase/server'
 import PageHeader from '@/components/app/design/PageHeader'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
 import { DashboardOverviewPortfolios, DashboardOverviewResumes } from '@/components/DashboardOverviewClient'
+import { fetchApi } from '@/lib/api-server'
+import { Portfolio } from '@/types/portfolio'
 
 export default async function DashboardOverview() {
-  const supabase = await createClient()
+  const [profileRes, portfoliosRes, resumesRes] = await Promise.all([
+    fetchApi<{ profile: { full_name?: string } }>('/api/profile'),
+    fetchApi<{ portfolios: Portfolio[] }>('/api/portfolios'),
+    fetchApi<{ resumes: any[] }>('/api/resumes'),
+  ])
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const typedPortfolios = portfoliosRes?.portfolios || []
+  const typedResumes = resumesRes?.resumes || []
 
-  if (!user) {
-    return null // Handled by layout redirect
-  }
+  const publishedCount = typedPortfolios.filter((p) => p.is_published).length
+  const processingResumesCount = typedResumes.filter((r) => r.status === 'processing').length
 
-  // Fetch portfolios
-  const { data: portfolios } = await supabase
-    .from('portfolios')
-    .select('*')
-    .eq('user_id', user?.id)
-    .order('updated_at', { ascending: false })
-
-  // Fetch resumes
-  const { data: resumes } = await supabase
-    .from('resumes')
-    .select('*')
-    .eq('user_id', user?.id)
-    .order('created_at', { ascending: false })
-
-  const typedPortfolios = portfolios || []
-  const typedResumes = resumes || []
-  
-  const publishedCount = typedPortfolios.filter(p => p.is_published).length
-  const processingResumesCount = typedResumes.filter(r => r.status === 'processing').length
-  
-  // We don't have the user name in the server component easily without passing it or fetching profile again,
-  // but it's fine for the overview hero to use "Welcome back." or fetch the profile.
-  const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user?.id).single()
-  const firstName = profile?.full_name?.split(' ')[0] || 'there'
+  const firstName = profileRes?.profile?.full_name?.split(' ')[0] || 'there'
 
   return (
     <div className="space-y-10">
-      <PageHeader 
+      <PageHeader
         title={`Good evening, ${firstName}.`}
         subtitle="Build something worth sharing."
       />
@@ -74,7 +55,7 @@ export default async function DashboardOverview() {
           <h3 className="text-[14px] font-semibold text-[#172033]">Recent portfolios</h3>
           <Link href="/dashboard/portfolios" className="text-[13px] font-medium text-[#667085] hover:text-[#4F46E5] transition-colors">View all</Link>
         </div>
-        
+
         <DashboardOverviewPortfolios />
       </section>
 
@@ -84,7 +65,7 @@ export default async function DashboardOverview() {
           <h3 className="text-[14px] font-semibold text-[#172033]">Recent resumes</h3>
           <Link href="/dashboard/resumes" className="text-[13px] font-medium text-[#667085] hover:text-[#4F46E5] transition-colors">View all</Link>
         </div>
-        
+
         <DashboardOverviewResumes />
       </section>
     </div>

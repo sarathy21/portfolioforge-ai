@@ -45,6 +45,24 @@ export async function generateResumeUploadUrl(userId: string, contentType: strin
 }
 
 /**
+ * Uploads a resume buffer directly to S3 from the backend (avoids browser S3 CORS issues).
+ */
+export async function uploadResumeBufferToS3(userId: string, buffer: Buffer, contentType: string) {
+  const uniqueId = crypto.randomUUID();
+  const objectKey = `resumes/${userId}/${uniqueId}.pdf`;
+
+  const command = new PutObjectCommand({
+    Bucket: getBucketName(),
+    Key: objectKey,
+    Body: buffer,
+    ContentType: contentType,
+  });
+
+  await getS3Client().send(command);
+  return { objectKey };
+}
+
+/**
  * Generates a presigned URL to download a resume.
  */
 export async function generateResumeDownloadUrl(userId: string, objectKey: string) {

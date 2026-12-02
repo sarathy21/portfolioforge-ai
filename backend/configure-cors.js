@@ -16,7 +16,7 @@ const command = new PutBucketCorsCommand({
       {
         AllowedHeaders: ['*'],
         AllowedMethods: ['PUT', 'GET'],
-        AllowedOrigins: ['http://localhost:3000'],
+        AllowedOrigins: ['http://localhost:3000', 'http://localhost:3001'],
         ExposeHeaders: ['ETag']
       }
     ]

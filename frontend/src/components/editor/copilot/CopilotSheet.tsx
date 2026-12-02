@@ -63,11 +63,6 @@ export default function CopilotSheet({
   const suggestions = ACTION_SUGGESTIONS[target] || ACTION_SUGGESTIONS['summary']
 
   const handleGenerate = async (action: CopilotActionType, instruction?: string) => {
-    if (!token) {
-      setError('Your session has expired. Please sign in again.')
-      return
-    }
-
     setLoading(true)
     setError(null)
     setResult(null)
@@ -77,7 +72,6 @@ export default function CopilotSheet({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
           action,
