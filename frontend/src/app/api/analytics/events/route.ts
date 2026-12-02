@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { trackEvent } from '@/lib/server/services/analytics.service';
-import { getPortfolioById } from '@/lib/server/services/store.service';
 
 export async function POST(req: NextRequest) {
   try {
@@ -11,12 +10,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing required analytics fields' }, { status: 400 });
     }
 
-    const portfolio = await getPortfolioById(portfolioId);
-    if (!portfolio || !portfolio.is_published) {
-      return NextResponse.json({ success: true, ignored: true });
-    }
-
-    await trackEvent({
+    const recorded = await trackEvent({
       portfolioId,
       eventType,
       visitorId,
@@ -27,7 +21,7 @@ export async function POST(req: NextRequest) {
       metadata,
     });
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, ignored: !recorded });
   } catch (error) {
     console.error('Analytics tracking error:', error);
     return NextResponse.json({ success: false });

@@ -1,10 +1,19 @@
+import { redirect } from 'next/navigation'
 import VisualEditor from '@/components/editor/VisualEditor'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { Portfolio } from '@/types/portfolio'
 import { fetchApi } from '@/lib/api-server'
+import { getAuthenticatedUser } from '@/lib/auth'
+
+export const dynamic = 'force-dynamic'
 
 export default async function EditorPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await getAuthenticatedUser()
+  if (!user) {
+    redirect('/login')
+  }
+
   const { id } = await params
   const res = await fetchApi<{ portfolio: Portfolio }>(`/api/portfolios/${id}`)
   const portfolio = res?.portfolio

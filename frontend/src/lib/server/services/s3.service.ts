@@ -21,11 +21,17 @@ export function getBucketName() {
   return process.env.AWS_S3_BUCKET!;
 }
 
+export function isUserOwnedS3Key(userId: string, objectKey: string): boolean {
+  return Boolean(userId && objectKey.startsWith(`resumes/${userId}/`));
+}
+
 /**
- * Generates a presigned URL for a user to upload their resume directly to S3.
+ * Generates a presigned URL for an authenticated user to upload their resume directly to S3.
  */
 export async function generateResumeUploadUrl(userId: string, contentType: string) {
-  // Discard arbitrary filename, use UUID
+  if (!userId) {
+    throw new Error('Access denied: Missing authenticated user ID');
+  }
   const uniqueId = crypto.randomUUID();
   const objectKey = `resumes/${userId}/${uniqueId}.pdf`;
 
@@ -35,19 +41,17 @@ export async function generateResumeUploadUrl(userId: string, contentType: strin
     ContentType: contentType,
   });
 
-  // 5 minutes expiry
   const uploadUrl = await getSignedUrl(getS3Client(), command, { expiresIn: 300 });
-
-  return {
-    uploadUrl,
-    objectKey,
-  };
+  return { uploadUrl, objectKey };
 }
 
 /**
- * Uploads a resume buffer directly to S3 from the backend (avoids browser S3 CORS issues).
+ * Uploads a resume buffer directly to S3 under the authenticated user's prefix.
  */
 export async function uploadResumeBufferToS3(userId: string, buffer: Buffer, contentType: string) {
+  if (!userId) {
+    throw new Error('Access denied: Missing authenticated user ID');
+  }
   const uniqueId = crypto.randomUUID();
   const objectKey = `resumes/${userId}/${uniqueId}.pdf`;
 
@@ -63,12 +67,14 @@ export async function uploadResumeBufferToS3(userId: string, buffer: Buffer, con
 }
 
 /**
- * Generates a presigned URL to download a resume.
+ * Generates a short-lived presigned URL to download a resume after ownership is verified.
  */
-export async function generateResumeDownloadUrl(userId: string, objectKey: string) {
-  // SECURITY: Never trust an arbitrary objectKey. Verify user prefix!
-  const expectedPrefix = `resumes/${userId}/`;
-  if (!objectKey.startsWith(expectedPrefix)) {
+export async function generateResumeDownloadUrl(
+  userId: string,
+  objectKey: string,
+  verifiedDbOwnership = false
+) {
+  if (!verifiedDbOwnership && !isUserOwnedS3Key(userId, objectKey)) {
     throw new Error('Access denied: Unauthorized object key');
   }
 
@@ -77,7 +83,6 @@ export async function generateResumeDownloadUrl(userId: string, objectKey: strin
     Key: objectKey,
   });
 
-  // 5 minutes expiry
   const downloadUrl = await getSignedUrl(getS3Client(), command, { expiresIn: 300 });
   return downloadUrl;
 }

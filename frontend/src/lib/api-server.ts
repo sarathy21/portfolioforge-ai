@@ -1,8 +1,9 @@
 import { unstable_noStore as noStore } from 'next/cache';
+import { getAuthenticatedUser } from '@/lib/auth';
 import {
   getPortfolioById,
-  getPortfolioBySlug,
   getProfile,
+  getPublishedPortfolioBySlug,
   getResumeById,
   listPortfolios,
   listResumes,
@@ -11,28 +12,34 @@ import {
 export async function fetchApi<T>(path: string): Promise<T | null> {
   noStore();
   try {
+    // Public published-only portfolio lookup
+    if (path.startsWith('/api/portfolios/slug/')) {
+      const slug = path.slice('/api/portfolios/slug/'.length);
+      const portfolio = await getPublishedPortfolioBySlug(slug);
+      return portfolio ? ({ portfolio } as T) : null;
+    }
+
+    // All other lookups require an authenticated user session
+    const user = await getAuthenticatedUser();
+    if (!user) return null;
+
     if (path === '/api/profile') {
-      return { profile: await getProfile() } as T;
+      return { profile: await getProfile(user.id, { email: user.email, name: user.name }) } as T;
     }
     if (path === '/api/portfolios') {
-      return { portfolios: await listPortfolios() } as T;
+      return { portfolios: await listPortfolios(user.id) } as T;
     }
     if (path === '/api/resumes') {
-      return { resumes: await listResumes() } as T;
+      return { resumes: await listResumes(user.id) } as T;
     }
     if (path.startsWith('/api/resumes/')) {
       const id = path.slice('/api/resumes/'.length);
-      const resume = await getResumeById(id);
+      const resume = await getResumeById(user.id, id);
       return resume ? ({ resume } as T) : null;
-    }
-    if (path.startsWith('/api/portfolios/slug/')) {
-      const slug = path.slice('/api/portfolios/slug/'.length);
-      const portfolio = await getPortfolioBySlug(slug);
-      return portfolio ? ({ portfolio } as T) : null;
     }
     if (path.startsWith('/api/portfolios/')) {
       const id = path.slice('/api/portfolios/'.length);
-      const portfolio = await getPortfolioById(id);
+      const portfolio = await getPortfolioById(user.id, id);
       return portfolio ? ({ portfolio } as T) : null;
     }
     return null;

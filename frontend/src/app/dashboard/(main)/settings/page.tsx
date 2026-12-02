@@ -76,9 +76,10 @@ export default function SettingsPage() {
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-[#E7EAF0] rounded-md text-[13px] focus:outline-none focus:ring-1 focus:ring-[#4F46E5] focus:border-[#4F46E5] bg-[#FFFFFF] text-[#172033]"
+                  disabled
+                  className="w-full px-3 py-2 border border-[#E7EAF0] rounded-md text-[13px] bg-[#F7F8FA] text-[#667085]"
                 />
+                <p className="text-[11px] text-[#98A2B3]">Your email address is managed by your authentication provider.</p>
               </div>
               <div className="flex items-center gap-3 pt-2">
                 <button

@@ -20,10 +20,10 @@ export default function Home() {
             <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
           </nav>
           <div className="flex items-center space-x-4">
-            <Link href="/dashboard" className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-4 py-2">
-              Dashboard
+            <Link href="/login" className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-4 py-2">
+              Sign In
             </Link>
-            <Link href="/dashboard" className="text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors px-4 py-2 rounded-lg shadow-lg shadow-indigo-500/20">
+            <Link href="/signup" className="text-sm font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition-colors px-4 py-2 rounded-lg shadow-lg shadow-indigo-500/20">
               Get Started
             </Link>
           </div>

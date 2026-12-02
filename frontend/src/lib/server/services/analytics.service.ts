@@ -13,13 +13,13 @@ export interface AnalyticsEventPayload {
   metadata?: any;
 }
 
-export async function trackEvent(payload: AnalyticsEventPayload) {
+export async function trackEvent(payload: AnalyticsEventPayload): Promise<boolean> {
   const allowedEvents = ['page_view', 'project_click', 'social_click', 'contact_click'];
   if (!allowedEvents.includes(payload.eventType)) {
     throw new Error('Invalid event type');
   }
 
-  await insertPortfolioEvent({
+  const inserted = await insertPortfolioEvent({
     portfolio_id: payload.portfolioId,
     event_type: payload.eventType,
     visitor_id: payload.visitorId,
@@ -29,13 +29,19 @@ export async function trackEvent(payload: AnalyticsEventPayload) {
     device_type: payload.deviceType,
     metadata: payload.metadata || {},
   });
+
+  return !!inserted;
 }
 
-export async function getPortfolioAnalyticsSummary(portfolioId: string, days: number = 30) {
+export async function getPortfolioAnalyticsSummary(
+  userId: string,
+  portfolioId: string,
+  days: number = 30
+) {
   const sinceDate = new Date();
   sinceDate.setDate(sinceDate.getDate() - days);
 
-  const events = await listPortfolioEventsSince(portfolioId, sinceDate.toISOString());
+  const events = await listPortfolioEventsSince(userId, portfolioId, sinceDate.toISOString());
 
   if (!events || events.length === 0) {
     return { totalViews: 0, uniqueVisitors: 0, totalClicks: 0, timeseries: [], topProjects: [], trafficSources: [] };

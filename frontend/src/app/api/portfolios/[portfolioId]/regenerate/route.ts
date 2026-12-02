@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { ResumeAnalysisSchema } from '@/lib/server/services/nemotron.service';
 import { normalizeResumeAnalysis } from '@/lib/server/services/resume-normalizer.service';
 import { designPortfolio } from '@/lib/server/services/portfolio-designer.service';
@@ -10,10 +12,12 @@ export async function POST(
   _req: NextRequest,
   context: { params: Promise<{ portfolioId: string }> }
 ) {
-  const { portfolioId } = await context.params;
-
   try {
-    const existingPortfolio = await getPortfolioById(portfolioId);
+    const user = await requireAuthenticatedUser();
+    const { portfolioId } = await context.params;
+    assertValidUuid(portfolioId, 'portfolioId');
+
+    const existingPortfolio = await getPortfolioById(user.id, portfolioId);
     if (!existingPortfolio) {
       return NextResponse.json({ error: 'Portfolio not found' }, { status: 404 });
     }
@@ -25,7 +29,7 @@ export async function POST(
       );
     }
 
-    const resume = await getResumeById(existingPortfolio.resume_id);
+    const resume = await getResumeById(user.id, existingPortfolio.resume_id);
     if (!resume) {
       return NextResponse.json({ error: 'Linked resume not found.' }, { status: 404 });
     }
@@ -42,7 +46,7 @@ export async function POST(
     const normalizedAnalysis = normalizeResumeAnalysis(parsed.data);
     const specification = await designPortfolio(normalizedAnalysis);
 
-    const updatedPortfolio = await updatePortfolio(portfolioId, {
+    const updatedPortfolio = await updatePortfolio(user.id, portfolioId, {
       template: specification.template,
       content: {
         specification,
@@ -54,11 +58,7 @@ export async function POST(
       portfolio: updatedPortfolio,
       specification,
     });
-  } catch (error: any) {
-    console.error('Error regenerating portfolio:', error);
-    return NextResponse.json(
-      { error: 'Failed to regenerate portfolio: ' + (error.message || 'Unknown error') },
-      { status: 500 }
-    );
+  } catch (error) {
+    return authErrorResponse(error, 'Failed to regenerate portfolio');
   }
 }

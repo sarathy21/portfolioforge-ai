@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { downloadResumeFromS3 } from '@/lib/server/services/resume.service';
 import { extractPdfText } from '@/lib/server/services/pdf.service';
 import { analyzeResume } from '@/lib/server/services/nemotron.service';
 import { normalizeResumeAnalysis } from '@/lib/server/services/resume-normalizer.service';
-import { DEFAULT_USER_ID, getResumeById, updateResume } from '@/lib/server/services/store.service';
+import { getResumeById, updateResume } from '@/lib/server/services/store.service';
 
 export const maxDuration = 60;
 
@@ -11,27 +13,33 @@ export async function POST(
   _req: NextRequest,
   context: { params: Promise<{ resumeId: string }> }
 ) {
-  const { resumeId } = await context.params;
+  let resumeId = '';
+  let userId = '';
 
   try {
-    const resume = await getResumeById(resumeId);
+    const user = await requireAuthenticatedUser();
+    userId = user.id;
+    const params = await context.params;
+    resumeId = assertValidUuid(params.resumeId, 'resumeId');
+
+    const resume = await getResumeById(user.id, resumeId);
     if (!resume) {
       return NextResponse.json({ error: 'Resume not found.' }, { status: 404 });
     }
 
-    await updateResume(resumeId, { status: 'processing' });
+    await updateResume(user.id, resumeId, { status: 'processing' });
 
     let extractedText = resume.extracted_text;
     if (!extractedText) {
-      const buffer = await downloadResumeFromS3(resume.user_id || DEFAULT_USER_ID, resume.s3_key);
+      const buffer = await downloadResumeFromS3(user.id, resume.s3_key, true);
       extractedText = await extractPdfText(buffer);
-      await updateResume(resumeId, { extracted_text: extractedText });
+      await updateResume(user.id, resumeId, { extracted_text: extractedText });
     }
 
     const rawAnalysis = await analyzeResume(extractedText);
     const analysis = normalizeResumeAnalysis(rawAnalysis);
 
-    await updateResume(resumeId, {
+    await updateResume(user.id, resumeId, {
       status: 'analyzed',
       analysis,
     });
@@ -47,12 +55,10 @@ export async function POST(
         education: analysis.education.length,
       },
     });
-  } catch (error: any) {
-    console.error(`Error analyzing resume ${resumeId}:`, error);
-    await updateResume(resumeId, { status: 'failed' });
-    return NextResponse.json(
-      { error: 'Analysis failed: ' + (error.message || 'Unknown error occurred') },
-      { status: 500 }
-    );
+  } catch (error) {
+    if (userId && resumeId) {
+      await updateResume(userId, resumeId, { status: 'failed' }).catch(() => {});
+    }
+    return authErrorResponse(error, 'Analysis failed');
   }
 }

@@ -1,13 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { DEFAULT_USER_ID, createResume, listResumes } from '@/lib/server/services/store.service';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { authErrorResponse } from '@/lib/server/api-auth';
+import { isUserOwnedS3Key } from '@/lib/server/services/s3.service';
+import { createResume, listResumes } from '@/lib/server/services/store.service';
 
 export async function GET() {
-  const resumes = await listResumes();
-  return NextResponse.json({ resumes });
+  try {
+    const user = await requireAuthenticatedUser();
+    const resumes = await listResumes(user.id);
+    return NextResponse.json({ resumes });
+  } catch (error) {
+    return authErrorResponse(error, 'Failed to list resumes');
+  }
 }
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await requireAuthenticatedUser();
     const { s3Key, originalFilename, fileSize, mimeType } = await req.json();
 
     if (!s3Key || typeof s3Key !== 'string') {
@@ -24,13 +33,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid fileSize. Must be between 1 byte and 5MB.' }, { status: 400 });
     }
 
-    const expectedPrefix = `resumes/${DEFAULT_USER_ID}/`;
-    if (!s3Key.startsWith(expectedPrefix)) {
+    if (!isUserOwnedS3Key(user.id, s3Key)) {
       return NextResponse.json({ error: 'Access denied: Unauthorized object key prefix' }, { status: 403 });
     }
 
-    const resumeRecord = await createResume({
-      user_id: DEFAULT_USER_ID,
+    const resumeRecord = await createResume(user.id, {
       s3_key: s3Key,
       original_filename: originalFilename,
       file_size: fileSize,
@@ -39,8 +46,7 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ resume: resumeRecord }, { status: 201 });
-  } catch (error: any) {
-    console.error('Error creating resume record:', error);
-    return NextResponse.json({ error: 'Internal server error while creating resume record' }, { status: 500 });
+  } catch (error) {
+    return authErrorResponse(error, 'Internal server error while creating resume record');
   }
 }

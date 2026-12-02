@@ -1,12 +1,21 @@
+import { redirect } from 'next/navigation'
 import AnalyticsDashboard from './AnalyticsDashboard'
 import { fetchApi } from '@/lib/api-server'
+import { getAuthenticatedUser } from '@/lib/auth'
 import { Portfolio } from '@/types/portfolio'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata = {
   title: 'Analytics | PortfolioForge',
 }
 
 export default async function AnalyticsPage() {
+  const user = await getAuthenticatedUser()
+  if (!user) {
+    redirect('/login')
+  }
+
   const portfoliosRes = await fetchApi<{ portfolios: Portfolio[] }>('/api/portfolios')
   const portfolios = portfoliosRes?.portfolios || []
 

@@ -1,26 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { authErrorResponse } from '@/lib/server/api-auth';
 import { uploadResumeBufferToS3 } from '@/lib/server/services/s3.service';
-import { DEFAULT_USER_ID, createResume } from '@/lib/server/services/store.service';
+import { createResume } from '@/lib/server/services/store.service';
 
 export const maxDuration = 60;
 
+const MAX_SIZE = 4 * 1024 * 1024;
+
 export async function POST(req: NextRequest) {
   try {
+    const user = await requireAuthenticatedUser();
+    const contentType = req.headers.get('content-type') || '';
+    if (!contentType.includes('application/pdf')) {
+      return NextResponse.json({ error: 'Invalid file type. Only PDFs are allowed.' }, { status: 400 });
+    }
+
     const arrayBuffer = await req.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
     if (!buffer || buffer.length === 0) {
       return NextResponse.json({ error: 'Empty or invalid PDF payload.' }, { status: 400 });
     }
+    if (buffer.length > MAX_SIZE) {
+      return NextResponse.json({ error: 'File size exceeds the 5MB limit.' }, { status: 400 });
+    }
 
     const rawName = req.headers.get('x-file-name');
     const originalFilename =
       rawName && rawName.trim() ? decodeURIComponent(rawName) : 'resume.pdf';
 
-    const { objectKey } = await uploadResumeBufferToS3(DEFAULT_USER_ID, buffer, 'application/pdf');
+    const { objectKey } = await uploadResumeBufferToS3(user.id, buffer, 'application/pdf');
 
-    const resumeRecord = await createResume({
-      user_id: DEFAULT_USER_ID,
+    const resumeRecord = await createResume(user.id, {
       s3_key: objectKey,
       original_filename: originalFilename,
       file_size: buffer.length,
@@ -29,11 +41,7 @@ export async function POST(req: NextRequest) {
     });
 
     return NextResponse.json({ resume: resumeRecord }, { status: 201 });
-  } catch (error: any) {
-    console.error('Error uploading resume to S3:', error);
-    return NextResponse.json(
-      { error: 'Failed to upload resume: ' + (error.message || 'Unknown error') },
-      { status: 500 }
-    );
+  } catch (error) {
+    return authErrorResponse(error, 'Failed to upload resume');
   }
 }

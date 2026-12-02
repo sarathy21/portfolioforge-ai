@@ -1,21 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { authErrorResponse } from '@/lib/server/api-auth';
 import { generateResumeDownloadUrl } from '@/lib/server/services/s3.service';
-import { DEFAULT_USER_ID } from '@/lib/server/services/store.service';
+import { getResumeByS3Key } from '@/lib/server/services/store.service';
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await requireAuthenticatedUser();
     const { objectKey } = await req.json();
-    if (!objectKey) {
+    if (!objectKey || typeof objectKey !== 'string') {
       return NextResponse.json({ error: 'objectKey is required' }, { status: 400 });
     }
 
-    const downloadUrl = await generateResumeDownloadUrl(DEFAULT_USER_ID, objectKey);
-    return NextResponse.json({ downloadUrl });
-  } catch (error: any) {
-    console.error('Error generating download URL:', error);
-    if (error.message?.includes('Access denied')) {
-      return NextResponse.json({ error: error.message }, { status: 403 });
+    // Verify DB ownership (supports both user-prefixed keys and migrated legacy keys)
+    const ownedResume = await getResumeByS3Key(user.id, objectKey);
+    if (!ownedResume) {
+      return NextResponse.json({ error: 'Access denied: Unauthorized object key' }, { status: 403 });
     }
-    return NextResponse.json({ error: 'Internal server error while generating download URL' }, { status: 500 });
+
+    const downloadUrl = await generateResumeDownloadUrl(user.id, objectKey, true);
+    return NextResponse.json({ downloadUrl });
+  } catch (error) {
+    return authErrorResponse(error, 'Internal server error while generating download URL');
   }
 }

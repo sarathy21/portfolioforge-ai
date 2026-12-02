@@ -1,11 +1,19 @@
 import PageHeader from '@/components/app/design/PageHeader'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { ArrowLeft, Play, Briefcase, GraduationCap, Code } from 'lucide-react'
 import { fetchApi } from '@/lib/api-server'
+import { getAuthenticatedUser } from '@/lib/auth'
+
+export const dynamic = 'force-dynamic'
 
 export default async function ResumeDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await getAuthenticatedUser()
+  if (!user) {
+    redirect('/login')
+  }
+
   const { id } = await params
   const res = await fetchApi<{ resume: any }>(`/api/resumes/${id}`)
   const resume = res?.resume

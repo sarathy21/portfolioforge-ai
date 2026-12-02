@@ -30,8 +30,8 @@ export default function SourceStep({ resumes, externalError, onSelect, onUploadS
       setUploadError('Only PDF files are allowed.')
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('File size must be 5MB or less.')
+    if (file.size > 4 * 1024 * 1024) {
+      setUploadError('File size must be 4MB or less.')
       return
     }
 

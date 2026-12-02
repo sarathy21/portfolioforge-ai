@@ -1,10 +1,19 @@
+import { redirect } from 'next/navigation'
 import PageHeader from '@/components/app/design/PageHeader'
 import Link from 'next/link'
 import { DashboardOverviewPortfolios, DashboardOverviewResumes } from '@/components/DashboardOverviewClient'
 import { fetchApi } from '@/lib/api-server'
+import { getAuthenticatedUser } from '@/lib/auth'
 import { Portfolio } from '@/types/portfolio'
 
+export const dynamic = 'force-dynamic'
+
 export default async function DashboardOverview() {
+  const user = await getAuthenticatedUser()
+  if (!user) {
+    redirect('/login')
+  }
+
   const [profileRes, portfoliosRes, resumesRes] = await Promise.all([
     fetchApi<{ profile: { full_name?: string } }>('/api/profile'),
     fetchApi<{ portfolios: Portfolio[] }>('/api/portfolios'),

@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { authErrorResponse } from '@/lib/server/api-auth';
 import { generateResumeUploadUrl } from '@/lib/server/services/s3.service';
-import { DEFAULT_USER_ID } from '@/lib/server/services/store.service';
 
 export async function POST(req: NextRequest) {
   try {
+    const user = await requireAuthenticatedUser();
     const { fileName, contentType, fileSize } = await req.json();
 
     if (contentType !== 'application/pdf') {
@@ -19,10 +21,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid file name.' }, { status: 400 });
     }
 
-    const { uploadUrl, objectKey } = await generateResumeUploadUrl(DEFAULT_USER_ID, contentType);
+    const { uploadUrl, objectKey } = await generateResumeUploadUrl(user.id, contentType);
     return NextResponse.json({ uploadUrl, objectKey });
-  } catch (error: any) {
-    console.error('Error generating upload URL:', error);
-    return NextResponse.json({ error: 'Internal server error while generating upload URL' }, { status: 500 });
+  } catch (error) {
+    return authErrorResponse(error, 'Internal server error while generating upload URL');
   }
 }

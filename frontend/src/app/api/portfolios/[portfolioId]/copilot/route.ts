@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser, UnauthorizedError } from '@/lib/auth';
+import { assertValidUuid, BadRequestError } from '@/lib/server/api-auth';
 import { runCopilot } from '@/lib/server/services/portfolio-copilot.service';
 import { getPortfolioById } from '@/lib/server/services/store.service';
 
@@ -8,18 +10,21 @@ export async function POST(
   req: NextRequest,
   context: { params: Promise<{ portfolioId: string }> }
 ) {
-  const { portfolioId } = await context.params;
   const requestId = Math.random().toString(36).substring(2, 10);
 
   try {
+    const user = await requireAuthenticatedUser();
+    const { portfolioId } = await context.params;
+    assertValidUuid(portfolioId, 'portfolioId');
     const { action, target, currentContent, instruction } = await req.json();
-    console.log(`[Copilot] request=${requestId} portfolio=${portfolioId} target=${target} action=${action}`);
+
+    console.log(`[Copilot] request=${requestId} user=${user.id} portfolio=${portfolioId} target=${target} action=${action}`);
 
     if (!action || !target) {
       return NextResponse.json({ error: 'action and target are required' }, { status: 400 });
     }
 
-    const existingPortfolio = await getPortfolioById(portfolioId);
+    const existingPortfolio = await getPortfolioById(user.id, portfolioId);
     if (!existingPortfolio) {
       return NextResponse.json({ error: 'Portfolio not found' }, { status: 404 });
     }
@@ -32,6 +37,12 @@ export async function POST(
     const suggestion = await runCopilot(action, target, currentContent || '', instruction || '', factualContext);
     return NextResponse.json({ success: true, result: suggestion });
   } catch (error: any) {
+    if (error instanceof UnauthorizedError) {
+      return NextResponse.json({ error: 'UNAUTHORIZED', message: error.message }, { status: 401 });
+    }
+    if (error instanceof BadRequestError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     console.error(`[Copilot] request=${requestId} error="${error.message}"`);
 
     if (error.message?.includes('AI_TIMEOUT')) {

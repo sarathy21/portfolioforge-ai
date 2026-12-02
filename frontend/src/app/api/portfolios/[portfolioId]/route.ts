@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { ResumeAnalysisSchema } from '@/lib/server/services/nemotron.service';
 import { PortfolioSpecificationSchema } from '@/lib/server/schemas/portfolio-specification.schema';
 import {
@@ -11,27 +13,35 @@ export async function GET(
   _req: NextRequest,
   context: { params: Promise<{ portfolioId: string }> }
 ) {
-  const { portfolioId } = await context.params;
-  const portfolio = await getPortfolioById(portfolioId);
-  if (!portfolio) {
-    return NextResponse.json({ error: 'Portfolio not found' }, { status: 404 });
+  try {
+    const user = await requireAuthenticatedUser();
+    const { portfolioId } = await context.params;
+    assertValidUuid(portfolioId, 'portfolioId');
+    const portfolio = await getPortfolioById(user.id, portfolioId);
+    if (!portfolio) {
+      return NextResponse.json({ error: 'Portfolio not found' }, { status: 404 });
+    }
+    return NextResponse.json({ portfolio });
+  } catch (error) {
+    return authErrorResponse(error, 'Failed to fetch portfolio');
   }
-  return NextResponse.json({ portfolio });
 }
 
 export async function PUT(
   req: NextRequest,
   context: { params: Promise<{ portfolioId: string }> }
 ) {
-  const { portfolioId } = await context.params;
-
   try {
+    const user = await requireAuthenticatedUser();
+    const { portfolioId } = await context.params;
+    assertValidUuid(portfolioId, 'portfolioId');
     const { content } = await req.json();
+
     if (!content || !content.specification || !content.resumeAnalysis) {
       return NextResponse.json({ error: 'Malformed payload: missing specification or resumeAnalysis' }, { status: 400 });
     }
 
-    const existingPortfolio = await getPortfolioById(portfolioId);
+    const existingPortfolio = await getPortfolioById(user.id, portfolioId);
     if (!existingPortfolio) {
       return NextResponse.json({ error: 'Portfolio not found' }, { status: 404 });
     }
@@ -56,7 +66,7 @@ export async function PUT(
       }
     }
 
-    const updatedPortfolio = await updatePortfolio(portfolioId, {
+    const updatedPortfolio = await updatePortfolio(user.id, portfolioId, {
       content: {
         specification: parsedSpec.data,
         resumeAnalysis: parsedResume.data,
@@ -65,12 +75,8 @@ export async function PUT(
     });
 
     return NextResponse.json({ portfolio: updatedPortfolio });
-  } catch (error: any) {
-    console.error('Error updating portfolio:', error);
-    return NextResponse.json(
-      { error: 'Failed to update portfolio: ' + (error.message || 'Unknown error') },
-      { status: 500 }
-    );
+  } catch (error) {
+    return authErrorResponse(error, 'Failed to update portfolio');
   }
 }
 
@@ -78,19 +84,16 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ portfolioId: string }> }
 ) {
-  const { portfolioId } = await context.params;
   try {
-    const existing = await getPortfolioById(portfolioId);
-    if (!existing) {
+    const user = await requireAuthenticatedUser();
+    const { portfolioId } = await context.params;
+    assertValidUuid(portfolioId, 'portfolioId');
+    const deleted = await deletePortfolio(user.id, portfolioId);
+    if (!deleted) {
       return NextResponse.json({ error: 'Portfolio not found' }, { status: 404 });
     }
-    await deletePortfolio(portfolioId);
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error('Error deleting portfolio:', error);
-    return NextResponse.json(
-      { error: 'Failed to delete portfolio: ' + (error.message || 'Unknown error') },
-      { status: 500 }
-    );
+  } catch (error) {
+    return authErrorResponse(error, 'Failed to delete portfolio');
   }
 }

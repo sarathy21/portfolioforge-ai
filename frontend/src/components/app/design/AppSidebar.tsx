@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { LayoutGrid, Briefcase, FileText, Settings, HelpCircle, BarChart2 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { LayoutGrid, Briefcase, FileText, Settings, HelpCircle, BarChart2, LogOut } from 'lucide-react'
+import { authClient } from '@/lib/auth-client'
 
 interface AppSidebarProps {
   user: {
@@ -15,6 +17,19 @@ interface AppSidebarProps {
 }
 
 export default function AppSidebar({ user, isOpen, onClose, currentPath }: AppSidebarProps) {
+  const router = useRouter()
+  const [signingOut, setSigningOut] = useState(false)
+
+  const handleSignOut = async () => {
+    setSigningOut(true)
+    try {
+      await authClient.signOut()
+      router.push('/login')
+      router.refresh()
+    } finally {
+      setSigningOut(false)
+    }
+  }
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -98,9 +113,9 @@ export default function AppSidebar({ user, isOpen, onClose, currentPath }: AppSi
           <HelpCircle className="w-[15px] h-[15px]" /> Help & Support
         </button>
         
-        {/* Minimal User Profile Footer */}
-        <Link href="/dashboard/settings" onClick={onClose} className="flex items-center justify-between px-2 py-2 w-full rounded-md hover:bg-[#F7F8FA] transition-colors group mt-2 text-left">
-          <div className="flex items-center gap-2 overflow-hidden">
+        {/* User Profile & Sign Out Footer */}
+        <div className="flex items-center justify-between px-2 py-2 w-full rounded-md mt-2">
+          <Link href="/dashboard/settings" onClick={onClose} className="flex items-center gap-2 overflow-hidden flex-1 hover:opacity-80 transition-opacity">
             <div className="w-6 h-6 rounded-full bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center font-bold text-[10px] shrink-0">
               {user.name.charAt(0).toUpperCase()}
             </div>
@@ -108,8 +123,18 @@ export default function AppSidebar({ user, isOpen, onClose, currentPath }: AppSi
               <span className="text-[13px] font-medium text-[#172033] truncate">{user.name}</span>
               <span className="text-[11px] text-[#667085] truncate">{user.email}</span>
             </div>
-          </div>
-        </Link>
+          </Link>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            title="Sign out"
+            aria-label="Sign out"
+            className="p-1.5 rounded-md text-[#98A2B3] hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
+          >
+            <LogOut className="w-[14px] h-[14px]" />
+          </button>
+        </div>
       </div>
     </div>
   )

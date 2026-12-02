@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuthenticatedUser } from '@/lib/auth';
+import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { ResumeAnalysisSchema } from '@/lib/server/services/nemotron.service';
 import { normalizeResumeAnalysis } from '@/lib/server/services/resume-normalizer.service';
 import { designPortfolio } from '@/lib/server/services/portfolio-designer.service';
 import {
-  DEFAULT_USER_ID,
   createPortfolio,
   getProfile,
   getResumeById,
-  listPortfolios,
+  isSlugTaken,
   listResumes,
 } from '@/lib/server/services/store.service';
 
@@ -16,15 +17,18 @@ export const maxDuration = 60;
 export async function POST(req: NextRequest) {
   const requestId = Math.random().toString(36).substring(2, 10);
   const tStart = Date.now();
-  const body = await req.json().catch(() => ({}));
-  const { resumeId, template, direction } = body || {};
-  console.log(`[Generate] request=${requestId} start resumeId=${resumeId || 'latest'} template=${template || 'auto'} direction=${direction || 'auto'}`);
 
   try {
+    const user = await requireAuthenticatedUser();
+    const body = await req.json().catch(() => ({}));
+    const { resumeId, template, direction } = body || {};
+    console.log(`[Generate] request=${requestId} user=${user.id} start resumeId=${resumeId || 'latest'}`);
+
     let targetResume = null;
 
     if (resumeId) {
-      const resume = await getResumeById(resumeId);
+      assertValidUuid(resumeId, 'resumeId');
+      const resume = await getResumeById(user.id, resumeId);
       if (!resume) {
         return NextResponse.json({ error: 'Requested resume not found.' }, { status: 404 });
       }
@@ -33,7 +37,7 @@ export async function POST(req: NextRequest) {
       }
       targetResume = resume;
     } else {
-      const allResumes = await listResumes();
+      const allResumes = await listResumes(user.id);
       const analyzed = allResumes.filter((r) => r.status === 'analyzed');
       if (analyzed.length === 0) {
         return NextResponse.json(
@@ -57,7 +61,7 @@ export async function POST(req: NextRequest) {
     });
     console.log(`[Generate] request=${requestId} designPortfolioMs=${Date.now() - tAi}`);
 
-    const profile = await getProfile();
+    const profile = await getProfile(user.id, { email: user.email, name: user.name });
     const candidateName = normalizedAnalysis.personal?.name || profile.full_name || 'portfolio';
     const baseSlug =
       candidateName
@@ -65,17 +69,14 @@ export async function POST(req: NextRequest) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '') || 'portfolio';
 
-    const existingPortfolios = await listPortfolios();
-    const existingSlugs = new Set(existingPortfolios.map((p) => p.slug));
     let finalSlug = baseSlug;
     let attempt = 1;
-    while (existingSlugs.has(finalSlug)) {
+    while (await isSlugTaken(finalSlug)) {
       attempt++;
       finalSlug = `${baseSlug}-${attempt}`;
     }
 
-    const newPortfolio = await createPortfolio({
-      user_id: DEFAULT_USER_ID,
+    const newPortfolio = await createPortfolio(user.id, {
       resume_id: targetResume.id,
       slug: finalSlug,
       template: specification.template,
@@ -83,7 +84,6 @@ export async function POST(req: NextRequest) {
         specification,
         resumeAnalysis: normalizedAnalysis,
       },
-      is_published: false,
     });
 
     console.log(`[Generate] request=${requestId} done totalMs=${Date.now() - tStart} portfolioId=${newPortfolio.id}`);
@@ -95,11 +95,7 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
-    console.error('Error generating portfolio:', error);
-    return NextResponse.json(
-      { error: 'Failed to generate portfolio: ' + (error.message || 'Unknown error') },
-      { status: 500 }
-    );
+  } catch (error) {
+    return authErrorResponse(error, 'Failed to generate portfolio');
   }
 }
