@@ -1,15 +1,13 @@
-import { PDFParse } from 'pdf-parse';
+import { extractText } from 'unpdf';
 
 /**
- * Extracts text from a PDF Buffer.
+ * Extracts text from a PDF Buffer using serverless-safe unpdf.
  * Normalizes excessive whitespace and preserves basic structure.
  */
 export async function extractPdfText(buffer: Buffer): Promise<string> {
-  const parser = new PDFParse({ data: buffer });
-
   try {
-    const result = await parser.getText();
-    let text = result.text;
+    const { text: rawText } = await extractText(new Uint8Array(buffer), { mergePages: true });
+    let text = rawText;
 
     if (!text || text.trim() === '') {
       throw new Error('PDF extraction resulted in empty text. The file might be a scanned image or invalid.');
@@ -23,8 +21,5 @@ export async function extractPdfText(buffer: Buffer): Promise<string> {
     return text.trim();
   } catch (error: any) {
     throw new Error('Failed to extract text from PDF: ' + error.message);
-  } finally {
-    await parser.destroy();
   }
 }
-
