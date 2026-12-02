@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 
-export const DEFAULT_NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
+export const DEFAULT_NVIDIA_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
+export const FALLBACK_NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 
 let openaiInstance: OpenAI | null = null;
 
@@ -38,14 +39,14 @@ function isTransientAiError(err: any): boolean {
 
 export async function createNvidiaChatCompletion(
   params: Omit<OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming, 'model'>,
-  timeoutMs = 25000
+  timeoutMs = 35000
 ): Promise<OpenAI.Chat.Completions.ChatCompletion> {
   const client = getNvidiaClient();
   const primaryModel = process.env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL;
   const modelsToTry =
-    primaryModel === DEFAULT_NVIDIA_MODEL
-      ? [primaryModel, primaryModel]
-      : [primaryModel, DEFAULT_NVIDIA_MODEL];
+    primaryModel === FALLBACK_NVIDIA_MODEL
+      ? [primaryModel]
+      : [primaryModel, FALLBACK_NVIDIA_MODEL];
 
   let lastError: any;
   for (let i = 0; i < modelsToTry.length; i++) {
