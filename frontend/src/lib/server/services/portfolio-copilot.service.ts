@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 import { z } from 'zod';
 import { ResumeAnalysis } from './nemotron.service';
+import { createNvidiaChatCompletion } from './ai-client';
 
 export const CopilotSuggestionSchema = z.object({
   type: z.enum(['rewrite', 'audit']),
@@ -109,9 +110,6 @@ export async function runNemotronCopilot(
   instruction: string,
   factualContext: Partial<ResumeAnalysis>
 ): Promise<CopilotSuggestion> {
-  const openai = getOpenAIClient();
-  const model = process.env.NVIDIA_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
-
   const userMessage = `
 ACTION REQUESTED: ${action}
 TARGET: ${target}
@@ -124,8 +122,7 @@ FACTUAL GROUND TRUTH (Do not invent outside this):
 ${JSON.stringify(factualContext, null, 2)}
 `;
 
-  const completion = await openai.chat.completions.create({
-    model,
+  const completion = await createNvidiaChatCompletion({
     messages: [
       { role: 'system', content: SYSTEM_PROMPT },
       { role: 'user', content: userMessage }
@@ -148,7 +145,7 @@ ${JSON.stringify(factualContext, null, 2)}
         name: "copilot_action"
       }
     }
-  }, { timeout: 15000 });
+  }, 15000);
   
   const toolCalls = completion.choices[0]?.message?.tool_calls;
   if (!toolCalls || toolCalls.length === 0) {

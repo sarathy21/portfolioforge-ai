@@ -1,5 +1,5 @@
-import OpenAI from 'openai';
 import { z } from 'zod';
+import { createNvidiaChatCompletion } from './ai-client';
 
 // Zod Schema for ResumeAnalysis
 export const ResumeAnalysisSchema = z.object({
@@ -158,21 +158,6 @@ const RESUME_ANALYSIS_JSON_SCHEMA = {
   "required": ["personal", "professional", "skills", "experience", "education", "projects", "certifications"]
 };
 
-let openaiInstance: OpenAI | null = null;
-
-function getOpenAIClient() {
-  if (!openaiInstance) {
-    if (!process.env.NVIDIA_API_KEY) {
-      throw new Error('NVIDIA_API_KEY is missing');
-    }
-    openaiInstance = new OpenAI({
-      apiKey: process.env.NVIDIA_API_KEY,
-      baseURL: process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1',
-    });
-  }
-  return openaiInstance;
-}
-
 const SYSTEM_PROMPT = `You are an expert resume information extraction engine.
 
 Read the supplied resume carefully.
@@ -200,13 +185,9 @@ Do not provide a normal prose response.
 The output will be used to generate a personalized portfolio.`;
 
 export async function analyzeResume(text: string): Promise<ResumeAnalysis> {
-  const openai = getOpenAIClient();
-  const model = process.env.NVIDIA_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
-
   let completion;
   try {
-    completion = await openai.chat.completions.create({
-      model,
+    completion = await createNvidiaChatCompletion({
       messages: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: `Extract the structured information from this resume:\n\n--- RESUME START ---\n${text}\n--- RESUME END ---` }

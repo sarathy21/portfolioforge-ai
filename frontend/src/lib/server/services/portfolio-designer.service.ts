@@ -1,21 +1,6 @@
-import OpenAI from 'openai';
 import { PortfolioSpecification, PortfolioSpecificationSchema } from '../schemas/portfolio-specification.schema';
 import { ResumeAnalysis } from './nemotron.service';
-
-let openaiInstance: OpenAI | null = null;
-
-function getOpenAIClient() {
-  if (!openaiInstance) {
-    if (!process.env.NVIDIA_API_KEY) {
-      throw new Error('NVIDIA_API_KEY is missing');
-    }
-    openaiInstance = new OpenAI({
-      apiKey: process.env.NVIDIA_API_KEY,
-      baseURL: process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1',
-    });
-  }
-  return openaiInstance;
-}
+import { createNvidiaChatCompletion } from './ai-client';
 
 // For unit testing dependency injection
 export function setOpenAIClientForTest(client: any) {
@@ -213,9 +198,8 @@ This is an example of the STRUCTURE.
 
 Do not copy the project name unless it actually exists in the supplied ResumeAnalysis.`;
 
-async function callDesignerAPI(openai: OpenAI, model: string, messages: any[]): Promise<any> {
-  const completion = await openai.chat.completions.create({
-    model,
+async function callDesignerAPI(messages: any[]): Promise<any> {
+  const completion = await createNvidiaChatCompletion({
     messages,
     temperature: 0,
     max_tokens: 1024,
@@ -270,9 +254,6 @@ export async function designPortfolio(
   analysis: ResumeAnalysis,
   preferences?: { template?: string; direction?: string }
 ): Promise<PortfolioSpecification> {
-  const openai = getOpenAIClient();
-  const model = process.env.NVIDIA_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b';
-
   let overrideRules = "";
   if (preferences?.template || preferences?.direction) {
     overrideRules = `\nIMPORTANT USER PREFERENCES:`;
@@ -298,7 +279,7 @@ export async function designPortfolio(
   // Maximum 2 attempts (1 initial + 1 retry)
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      parsedJson = await callDesignerAPI(openai, model, messages);
+      parsedJson = await callDesignerAPI(messages);
       
       const parseResult = PortfolioSpecificationSchema.safeParse(parsedJson);
       
