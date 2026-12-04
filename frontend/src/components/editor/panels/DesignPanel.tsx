@@ -3,6 +3,7 @@
 import { Portfolio } from '@/types/portfolio'
 import { Label } from '@/components/ui/label'
 import { PORTFOLIO_TEMPLATES } from '@/lib/portfolio-templates'
+import { normalizeTemplateId } from '@/lib/template-ids'
 import { CheckCircle2 } from 'lucide-react'
 
 interface PanelProps {
@@ -42,7 +43,8 @@ export default function DesignPanel({ portfolio, updatePortfolio }: PanelProps) 
         
         <div className="grid grid-cols-1 gap-4">
           {PORTFOLIO_TEMPLATES.map(t => {
-            const isSelected = specification.template === t.id
+            // Old portfolios may still store a legacy id; highlight the template it now renders as.
+            const isSelected = normalizeTemplateId(specification.template) === t.id
             return (
               <button
                 key={t.id}

@@ -15,6 +15,7 @@ import ReviewStep from './steps/ReviewStep'
 import DirectionStep from './steps/DirectionStep'
 import TemplateStep from './steps/TemplateStep'
 import GeneratingStep from './steps/GeneratingStep'
+import { DEFAULT_TEMPLATE, recommendTemplate } from '@/lib/template-ids'
 
 interface CreatePortfolioModalProps {
   open: boolean
@@ -29,7 +30,7 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
   const [resumeId, setResumeId] = useState<string | null>(null)
   const [resumeAnalysis, setResumeAnalysis] = useState<any | null>(null)
   const [direction, setDirection] = useState<string>('technical')
-  const [template, setTemplate] = useState<string>('modern-developer')
+  const [template, setTemplate] = useState<string>(DEFAULT_TEMPLATE)
   const [uploadError, setUploadError] = useState<string | null>(null)
 
   const handleClose = () => {
@@ -43,7 +44,7 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
       setResumeId(null)
       setResumeAnalysis(null)
       setDirection('technical')
-      setTemplate('modern-developer')
+      setTemplate(DEFAULT_TEMPLATE)
       setUploadError(null)
     }, 200)
   }
@@ -109,13 +110,18 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
                 <DirectionStep 
                   value={direction}
                   onChange={setDirection}
-                  onContinue={() => setStep('design')}
+                  onContinue={() => {
+                    // Preselect the recommended template; the user can still pick another one.
+                    setTemplate(recommendTemplate(direction, !resumeAnalysis?.experience?.length))
+                    setStep('design')
+                  }}
                 />
               )}
 
               {step === 'design' && (
                 <TemplateStep 
                   direction={direction}
+                  isEarlyCareer={!resumeAnalysis?.experience?.length}
                   value={template}
                   onChange={setTemplate}
                   onBack={() => setStep('direction')}

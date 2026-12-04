@@ -2,6 +2,7 @@ import type OpenAI from 'openai';
 import { PortfolioSpecification, PortfolioSpecificationSchema } from '../schemas/portfolio-specification.schema';
 import { ResumeAnalysis } from './nemotron.service';
 import { AiChatClient, createAiChatCompletion, setNvidiaClientForTest } from './ai-client';
+import { DEFAULT_TEMPLATE_MODE, TEMPLATE_IDS, TemplateId, isTemplateId } from '@/lib/template-ids';
 
 // For unit testing dependency injection
 export function setOpenAIClientForTest(client: AiChatClient | null) {
@@ -17,7 +18,7 @@ const EXPLICIT_TOOL_PARAMETERS = {
     },
     template: {
       type: "string",
-      enum: ["modern-developer", "professional", "minimal"]
+      enum: [...TEMPLATE_IDS]
     },
     theme: {
       type: "object",
@@ -131,13 +132,20 @@ About should be enabled when a professional summary exists.
 
 Contact should be enabled when contact information exists.
 
+Choose the template by the person's field:
+- "terminal": software, engineering, data, DevOps and other technical roles.
+- "executive": corporate, finance, MBA, consulting, sales, HR and management roles.
+- "studio": design, marketing, content creation, art and other creative roles.
+- "scholar": academic, research, teaching and medical or healthcare roles.
+- "spark": students and freshers with little or no work experience (this wins over the field).
+
 Valid output:
 
 {
   "candidateType": "student",
-  "template": "modern-developer",
+  "template": "spark",
   "theme": {
-    "mode": "dark",
+    "mode": "light",
     "accent": "purple"
   },
   "sections": [
@@ -275,23 +283,84 @@ function buildDefaultSections(analysis: ResumeAnalysis) {
   ];
 }
 
+const ACADEMIC_RE =
+  /\b(ph\.?\s?d|doctoral|postdoc|research(?:er)?|professor|lecturer|teacher|teaching|faculty|scientist|clinical|nurse|nursing|physician|doctor|mbbs|medical|healthcare|pharm)/gi;
+const CREATIVE_RE =
+  /\b(design(?:er)?|figma|photoshop|illustrator|ui\/ux|ux|branding|brand|marketing|seo|content|copywrit\w*|artist|illustration|video|motion graphics|creative|social media)\b/gi;
+const BUSINESS_RE =
+  /\b(finance|financial|accounting|accountant|mba|consult\w*|sales|hr|human resources|recruit\w*|operations|business|banking|audit\w*|management|manager|strategy|excel)\b/gi;
+const TECH_RE =
+  /\b(developer|engineer(?:ing)?|software|programming|javascript|typescript|python|java|react|node(?:\.js)?|devops|data|machine learning|cloud|aws|sql|backend|frontend|kubernetes|docker|api)\b/gi;
+
+function countMatches(text: string, re: RegExp): number {
+  return text.match(re)?.length ?? 0;
+}
+
+function inferCandidateType(analysis: ResumeAnalysis): PortfolioSpecification['candidateType'] {
+  const roleText = [
+    analysis.professional?.headline,
+    ...(analysis.experience || []).map((e) => e.role),
+    ...(analysis.education || []).map((e) => `${e.degree ?? ''} ${e.field ?? ''}`),
+  ].join(' ');
+  if (countMatches(roleText, ACADEMIC_RE) > 0) return 'academic';
+  if ((analysis.experience || []).length > 0) return 'experienced';
+  const stillStudying = (analysis.education || []).some((e) => {
+    const end = (e.endDate ?? '').toLowerCase();
+    const year = Number(end.match(/(19|20)\d{2}/)?.[0]);
+    return /present|current|pursuing|expected/.test(end) || year > new Date().getFullYear();
+  });
+  return stillStudying ? 'student' : 'fresher';
+}
+
+/** Deterministic template choice by career stage, then the user's direction, then the person's field. */
+function chooseTemplate(
+  analysis: ResumeAnalysis,
+  candidateType: PortfolioSpecification['candidateType'],
+  direction?: string
+): TemplateId {
+  if (candidateType === 'student' || candidateType === 'fresher') return 'spark';
+  if (candidateType === 'academic') return 'scholar';
+  if (direction === 'technical') return 'terminal';
+  if (direction === 'creative') return 'studio';
+  if (direction === 'professional') return 'executive';
+
+  const text = [
+    analysis.professional?.headline,
+    analysis.professional?.summary,
+    ...(analysis.experience || []).map((e) => e.role),
+    ...(analysis.skills || []).map((s) => s.name),
+  ].join(' ');
+  const scores: Array<[TemplateId, number]> = [
+    ['terminal', countMatches(text, TECH_RE)],
+    ['studio', countMatches(text, CREATIVE_RE)],
+    ['executive', countMatches(text, BUSINESS_RE)],
+  ];
+  // Ties keep the earlier entry, so technical profiles win a draw.
+  return scores.reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0];
+}
+
+export interface DesignPreferences {
+  template?: string;
+  direction?: string;
+  /** Mode to keep (e.g. on regenerate). New portfolios omit it and get the template's default. */
+  mode?: 'light' | 'dark';
+}
+
 function buildFallbackSpecification(
   analysis: ResumeAnalysis,
-  preferences?: { template?: string; direction?: string }
+  preferences?: DesignPreferences
 ): PortfolioSpecification {
-  const validTemplates = ['modern-developer', 'professional', 'minimal'] as const;
-  const chosenTemplate = validTemplates.find((t) => t === preferences?.template) ?? 'modern-developer';
-
-  const isMinimal = chosenTemplate === 'minimal';
-  const candidateType =
-    (analysis.experience || []).length > 0 ? 'experienced' : 'fresher';
+  const candidateType = inferCandidateType(analysis);
+  const chosenTemplate = isTemplateId(preferences?.template)
+    ? preferences.template
+    : chooseTemplate(analysis, candidateType, preferences?.direction);
 
   return {
     candidateType,
     template: chosenTemplate,
     theme: {
-      mode: isMinimal ? 'light' : 'dark',
-      accent: chosenTemplate === 'professional' ? 'blue' : 'purple',
+      mode: preferences?.mode ?? DEFAULT_TEMPLATE_MODE[chosenTemplate],
+      accent: chosenTemplate === 'executive' ? 'blue' : 'purple',
     },
     sections: buildDefaultSections(analysis),
     featuredProjects: (analysis.projects || []).slice(0, 3).map((p) => p.name),
@@ -306,7 +375,7 @@ function buildFallbackSpecification(
 
 export async function designPortfolio(
   analysis: ResumeAnalysis,
-  preferences?: { template?: string; direction?: string }
+  preferences?: DesignPreferences
 ): Promise<PortfolioSpecification> {
   let overrideRules = "";
   if (preferences?.template || preferences?.direction) {
@@ -367,13 +436,15 @@ export async function designPortfolio(
           ? { ...defaultLayout, ...parsedJson.layout }
           : defaultLayout;
 
-      if (preferences?.template && ['modern-developer', 'professional', 'minimal'].includes(preferences.template)) {
+      if (isTemplateId(preferences?.template)) {
         parsedJson.template = preferences.template;
       }
     }
 
     const parseResult = PortfolioSpecificationSchema.safeParse(parsedJson);
     if (parseResult.success) {
+      // Keep a mode the caller passes (regenerate); new portfolios start in the template's default mode.
+      parseResult.data.theme.mode = preferences?.mode ?? DEFAULT_TEMPLATE_MODE[parseResult.data.template];
       return parseResult.data;
     }
 
