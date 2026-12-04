@@ -236,9 +236,9 @@ test('4. All providers fail throws descriptive error without leaking secrets', a
   });
 
   await assert.rejects(
-    () => analyzeResume('Alex Rivera — Senior Software Engineer'),
+    () => createAiChatCompletion({ messages: [{ role: 'user', content: 'hi' }] }),
     (err: unknown) => {
-      assert.ok(err instanceof Error);
+      assert.ok(err instanceof AllAiProvidersFailedError);
       assert.match(err.message, /All AI providers failed/);
       assert.match(err.message, /nvidia\//);
       assert.match(err.message, /groq\//);
@@ -249,7 +249,7 @@ test('4. All providers fail throws descriptive error without leaking secrets', a
   );
 });
 
-test('5. Groq malformed or schema-invalid output is rejected by Zod validation', async () => {
+test('5. Schema-invalid AI output is rejected and analyzeResume falls back to rule-based extraction', async () => {
   setNvidiaClientForTest({
     chat: {
       completions: {
@@ -271,25 +271,23 @@ test('5. Groq malformed or schema-invalid output is rejected by Zod validation',
     },
   });
 
-  await assert.rejects(
-    () => analyzeResume('Alex Rivera — Senior Software Engineer'),
-    (err: unknown) => {
-      assert.ok(err instanceof Error);
-      assert.match(err.message, /failed schema validation/i);
-      return true;
-    }
-  );
+  const result = await analyzeResume('Alex Rivera\nalex@example.com');
+  assert.equal(ResumeAnalysisSchema.safeParse(result).success, true);
+  assert.equal(result.personal.name, 'Alex Rivera');
+  assert.equal(result.personal.email, 'alex@example.com');
+  // The invalid AI payload must not leak through.
+  assert.equal(result.professional.headline, null);
 });
 
-test('6. Non-transient auth/input errors (401/400) do NOT trigger fallback', async () => {
-  let nvidiaCalls = 0;
+test('6. NVIDIA 401 skips the second NVIDIA model and fails over to Groq', async () => {
+  const nvidiaModels: string[] = [];
   let groqCalls = 0;
 
   setNvidiaClientForTest({
     chat: {
       completions: {
-        create: async () => {
-          nvidiaCalls++;
+        create: async (params) => {
+          nvidiaModels.push(params.model);
           throw makeHttpError(401, 'Invalid NVIDIA API key');
         },
       },
@@ -307,16 +305,99 @@ test('6. Non-transient auth/input errors (401/400) do NOT trigger fallback', asy
     },
   });
 
+  const result = await createAiChatCompletion({ messages: [{ role: 'user', content: 'hi' }] });
+  assert.equal(result.provider, 'groq');
+  assert.deepEqual(nvidiaModels, [DEFAULT_NVIDIA_MODEL]);
+  assert.equal(groqCalls, 1);
+});
+
+test('6b. Missing NVIDIA_API_KEY with a Groq key set uses Groq', async () => {
+  const savedKey = process.env.NVIDIA_API_KEY;
+  delete process.env.NVIDIA_API_KEY;
+  let groqCalls = 0;
+  try {
+    setGroqClientForTest({
+      chat: {
+        completions: {
+          create: async () => {
+            groqCalls++;
+            return makeToolCompletion('extract_resume', VALID_RESUME_ANALYSIS);
+          },
+        },
+      },
+    });
+
+    const result = await createAiChatCompletion({ messages: [{ role: 'user', content: 'hi' }] });
+    assert.equal(result.provider, 'groq');
+    assert.equal(groqCalls, 1);
+  } finally {
+    if (savedKey !== undefined) process.env.NVIDIA_API_KEY = savedKey;
+  }
+});
+
+test('6c. NVIDIA 402 (credits exhausted) fails over to Groq', async () => {
+  let nvidiaCalls = 0;
+  setNvidiaClientForTest({
+    chat: {
+      completions: {
+        create: async () => {
+          nvidiaCalls++;
+          throw makeHttpError(402, 'Payment required: credits exhausted');
+        },
+      },
+    },
+  });
+  setGroqClientForTest({
+    chat: {
+      completions: {
+        create: async () => makeToolCompletion('extract_resume', VALID_RESUME_ANALYSIS),
+      },
+    },
+  });
+
+  const result = await analyzeResume('Alex Rivera — Senior Software Engineer');
+  assert.equal(result.personal.name, 'Alex Rivera');
+  assert.equal(result.professional.headline, 'Senior Software Engineer');
+  assert.equal(nvidiaCalls, 1);
+});
+
+test('6d. NVIDIA 401 and Groq 413 both fail: AllAiProvidersFailedError lists both', async () => {
+  setNvidiaClientForTest({
+    chat: {
+      completions: {
+        create: async () => {
+          throw makeHttpError(401, 'Invalid key nvapi-secret789');
+        },
+      },
+    },
+  });
+  setGroqClientForTest({
+    chat: {
+      completions: {
+        create: async () => {
+          throw makeHttpError(413, 'Request too large for model on tokens per minute (TPM)');
+        },
+      },
+    },
+  });
+
   await assert.rejects(
-    () => analyzeResume('Alex Rivera — Senior Software Engineer'),
+    () => createAiChatCompletion({ messages: [{ role: 'user', content: 'hi' }] }),
     (err: unknown) => {
-      assert.ok(err instanceof Error);
-      assert.match(err.message, /Invalid NVIDIA API key/);
+      assert.ok(err instanceof AllAiProvidersFailedError);
+      assert.deepEqual(
+        err.attempts.map((a) => [a.provider, a.status]),
+        [
+          ['nvidia', 401],
+          ['groq', 413],
+        ]
+      );
+      assert.doesNotMatch(err.message, /AI_TIMEOUT/);
+      assert.doesNotMatch(err.message, /nvapi-secret789/);
+      assert.equal(err.status, undefined);
       return true;
     }
   );
-  assert.equal(nvidiaCalls, 1);
-  assert.equal(groqCalls, 0);
 });
 
 test('7. Timeout and rate-limit handling with bounded totalBudgetMs', async () => {

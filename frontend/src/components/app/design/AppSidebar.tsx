@@ -135,6 +135,17 @@ export default function AppSidebar({ user, isOpen, onClose, currentPath }: AppSi
             <LogOut className="w-[14px] h-[14px]" />
           </button>
         </div>
+        <p className="px-2 pt-1 text-[11px] text-[#667085]">
+          Created by{' '}
+          <a
+            href="https://www.sarathy.me"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-[#4338CA] hover:underline rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]"
+          >
+            Sarathy<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
       </div>
     </div>
   )

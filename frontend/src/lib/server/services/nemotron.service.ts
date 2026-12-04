@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { createAiChatCompletion } from './ai-client';
+import { extractResumeWithRules } from './resume-rules.service';
 
 // Zod Schema for ResumeAnalysis
 export const ResumeAnalysisSchema = z.object({
@@ -178,17 +179,35 @@ If a scalar value is unavailable, return null.
 
 If a collection is unavailable, return an empty array.
 
-You MUST call the extract_resume function.
-
 Do not provide a normal prose response.
 
 The output will be used to generate a personalized portfolio.`;
 
+// shortcut: Groq's free tier for openai/gpt-oss-120b allows 8,000 tokens per minute (input + max_tokens).
+// ~12,000 chars (~3,000 tokens) of resume + prompt/tool schema (~1,500) + 2,500 output stays under it.
+// Raise both limits if the Groq plan is upgraded or a provider with a larger budget becomes primary.
+const MAX_RESUME_CHARS = 12000;
+const MAX_EXTRACTION_TOKENS = 2500;
+
+/**
+ * Extracts structured resume data with AI, falling back to rule-based extraction when every
+ * AI provider fails or returns invalid data. Throws only for empty input.
+ */
 export async function analyzeResume(text: string): Promise<ResumeAnalysis> {
   if (!text || !text.trim()) {
     throw new Error('Resume text is empty');
   }
 
+  try {
+    return await analyzeResumeWithAi(text.slice(0, MAX_RESUME_CHARS));
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.warn(`[ResumeAnalysis] AI extraction failed, using rule-based fallback: ${message}`);
+    return extractResumeWithRules(text);
+  }
+}
+
+async function analyzeResumeWithAi(text: string): Promise<ResumeAnalysis> {
   let result;
   try {
     result = await createAiChatCompletion(
@@ -201,7 +220,7 @@ export async function analyzeResume(text: string): Promise<ResumeAnalysis> {
           },
         ],
         temperature: 0,
-        max_tokens: 4096,
+        max_tokens: MAX_EXTRACTION_TOKENS,
         tools: [
           {
             type: 'function',
