@@ -39,8 +39,8 @@ function Prompt({ children }: { children: React.ReactNode }) {
 
 function Section({ id, children }: { id: SectionId; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-14 border-t border-[var(--t-border)] px-4 py-10 @3xl:px-8">
-      <h2 id={`${id}-title`} className="mb-6 text-sm font-semibold text-[var(--t-text)]">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-14 border-t border-[var(--t-border)] px-4 py-[calc(2.5rem*var(--portfolio-density,1))] @3xl:px-8">
+      <h2 id={`${id}-title`} className="[font-family:var(--tpl-heading)] mb-6 text-sm font-semibold text-[var(--t-text)]">
         <span aria-hidden="true">
           <span className="text-[var(--portfolio-accent)]">~/</span>
           {FILES[id]}
@@ -56,7 +56,7 @@ function Skills({ data }: { data: PreparedPortfolio }) {
   const asConfig = data.layout.skills === 'grouped' || data.skillGroups.some((g) => g.category)
   if (asConfig) {
     return (
-      <pre className="overflow-x-auto rounded-md border border-[var(--t-border)] bg-[var(--t-surface)] p-4 text-[13px] leading-6 whitespace-pre-wrap">
+      <pre className="overflow-x-auto rounded-[var(--portfolio-radius,6px)] border border-[var(--t-border)] bg-[var(--t-surface)] p-4 text-[13px] leading-6 whitespace-pre-wrap">
         <code>
           <span className="text-[var(--t-muted)]"># skills.yaml</span>
           {'\n'}
@@ -94,7 +94,7 @@ function Projects({ data }: { data: PreparedPortfolio }) {
       {data.projects.map((p, i) => (
         <li
           key={p.name}
-          className={`flex min-w-0 flex-col rounded-md border border-[var(--t-border)] bg-[var(--t-surface)] p-4 ${
+          className={`flex min-w-0 flex-col rounded-[var(--portfolio-radius,6px)] border border-[var(--t-border)] bg-[var(--t-surface)] p-4 ${
             !list && data.layout.projects === 'featured' && i === 0 ? '@3xl:col-span-2' : ''
           }`}
         >
@@ -251,20 +251,22 @@ export default function TerminalTemplate({ portfolio }: { portfolio: Portfolio }
 
   return (
     <div
-      className="min-h-screen bg-[var(--t-bg)] px-3 py-4 font-mono text-[var(--t-text)] @3xl:px-8 @3xl:py-10"
+      className="min-h-screen bg-[var(--t-bg)] px-3 py-4 text-[var(--t-text)] @3xl:px-8 @3xl:py-10"
       style={
         {
-          '--t-bg': p.bg,
+          '--t-bg': `var(--portfolio-surface, ${p.bg})`,
           '--t-surface': p.surface,
           '--t-border': p.border,
-          '--t-text': p.text,
-          '--t-muted': p.muted,
+          '--t-text': `var(--portfolio-ink, ${p.text})`,
+          '--t-muted': `var(--portfolio-muted, ${p.muted})`,
+          '--tpl-heading': 'var(--portfolio-font-heading, var(--font-geist-mono), ui-monospace, monospace)',
+          fontFamily: 'var(--portfolio-font-body, var(--font-geist-mono), ui-monospace, monospace)',
           backgroundImage: `linear-gradient(${p.grid} 1px, transparent 1px), linear-gradient(90deg, ${p.grid} 1px, transparent 1px)`,
           backgroundSize: '28px 28px',
         } as React.CSSProperties
       }
     >
-      <div className="mx-auto max-w-[1100px] overflow-hidden rounded-lg border border-[var(--t-border)] bg-[var(--t-bg)] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.45)]">
+      <div className="mx-auto max-w-[1100px] overflow-clip rounded-[var(--portfolio-radius,8px)] border border-[var(--t-border)] bg-[var(--t-bg)] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.45)]">
         <header className="sticky top-0 z-10 border-b border-[var(--t-border)] bg-[var(--t-surface)]">
           <div className="flex items-center gap-3 px-4 py-2.5">
             <span className="flex gap-1.5" aria-hidden="true">
@@ -295,7 +297,7 @@ export default function TerminalTemplate({ portfolio }: { portfolio: Portfolio }
           <section id="hero" className={`px-4 py-12 @3xl:px-8 @3xl:py-16 ${heroSplit ? '@4xl:grid @4xl:grid-cols-[1fr_18rem] @4xl:gap-10' : ''}`}>
             <div className={heroCentered ? 'text-center' : ''}>
               <Prompt>whoami</Prompt>
-              <h1 className="mt-2 text-[clamp(1.9rem,7cqi,3.6rem)] leading-[1.05] font-bold tracking-tight">
+              <h1 className="[font-family:var(--tpl-heading)] mt-2 text-[clamp(1.9rem,7cqi,3.6rem)] leading-[1.05] font-bold tracking-tight">
                 {data.name ?? data.headline ?? 'Portfolio'}
                 <span className="ml-1 inline-block h-[0.85em] w-[0.5em] translate-y-[0.1em] bg-[var(--portfolio-accent)] motion-safe:animate-pulse" aria-hidden="true" />
               </h1>

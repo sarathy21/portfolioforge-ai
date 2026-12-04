@@ -40,7 +40,7 @@ const PRINT_CSS = `
 
 function SideHeading({ id }: { id: SectionId }) {
   return (
-    <h2 id={`${id}-title`} className="mb-3 font-[family-name:var(--font-playfair)] text-lg text-[var(--e-side-text)]">
+    <h2 id={`${id}-title`} className="mb-3 [font-family:var(--tpl-heading)] text-lg text-[var(--e-side-text)]">
       {SECTION_LABELS[id]}
     </h2>
   )
@@ -49,8 +49,8 @@ function SideHeading({ id }: { id: SectionId }) {
 function MainSection({ id, children }: { id: SectionId; children: React.ReactNode }) {
   const title = id === 'about' ? 'Profile' : SECTION_LABELS[id]
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-8 pt-10">
-      <h2 id={`${id}-title`} className="border-b border-[var(--e-rule)] pb-2 font-[family-name:var(--font-playfair)] text-[1.6rem] text-[var(--e-ink)]">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-8 pt-[calc(2.5rem*var(--portfolio-density,1))]">
+      <h2 id={`${id}-title`} className="border-b border-[var(--e-rule)] pb-2 [font-family:var(--tpl-heading)] text-[1.6rem] text-[var(--e-ink)]">
         {title}
       </h2>
       <div className="pt-6">{children}</div>
@@ -179,16 +179,19 @@ export default function ExecutiveTemplate({ portfolio }: { portfolio: Portfolio 
       className="exec-root min-h-screen bg-[var(--e-page)] text-[var(--e-body)]"
       style={
         {
-          '--e-page': p.page, '--e-paper': p.paper, '--e-ink': p.ink, '--e-body': p.body, '--e-muted': p.muted,
+          '--e-page': `var(--portfolio-surface, ${p.page})`, '--e-paper': p.paper, '--e-ink': `var(--portfolio-ink, ${p.ink})`,
+          '--e-body': `var(--portfolio-ink, ${p.body})`, '--e-muted': `var(--portfolio-muted, ${p.muted})`,
+          '--tpl-heading': 'var(--portfolio-font-heading, var(--font-playfair), Georgia, serif)',
+          fontFamily: 'var(--portfolio-font-body, var(--font-geist-sans), ui-sans-serif, sans-serif)',
           '--e-rule': p.rule, '--e-side': p.side, '--e-side-text': p.sideText, '--e-side-muted': p.sideMuted,
           '--e-side-rule': p.sideRule,
         } as React.CSSProperties
       }
     >
       <style>{PRINT_CSS}</style>
-      <div className="exec-grid mx-auto max-w-[1180px] @4xl:grid @4xl:grid-cols-[19rem_1fr] @4xl:grid-rows-[auto_1fr] @4xl:[grid-template-areas:'side_head''side_main'] @4xl:px-8 @4xl:py-12">
+      <div className="exec-grid mx-auto max-w-[1180px] @4xl:overflow-clip @4xl:rounded-[var(--portfolio-radius,0px)] @4xl:grid @4xl:grid-cols-[19rem_1fr] @4xl:grid-rows-[auto_1fr] @4xl:[grid-template-areas:'side_head''side_main'] @4xl:px-8 @4xl:py-12">
         <header id="hero" className="bg-[var(--e-paper)] px-6 pt-10 pb-2 @3xl:px-12 @4xl:[grid-area:head] @4xl:px-14 @4xl:pt-14">
-          <h1 className="font-[family-name:var(--font-playfair)] text-[clamp(2.1rem,6cqi,3.4rem)] leading-[1.1] text-[var(--e-ink)]">
+          <h1 className="[font-family:var(--tpl-heading)] text-[clamp(2.1rem,6cqi,3.4rem)] leading-[1.1] text-[var(--e-ink)]">
             {data.name ?? data.headline ?? 'Portfolio'}
           </h1>
           {data.name && data.headline && <p className="mt-3 text-[18px] text-[var(--e-body)]">{data.headline}</p>}
@@ -201,7 +204,7 @@ export default function ExecutiveTemplate({ portfolio }: { portfolio: Portfolio 
           className="exec-side bg-[var(--e-side)] px-6 py-10 text-[var(--e-side-text)] @3xl:px-12 @4xl:sticky @4xl:top-12 @4xl:self-start @4xl:px-8 @4xl:[grid-area:side] @4xl:min-h-[calc(100vh-6rem)]"
         >
           <div
-            className="flex h-24 w-24 items-center justify-center rounded-full border border-[var(--e-side-muted)] font-[family-name:var(--font-playfair)] text-3xl"
+            className="flex h-24 w-24 items-center justify-center rounded-full border border-[var(--e-side-muted)] [font-family:var(--tpl-heading)] text-3xl"
             role="img"
             aria-label={data.name ? `Initials of ${data.name}` : 'Initials'}
           >

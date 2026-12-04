@@ -20,10 +20,11 @@ const PALETTE = {
 
 // Only ink-coloured text sits on the tint; accent-coloured text is kept for plain card backgrounds (contrast).
 const TINT = 'color-mix(in srgb, var(--portfolio-accent) 16%, var(--sp-card))'
-const CARD = 'min-w-0 rounded-3xl border border-[var(--sp-border)] bg-[var(--sp-card)] p-5 @3xl:p-7'
+const CARD =
+  'min-w-0 rounded-[var(--portfolio-radius,24px)] border border-[var(--sp-border)] bg-[var(--sp-card)] p-[calc(1.25rem*var(--portfolio-density,1))] @3xl:p-[calc(1.75rem*var(--portfolio-density,1))]'
 const CHIP = 'inline-block rounded-full border border-[var(--sp-border)] px-3 py-1 text-[13px] font-medium'
 const BUTTON =
-  'inline-flex items-center rounded-full bg-[var(--portfolio-accent)] px-4 py-2 text-[14px] font-semibold text-[var(--portfolio-on-accent)] hover:opacity-90'
+  'inline-flex items-center rounded-full bg-[var(--portfolio-accent-fill)] px-4 py-2 text-[14px] font-semibold text-[var(--portfolio-on-accent-fill)] hover:opacity-90'
 const BUTTON_OUTLINE =
   'inline-flex items-center rounded-full border border-[var(--sp-border)] bg-[var(--sp-card)] px-4 py-2 text-[14px] font-semibold hover:border-[var(--portfolio-accent)]'
 
@@ -31,7 +32,7 @@ const WIDE: SectionId[] = ['projects', 'experience']
 
 function CardTitle({ id }: { id: SectionId }) {
   return (
-    <h2 id={`${id}-title`} className="mb-4 text-[20px] font-bold tracking-tight">
+    <h2 id={`${id}-title`} className="[font-family:var(--tpl-heading)] mb-4 text-[20px] font-bold tracking-tight">
       {id === 'about' ? 'About me' : SECTION_LABELS[id]}
     </h2>
   )
@@ -48,7 +49,7 @@ function Projects({ data }: { data: PreparedPortfolio }) {
         return (
           <li
             key={p.name}
-            className={`flex min-w-0 flex-col rounded-2xl border border-[var(--sp-border)] p-5 ${stretch}`}
+            className={`flex min-w-0 flex-col rounded-[calc(var(--portfolio-radius,24px)*0.66)] border border-[var(--sp-border)] p-5 ${stretch}`}
             style={p.featured ? { background: `linear-gradient(140deg, ${TINT}, var(--sp-card) 75%)` } : undefined}
           >
             <h3 className="text-[17px] font-bold">{p.name}</h3>
@@ -86,7 +87,7 @@ function Education({ data }: { data: PreparedPortfolio }) {
         const range = dateRange(e.startDate, e.endDate)
         const degree = joinText([e.degree, e.field], ' in ')
         return (
-          <li key={i} className="flex gap-3 rounded-2xl p-4" style={{ background: TINT }}>
+          <li key={i} className="flex gap-3 rounded-[calc(var(--portfolio-radius,24px)*0.66)] p-4" style={{ background: TINT }}>
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sp-card)]" aria-hidden="true">
               <GraduationCap className="h-5 w-5" />
             </span>
@@ -198,7 +199,17 @@ export default function SparkTemplate({ portfolio }: { portfolio: Portfolio }) {
   return (
     <div
       className="min-h-screen bg-[var(--sp-bg)] text-[var(--sp-ink)]"
-      style={{ '--sp-bg': p.bg, '--sp-card': p.card, '--sp-ink': p.ink, '--sp-muted': p.muted, '--sp-border': p.border } as React.CSSProperties}
+      style={
+        {
+          '--sp-bg': `var(--portfolio-surface, ${p.bg})`,
+          '--sp-card': p.card,
+          '--sp-ink': `var(--portfolio-ink, ${p.ink})`,
+          '--sp-muted': `var(--portfolio-muted, ${p.muted})`,
+          '--sp-border': p.border,
+          '--tpl-heading': 'var(--portfolio-font-heading, var(--font-geist-sans), ui-sans-serif, sans-serif)',
+          fontFamily: 'var(--portfolio-font-body, var(--font-geist-sans), ui-sans-serif, sans-serif)',
+        } as React.CSSProperties
+      }
     >
       <div className="mx-auto max-w-[1120px] px-3 py-4 @3xl:px-6 @3xl:py-8">
         {data.sections.length > 1 && (
@@ -215,20 +226,20 @@ export default function SparkTemplate({ portfolio }: { portfolio: Portfolio }) {
           </nav>
         )}
 
-        <main className="grid gap-4 @3xl:grid-cols-6">
+        <main className="grid gap-[calc(1rem*var(--portfolio-density,1))] @3xl:grid-cols-6">
           <section
             id="hero"
             className={`${CARD} relative overflow-hidden ${showContact ? '@3xl:col-span-4' : '@3xl:col-span-6'}`}
             style={{ background: `linear-gradient(135deg, ${TINT}, var(--sp-card) 70%)` }}
           >
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--portfolio-accent)] text-2xl font-bold text-[var(--portfolio-on-accent)] motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-500"
+              className="flex h-16 w-16 items-center justify-center rounded-[calc(var(--portfolio-radius,24px)*0.66)] bg-[var(--portfolio-accent-fill)] text-2xl font-bold text-[var(--portfolio-on-accent-fill)] motion-safe:animate-in motion-safe:zoom-in-75 motion-safe:duration-500"
               role="img"
               aria-label={data.name ? `Initials of ${data.name}` : 'Initials'}
             >
               {initials(data.name)}
             </div>
-            <h1 className="mt-6 text-[clamp(2.2rem,7cqi,3.8rem)] leading-[1.05] font-bold tracking-tight">
+            <h1 className="[font-family:var(--tpl-heading)] mt-6 text-[clamp(2.2rem,7cqi,3.8rem)] leading-[1.05] font-bold tracking-tight">
               {data.name ?? data.headline ?? 'Portfolio'}
             </h1>
             {data.name && data.headline && <p className="mt-3 max-w-[50ch] text-[18px] leading-snug">{data.headline}</p>}

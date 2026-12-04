@@ -34,8 +34,8 @@ const LINK = 'underline decoration-[var(--sc-rule)] decoration-1 underline-offse
 
 function Section({ id, children }: { id: SectionId; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mt-16 scroll-mt-8">
-      <h2 id={`${id}-title`} className={`${SMALL_CAPS} mb-5 border-b border-[var(--sc-rule)] pb-1 text-[1.15rem] text-[var(--portfolio-accent)]`}>
+    <section id={id} aria-labelledby={`${id}-title`} className="mt-[calc(4rem*var(--portfolio-density,1))] scroll-mt-8">
+      <h2 id={`${id}-title`} className={`[font-family:var(--tpl-heading)] ${SMALL_CAPS} mb-5 border-b border-[var(--sc-rule)] pb-1 text-[1.15rem] text-[var(--portfolio-accent)]`}>
         {TITLES[id] ?? SECTION_LABELS[id]}
       </h2>
       {children}
@@ -197,12 +197,21 @@ export default function ScholarTemplate({ portfolio }: { portfolio: Portfolio })
 
   return (
     <div
-      className={`${serif.variable} min-h-screen bg-[var(--sc-bg)] font-[family-name:var(--font-scholar)] text-[1.1875rem] leading-[1.7] text-[var(--sc-ink)]`}
-      style={{ '--sc-bg': p.bg, '--sc-ink': p.ink, '--sc-muted': p.muted, '--sc-rule': p.rule } as React.CSSProperties}
+      className={`${serif.variable} min-h-screen bg-[var(--sc-bg)] text-[1.1875rem] leading-[1.7] text-[var(--sc-ink)]`}
+      style={
+        {
+          '--sc-bg': `var(--portfolio-surface, ${p.bg})`,
+          '--sc-ink': `var(--portfolio-ink, ${p.ink})`,
+          '--sc-muted': `var(--portfolio-muted, ${p.muted})`,
+          '--sc-rule': p.rule,
+          '--tpl-heading': 'var(--portfolio-font-heading, var(--font-scholar), Georgia, serif)',
+          fontFamily: 'var(--portfolio-font-body, var(--font-scholar), Georgia, serif)',
+        } as React.CSSProperties
+      }
     >
       <div className="mx-auto max-w-[65ch] px-5 py-16 @3xl:py-24">
         <header id="hero" className={centered ? 'text-center' : ''}>
-          <h1 className="text-[clamp(2.2rem,6cqi,3rem)] leading-tight font-medium">{data.name ?? data.headline ?? 'Portfolio'}</h1>
+          <h1 className="[font-family:var(--tpl-heading)] text-[clamp(2.2rem,6cqi,3rem)] leading-tight font-medium">{data.name ?? data.headline ?? 'Portfolio'}</h1>
           {data.name && data.headline && <p className="mt-2 text-[1.3rem] italic">{data.headline}</p>}
           {data.location && <p className="mt-1 text-[var(--sc-muted)]">{data.location}</p>}
           {data.sections.length > 0 && (

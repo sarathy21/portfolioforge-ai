@@ -1,6 +1,6 @@
 // Single source of truth for portfolio template ids. Safe to import from client and server code.
 
-export const TEMPLATE_IDS = ['terminal', 'executive', 'studio', 'scholar', 'spark'] as const;
+export const TEMPLATE_IDS = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export const DEFAULT_TEMPLATE: TemplateId = 'terminal';
@@ -19,6 +19,7 @@ export const DEFAULT_TEMPLATE_MODE: Record<TemplateId, 'light' | 'dark'> = {
   studio: 'light',
   scholar: 'light',
   spark: 'light',
+  bento: 'light',
 };
 
 export function isTemplateId(value: unknown): value is TemplateId {
@@ -34,7 +35,7 @@ export function normalizeTemplateId(value: unknown): TemplateId {
 
 /** Template suggested in the create flow from the chosen direction and career stage. */
 export function recommendTemplate(direction: string, isEarlyCareer: boolean): TemplateId {
-  if (isEarlyCareer) return 'spark';
+  if (isEarlyCareer) return 'bento';
   if (direction === 'creative') return 'studio';
   if (direction === 'professional') return 'executive';
   return 'terminal';
