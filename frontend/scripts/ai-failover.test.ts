@@ -469,7 +469,7 @@ test('8. Copilot and Portfolio Designer reuse the same Groq failover', async () 
           }
           return makeToolCompletion('design_portfolio', {
             candidateType: 'experienced',
-            template: 'minimal',
+            template: 'studio',
             theme: { mode: 'light', accent: 'blue' },
             sections: [
               { id: 'hero', enabled: true, priority: 1 },
@@ -504,7 +504,7 @@ test('8. Copilot and Portfolio Designer reuse the same Groq failover', async () 
   assert.equal(copilotRes.type, 'rewrite');
   assert.equal(copilotRes.factualChanges, false);
 
-  const designRes = await designPortfolio(VALID_RESUME_ANALYSIS, { template: 'minimal' });
-  assert.equal(designRes.template, 'minimal');
+  const designRes = await designPortfolio(VALID_RESUME_ANALYSIS, { template: 'studio' });
+  assert.equal(designRes.template, 'studio');
   assert.equal(designRes.theme.mode, 'light');
 });

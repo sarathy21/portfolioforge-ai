@@ -44,7 +44,12 @@ export async function POST(
     }
 
     const normalizedAnalysis = normalizeResumeAnalysis(parsed.data);
-    const specification = await designPortfolio(normalizedAnalysis);
+    // Regenerating redesigns the layout but keeps the light/dark mode the user already chose.
+    const currentMode = (existingPortfolio.content as { specification?: { theme?: { mode?: unknown } } } | null)
+      ?.specification?.theme?.mode;
+    const specification = await designPortfolio(normalizedAnalysis, {
+      mode: currentMode === 'light' || currentMode === 'dark' ? currentMode : undefined,
+    });
 
     const updatedPortfolio = await updatePortfolio(user.id, portfolioId, {
       template: specification.template,

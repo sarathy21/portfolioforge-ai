@@ -1,6 +1,7 @@
 'use client'
 
 import { Portfolio } from '@/types/portfolio'
+import { normalizeTemplateId } from '@/lib/template-ids'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { 
@@ -81,7 +82,7 @@ export default function PortfolioCard({ portfolio, onPublish, onRegenerate, onDe
       
       {/* Template */}
       <div className="hidden sm:flex w-[20%] items-center text-[13px] text-[#667085] capitalize">
-        {portfolio.template.replace('-', ' ')}
+        {normalizeTemplateId(portfolio.template)}
       </div>
 
       {/* Status */}

@@ -1,6 +1,8 @@
 // Portfolio Specification Types
+import type { TemplateId } from '@/lib/template-ids';
+
 export type CandidateType = 'student' | 'fresher' | 'experienced' | 'academic' | 'hybrid';
-export type TemplateType = 'modern-developer' | 'professional' | 'minimal';
+export type TemplateType = TemplateId;
 export type ThemeMode = 'light' | 'dark';
 export type ThemeAccent = 'purple' | 'blue' | 'emerald' | 'orange' | 'rose' | 'neutral';
 export type SectionId = 'hero' | 'about' | 'skills' | 'experience' | 'projects' | 'education' | 'certifications' | 'contact';

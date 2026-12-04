@@ -1,80 +1,129 @@
 import React from 'react'
+import { TEMPLATE_IDS, type TemplateId } from './template-ids'
 
 export interface PortfolioTemplateDefinition {
-  id: string
+  id: TemplateId
   name: string
   description: string
   category: string
   wireframe: React.ReactNode
 }
 
-export const PORTFOLIO_TEMPLATES: PortfolioTemplateDefinition[] = [
-  {
-    id: 'modern-developer',
-    name: 'Modern Developer',
-    description: 'An editorial, high-contrast layout perfect for creative engineers.',
-    category: 'Creative',
+// Small static sketches of each template's real layout, shown in the create flow and the editor.
+const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> = {
+  terminal: {
+    name: 'Terminal',
+    category: 'Developers',
+    description: 'A dark code-editor look with a command-prompt intro and repo-style project cards.',
     wireframe: (
-      <div className="w-full h-full flex flex-col bg-gray-50 overflow-hidden relative">
-        <div className="h-6 w-full bg-white border-b border-gray-200 flex items-center px-2">
-          <div className="h-1.5 w-8 bg-gray-200 rounded-full" />
-        </div>
-        <div className="flex-1 flex p-2 gap-2">
-          <div className="w-1/3 h-full flex flex-col justify-end pb-4 space-y-1">
-            <div className="w-full h-8 bg-gray-900 rounded-md" />
-            <div className="w-2/3 h-2 bg-gray-300 rounded-full" />
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#0E1013] p-2 font-mono">
+        <div className="flex flex-1 flex-col overflow-hidden rounded border border-[#2A3039]">
+          <div className="flex items-center gap-1 border-b border-[#2A3039] bg-[#161A1F] px-1.5 py-1">
+            <span className="h-1 w-1 rounded-full bg-[#FF5F57]" />
+            <span className="h-1 w-1 rounded-full bg-[#FEBC2E]" />
+            <span className="h-1 w-1 rounded-full bg-[#28C840]" />
+            <span className="ml-1 h-1 w-8 rounded-sm bg-[#2A3039]" />
           </div>
-          <div className="w-2/3 h-full flex flex-col gap-2">
-            <div className="w-full h-1/2 bg-white rounded-md shadow-sm border border-gray-100" />
-            <div className="w-full h-1/2 bg-gray-900 rounded-md shadow-sm flex items-end p-2">
-              <div className="w-1/2 h-2 bg-gray-700 rounded-full" />
+          <div className="space-y-1 p-2">
+            <div className="text-[7px] leading-none text-[#34d399]">$ whoami</div>
+            <div className="h-2.5 w-20 rounded-sm bg-[#E6E8EB]" />
+            <div className="h-1 w-14 rounded-sm bg-[#545B66]" />
+          </div>
+          <div className="grid grid-cols-2 gap-1 px-2">
+            <div className="h-6 rounded-sm border border-[#2A3039] bg-[#161A1F] p-1">
+              <div className="h-1 w-8 rounded-sm bg-[#34d399]" />
+            </div>
+            <div className="h-6 rounded-sm border border-[#2A3039] bg-[#161A1F] p-1">
+              <div className="h-1 w-6 rounded-sm bg-[#34d399]" />
             </div>
           </div>
         </div>
       </div>
-    )
+    ),
   },
-  {
-    id: 'professional',
-    name: 'Professional',
-    description: 'A clean, traditional single-column layout for corporate environments.',
+  executive: {
+    name: 'Executive',
     category: 'Corporate',
+    description: 'A navy sidebar, serif headings and a structured two-column layout that prints cleanly.',
     wireframe: (
-      <div className="w-full h-full flex flex-col bg-gray-100 overflow-hidden items-center p-2">
-        <div className="w-4/5 h-full bg-white rounded-md shadow-sm flex flex-col items-center pt-4 px-2 space-y-2">
-          <div className="w-10 h-10 rounded-full bg-gray-200" />
-          <div className="w-2/3 h-2 bg-gray-800 rounded-full" />
-          <div className="w-1/2 h-1.5 bg-gray-300 rounded-full" />
-          
-          <div className="w-full h-px bg-gray-100 my-1" />
-          
-          <div className="w-full h-6 bg-gray-50 rounded-sm border border-gray-100" />
-          <div className="w-full h-6 bg-gray-50 rounded-sm border border-gray-100" />
+      <div className="flex h-full w-full overflow-hidden bg-[#EEF0F3] p-2">
+        <div className="flex w-1/3 flex-col items-center gap-1.5 bg-[#1B2A41] pt-3">
+          <div className="h-6 w-6 rounded-full border border-[#B8C2D1]" />
+          <div className="h-1 w-8 rounded-sm bg-[#B8C2D1]/60" />
+          <div className="h-1 w-6 rounded-sm bg-[#B8C2D1]/60" />
+          <div className="h-1 w-7 rounded-sm bg-[#B8C2D1]/60" />
+        </div>
+        <div className="flex-1 space-y-1.5 bg-white p-2.5">
+          <div className="h-2.5 w-3/4 rounded-sm bg-[#1B2433]" style={{ fontFamily: 'serif' }} />
+          <div className="h-0.5 w-4 bg-[#1d4ed8]" />
+          <div className="mt-2 h-1 w-1/2 rounded-sm bg-[#1B2433]" />
+          <div className="h-1 w-full rounded-sm bg-[#DCE0E6]" />
+          <div className="h-1 w-5/6 rounded-sm bg-[#DCE0E6]" />
+          <div className="mt-1 h-1 w-1/2 rounded-sm bg-[#1B2433]" />
+          <div className="h-1 w-full rounded-sm bg-[#DCE0E6]" />
         </div>
       </div>
-    )
+    ),
   },
-  {
-    id: 'minimal',
-    name: 'Minimal',
-    description: 'Strict, brutalist typography focusing entirely on content.',
-    category: 'Minimal',
+  studio: {
+    name: 'Studio',
+    category: 'Creative',
+    description: 'Huge type, thick borders and bold colour blocks, with your work leading the page.',
     wireframe: (
-      <div className="w-full h-full flex flex-col bg-white overflow-hidden p-3 border-l-4 border-gray-900">
-        <div className="w-3/4 h-3 bg-black rounded-sm mb-2" />
-        <div className="w-1/2 h-1.5 bg-gray-400 rounded-sm mb-4" />
-        
-        <div className="space-y-1">
-          <div className="w-full h-1 bg-gray-200 rounded-sm" />
-          <div className="w-full h-1 bg-gray-200 rounded-sm" />
-          <div className="w-5/6 h-1 bg-gray-200 rounded-sm" />
-        </div>
-        
-        <div className="mt-4 space-y-2">
-          <div className="w-1/3 h-2 bg-black rounded-sm" />
-          <div className="w-full h-8 border border-gray-200 rounded-sm" />
+      <div className="flex h-full w-full flex-col overflow-hidden bg-white p-2">
+        <div className="text-[26px] leading-[0.85] font-black tracking-tighter text-black">Aa</div>
+        <div className="mt-1 ml-auto h-3 w-2/3 bg-[#7e22ce]" />
+        <div className="mt-1.5 grid flex-1 grid-cols-3 gap-1">
+          <div className="col-span-3 border-2 border-[#7e22ce] bg-[#7e22ce]" />
+          <div className="border-2 border-black shadow-[2px_2px_0_#000]" />
+          <div className="col-span-2 border-2 border-black shadow-[2px_2px_0_#000]" />
         </div>
       </div>
-    )
-  }
-]
+    ),
+  },
+  scholar: {
+    name: 'Scholar',
+    category: 'Academic',
+    description: 'A calm, book-like page with a serif column and publication-style lists.',
+    wireframe: (
+      <div className="flex h-full w-full justify-center overflow-hidden bg-[#FBF8F1] pt-3">
+        <div className="flex w-1/2 flex-col items-center gap-1">
+          <div className="h-2 w-3/4 rounded-sm bg-[#2B2620]" />
+          <div className="h-1 w-1/2 rounded-sm bg-[#6B6157]" />
+          <div className="mt-2 h-0.5 w-full bg-[#E2DACB]" />
+          <div className="h-1 w-full rounded-sm bg-[#CFC5B4]" />
+          <div className="h-1 w-full rounded-sm bg-[#CFC5B4]" />
+          <div className="h-1 w-5/6 self-start rounded-sm bg-[#CFC5B4]" />
+          <div className="mt-1 h-0.5 w-full bg-[#E2DACB]" />
+          <div className="h-1 w-full rounded-sm bg-[#CFC5B4]" />
+          <div className="h-1 w-4/6 self-start rounded-sm bg-[#CFC5B4]" />
+        </div>
+      </div>
+    ),
+  },
+  spark: {
+    name: 'Spark',
+    category: 'Students',
+    description: 'Friendly rounded cards in a bento grid that put education and projects first.',
+    wireframe: (
+      <div className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1 overflow-hidden bg-[#F6F6FB] p-2">
+        <div className="col-span-2 row-span-2 rounded-lg bg-gradient-to-br from-[#E9D5FF] to-white p-1.5">
+          <div className="h-3 w-3 rounded bg-[#7e22ce]" />
+          <div className="mt-1.5 h-2 w-3/4 rounded-sm bg-[#1A1B25]" />
+        </div>
+        <div className="row-span-2 rounded-lg border border-[#E6E7EF] bg-white p-1">
+          <div className="h-1.5 w-full rounded-full bg-[#7e22ce]" />
+          <div className="mt-1 h-1.5 w-full rounded-full border border-[#E6E7EF]" />
+        </div>
+        <div className="rounded-lg border border-[#E6E7EF] bg-white" />
+        <div className="col-span-2 flex flex-wrap content-start gap-0.5 rounded-lg border border-[#E6E7EF] bg-white p-1">
+          <span className="h-1.5 w-4 rounded-full border border-[#E6E7EF]" />
+          <span className="h-1.5 w-5 rounded-full border border-[#E6E7EF]" />
+          <span className="h-1.5 w-3 rounded-full border border-[#E6E7EF]" />
+        </div>
+      </div>
+    ),
+  },
+}
+
+export const PORTFOLIO_TEMPLATES: PortfolioTemplateDefinition[] = TEMPLATE_IDS.map((id) => ({ id, ...DEFINITIONS[id] }))
