@@ -82,7 +82,14 @@ PortfolioForge AI is a multi-user, AI-powered career portfolio platform that tra
    NVIDIA_API_KEY=
    NVIDIA_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
    NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+
+   # Backup AI provider, used when NVIDIA fails. Key from console.groq.com, starts with gsk_
+   # (Groq, not xAI Grok).
+   GROQ_API_KEY=
+   GROQ_MODEL=openai/gpt-oss-120b
    ```
+
+   If both AI providers fail, resume extraction falls back to rule-based parsing and the user corrects the result in the visual editor.
 
 3. Run migrations (if using a fresh Neon branch) and start the dev server:
    ```bash
@@ -96,5 +103,5 @@ PortfolioForge AI is a multi-user, AI-powered career portfolio platform that tra
 
 1. Import the repository into **Vercel** and set the **Root Directory** to `frontend`.
 2. Connect the **Neon** integration (AWS `us-east-1` / `iad1`, Neon Auth enabled) and add your production domain and `http://localhost:3000` under **Neon Console → Auth → Domains**.
-3. Ensure `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (32+ chars), `AWS_*`, and `NVIDIA_*` are set for **Production**, **Preview**, and **Development**.
+3. Ensure `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (32+ chars), `AWS_*`, `NVIDIA_*` and `GROQ_*` are set for **Production**, **Preview**, and **Development**.
 4. Pushes to `main` automatically build and deploy to production.

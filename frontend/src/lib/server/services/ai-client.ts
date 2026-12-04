@@ -126,16 +126,16 @@ function asErrorLike(err: unknown): ErrorLike {
 }
 
 /**
- * Returns true only for transient provider/transport failures where failover is appropriate.
- * Invalid input (400/422), auth failures (401/403), not found (404), and schema/programming
- * errors MUST NOT trigger failover.
+ * Returns true only for transient provider/transport failures, where retrying the same
+ * provider's next model is worthwhile. Non-transient errors (400/401/402/403/404/413/422,
+ * missing keys) skip the rest of that provider and move on to the next one.
  */
 export function isTransientAiError(err: unknown): boolean {
   if (!err) return false;
   const e = asErrorLike(err);
 
   const status = typeof e.status === 'number' ? e.status : undefined;
-  if (status === 400 || status === 401 || status === 403 || status === 404 || status === 422) {
+  if ([400, 401, 402, 403, 404, 413, 422].includes(status ?? 0)) {
     return false;
   }
 
@@ -235,9 +235,14 @@ export async function createAiChatCompletion(
   const steps = buildFailoverSequence(maxNvidiaAttempts, allowGroqFallback);
   const startedAt = Date.now();
   const failures: ProviderAttemptFailure[] = [];
+  // Providers that failed non-transiently (bad key, no credits, retired model, request too large):
+  // their other models would fail the same way, so skip straight to the next provider.
+  const deadProviders = new Set<AiProvider>();
 
   for (let i = 0; i < steps.length; i++) {
     const step = steps[i];
+    if (deadProviders.has(step.provider)) continue;
+
     const elapsed = Date.now() - startedAt;
     const remainingBudget = totalBudgetMs - elapsed;
 
@@ -252,9 +257,10 @@ export async function createAiChatCompletion(
     }
 
     const attemptTimeout = Math.min(timeoutMs, remainingBudget);
-    const client = step.provider === 'nvidia' ? getNvidiaClient() : getGroqClient();
 
     try {
+      // Created inside try so a missing API key counts as this provider failing.
+      const client = step.provider === 'nvidia' ? getNvidiaClient() : getGroqClient();
       const completion = await client.chat.completions.create(
         { ...params, model: step.model },
         { timeout: attemptTimeout }
@@ -269,14 +275,7 @@ export async function createAiChatCompletion(
       const reason = sanitizeErrorReason(err);
       const e = asErrorLike(err);
       const status = typeof e.status === 'number' ? e.status : undefined;
-
-      // Non-transient errors (400, 401, 403, 404, 422, programming/schema errors) fail immediately
-      if (!isTransientAiError(err)) {
-        console.error(
-          `[AI] provider=${step.provider} model=${step.model} status=non_transient_error code=${status ?? 'none'}`
-        );
-        throw err;
-      }
+      const transient = isTransientAiError(err);
 
       failures.push({
         provider: step.provider,
@@ -284,6 +283,14 @@ export async function createAiChatCompletion(
         status,
         reason,
       });
+
+      if (!transient) {
+        deadProviders.add(step.provider);
+        console.error(
+          `[AI] provider=${step.provider} model=${step.model} status=non_transient_error code=${status ?? 'none'} reason="${reason}" action=skip_provider`
+        );
+        continue;
+      }
 
       console.warn(
         `[AI] provider=${step.provider} model=${step.model} status=transient_error code=${status ?? 'none'} reason="${reason}"`
