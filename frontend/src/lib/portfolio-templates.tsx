@@ -124,6 +124,33 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  bento: {
+    name: 'Bento Profile',
+    category: 'Students',
+    description: 'A grid of rounded tiles: intro, skills, a featured project and links on one screen.',
+    wireframe: (
+      <div className="grid h-full w-full grid-cols-4 grid-rows-3 gap-1 overflow-hidden bg-[#f2f0eb] p-2">
+        <div className="col-span-2 row-span-2 flex flex-col justify-between rounded-lg bg-white p-1.5">
+          <div className="h-3 w-3 rounded bg-[#7e22ce]" />
+          <div className="space-y-0.5">
+            <div className="h-2 w-3/4 rounded-sm bg-[#17171a]" />
+            <div className="h-1 w-1/2 rounded-sm bg-[#8a8a93]" />
+          </div>
+          <div className="h-1.5 w-5 rounded-sm bg-[#17171a]" />
+        </div>
+        <div className="rounded-lg bg-[#dfe9ff]" />
+        <div className="rounded-lg bg-[#17171a]" />
+        <div className="col-span-2 flex flex-wrap content-start gap-0.5 rounded-lg bg-white p-1">
+          <span className="h-1.5 w-4 rounded-sm bg-[#f2f0eb]" />
+          <span className="h-1.5 w-5 rounded-sm bg-[#f2f0eb]" />
+          <span className="h-1.5 w-3 rounded-sm bg-[#f2f0eb]" />
+        </div>
+        <div className="col-span-2 rounded-lg bg-[#7e22ce]" />
+        <div className="rounded-lg bg-[#ffe9c7]" />
+        <div className="rounded-lg bg-white" />
+      </div>
+    ),
+  },
 }
 
 export const PORTFOLIO_TEMPLATES: PortfolioTemplateDefinition[] = TEMPLATE_IDS.map((id) => ({ id, ...DEFINITIONS[id] }))

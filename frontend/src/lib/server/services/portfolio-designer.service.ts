@@ -137,13 +137,14 @@ Choose the template by the person's field:
 - "executive": corporate, finance, MBA, consulting, sales, HR and management roles.
 - "studio": design, marketing, content creation, art and other creative roles.
 - "scholar": academic, research, teaching and medical or healthcare roles.
-- "spark": students and freshers with little or no work experience (this wins over the field).
+- "bento": students and freshers with little or no work experience (this wins over the field).
+- Only use "spark" when the user explicitly asks for it.
 
 Valid output:
 
 {
   "candidateType": "student",
-  "template": "spark",
+  "template": "bento",
   "theme": {
     "mode": "light",
     "accent": "purple"
@@ -318,7 +319,7 @@ function chooseTemplate(
   candidateType: PortfolioSpecification['candidateType'],
   direction?: string
 ): TemplateId {
-  if (candidateType === 'student' || candidateType === 'fresher') return 'spark';
+  if (candidateType === 'student' || candidateType === 'fresher') return 'bento';
   if (candidateType === 'academic') return 'scholar';
   if (direction === 'technical') return 'terminal';
   if (direction === 'creative') return 'studio';

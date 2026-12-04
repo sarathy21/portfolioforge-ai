@@ -1,5 +1,16 @@
 import { z } from 'zod';
 import { TEMPLATE_IDS, normalizeTemplateId } from '@/lib/template-ids';
+import { FONT_IDS, HEX_COLOR_RE, RADIUS_IDS } from '@/lib/theme-custom';
+
+// User customisation. Every field is optional so older portfolios still validate; colours are strict hex
+// because they end up in inline styles.
+export const ThemeCustomSchema = z.object({
+  accentColor: z.string().regex(HEX_COLOR_RE, 'Accent colour must be a hex colour like #3b5bdb').optional(),
+  headingFont: z.enum(FONT_IDS).optional(),
+  bodyFont: z.enum(FONT_IDS).optional(),
+  radius: z.enum(RADIUS_IDS).optional(),
+  surface: z.string().regex(HEX_COLOR_RE, 'Background must be a hex colour like #f2f0eb').optional(),
+}).strict();
 
 export const PortfolioSectionId = z.enum([
   'hero',
@@ -23,7 +34,8 @@ export const PortfolioSpecificationSchema = z.object({
       scale: z.enum(['compact', 'standard', 'editorial']).default('standard').optional(),
       headings: z.enum(['balanced', 'editorial']).default('balanced').optional(),
       density: z.enum(['compact', 'comfortable']).default('comfortable').optional(),
-    }).optional()
+    }).optional(),
+    custom: ThemeCustomSchema.optional(),
   }),
   sections: z.array(z.object({
     id: PortfolioSectionId,

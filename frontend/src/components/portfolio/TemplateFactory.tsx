@@ -1,12 +1,15 @@
 import type React from 'react'
 import { Portfolio } from '@/types/portfolio'
 import { normalizeTemplateId, type TemplateId } from '@/lib/template-ids'
+import { HEX_COLOR_RE, modeForSurface, resolveTheme } from '@/lib/theme-custom'
 import TerminalTemplate from './templates/TerminalTemplate'
 import ExecutiveTemplate from './templates/ExecutiveTemplate'
 import StudioTemplate from './templates/StudioTemplate'
 import ScholarTemplate from './templates/ScholarTemplate'
 import SparkTemplate from './templates/SparkTemplate'
+import BentoTemplate from './templates/BentoTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
+import { FONT_VARIABLE_CLASSES } from './fonts'
 
 const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio }>> = {
   terminal: TerminalTemplate,
@@ -14,6 +17,7 @@ const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio }
   studio: StudioTemplate,
   scholar: ScholarTemplate,
   spark: SparkTemplate,
+  bento: BentoTemplate,
 }
 
 // Light-mode accents are dark enough for 4.5:1 text on white; dark-mode accents are light enough on near-black.
@@ -32,18 +36,22 @@ export default function TemplateFactory({ portfolio }: { portfolio: Portfolio })
   const TemplateComponent = templates[templateId]
 
   const theme = portfolio.content.specification.theme
-  const isDark = theme.mode === 'dark'
-  const accent = (ACCENTS[theme.accent] ?? ACCENTS.purple)[isDark ? 'dark' : 'light']
+  const custom = theme.custom
+  // A valid custom background decides the mode, so text on it stays readable; otherwise use the chosen mode.
+  const surface = custom?.surface && HEX_COLOR_RE.test(custom.surface) ? custom.surface : undefined
+  const mode = surface ? modeForSurface(surface) : theme.mode === 'dark' ? 'dark' : 'light'
+  const { vars } = resolveTheme(mode, (ACCENTS[theme.accent] ?? ACCENTS.purple)[mode], custom, theme.typography?.density)
+  const rendered: Portfolio =
+    mode === theme.mode
+      ? portfolio
+      : { ...portfolio, content: { ...portfolio.content, specification: { ...portfolio.content.specification, theme: { ...theme, mode } } } }
 
-  // Templates draw their own surfaces; these shared variables carry mode and accent into all of them.
   const style = {
-    '--portfolio-bg': isDark ? '#09090b' : '#ffffff',
-    '--portfolio-text': isDark ? '#f8fafc' : '#0f172a',
-    '--portfolio-accent': accent,
-    '--portfolio-on-accent': isDark ? '#111111' : '#ffffff',
-    '--portfolio-accent-soft': `color-mix(in srgb, ${accent} 14%, transparent)`,
-    backgroundColor: 'var(--portfolio-bg)',
-    color: 'var(--portfolio-text)',
+    ...vars,
+    '--portfolio-bg': mode === 'dark' ? '#09090b' : '#ffffff',
+    '--portfolio-text': mode === 'dark' ? '#f8fafc' : '#0f172a',
+    backgroundColor: 'var(--portfolio-surface, var(--portfolio-bg))',
+    color: 'var(--portfolio-ink, var(--portfolio-text))',
     minHeight: '100vh',
   } as React.CSSProperties
 
@@ -51,11 +59,11 @@ export default function TemplateFactory({ portfolio }: { portfolio: Portfolio })
     <AnalyticsProvider portfolioId={portfolio.id}>
       <div
         style={style}
-        className="portfolio-root @container antialiased"
+        className={`portfolio-root @container antialiased ${FONT_VARIABLE_CLASSES}`}
         data-template={templateId}
-        data-mode={isDark ? 'dark' : 'light'}
+        data-mode={mode}
       >
-        <TemplateComponent portfolio={portfolio} />
+        <TemplateComponent portfolio={rendered} />
       </div>
     </AnalyticsProvider>
   )

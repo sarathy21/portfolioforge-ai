@@ -1,5 +1,6 @@
 // Portfolio Specification Types
 import type { TemplateId } from '@/lib/template-ids';
+import type { ThemeCustom } from '@/lib/theme-custom';
 
 export type CandidateType = 'student' | 'fresher' | 'experienced' | 'academic' | 'hybrid';
 export type TemplateType = TemplateId;
@@ -22,6 +23,7 @@ export interface PortfolioSpecification {
       headings?: 'balanced' | 'editorial';
       density?: 'compact' | 'comfortable';
     };
+    custom?: ThemeCustom;
   };
   sections: {
     id: SectionId;

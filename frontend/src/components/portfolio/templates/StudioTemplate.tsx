@@ -21,12 +21,12 @@ const PALETTE = {
 
 const TITLES: Partial<Record<SectionId, string>> = { projects: 'Work', certifications: 'Certified' }
 
-const BIG = 'font-[family-name:var(--font-studio)] font-extrabold tracking-[-0.035em]'
+const BIG = '[font-family:var(--tpl-heading)] font-extrabold tracking-[-0.035em]'
 const LINK = 'font-semibold underline decoration-[3px] underline-offset-4 hover:decoration-[var(--portfolio-accent)]'
 
 function Section({ id, children, className = '' }: { id: SectionId; children: React.ReactNode; className?: string }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-4 border-t-[3px] border-[var(--s-ink)] px-4 py-12 @3xl:px-10 @3xl:py-16 ${className}`}>
+    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-4 border-t-[3px] border-[var(--s-ink)] px-4 py-[calc(3rem*var(--portfolio-density,1))] @3xl:px-10 @3xl:py-[calc(4rem*var(--portfolio-density,1))] ${className}`}>
       <h2 id={`${id}-title`} className={`${BIG} mb-10 text-[clamp(2.4rem,9cqi,6.5rem)] leading-[0.9]`}>
         {TITLES[id] ?? SECTION_LABELS[id]}
       </h2>
@@ -45,9 +45,9 @@ function Work({ data }: { data: PreparedPortfolio }) {
         return (
           <li
             key={p.name}
-            className={`${span} flex min-w-0 flex-col border-[3px] p-5 @3xl:p-8 ${
+            className={`${span} flex min-w-0 flex-col rounded-[var(--portfolio-radius,0px)] border-[3px] p-5 @3xl:p-8 ${
               lead
-                ? 'border-[var(--portfolio-accent)] bg-[var(--portfolio-accent)] text-[var(--portfolio-on-accent)]'
+                ? 'border-[var(--portfolio-accent-fill)] bg-[var(--portfolio-accent-fill)] text-[var(--portfolio-on-accent-fill)]'
                 : 'border-[var(--s-ink)] shadow-[6px_6px_0_var(--s-ink)]'
             }`}
           >
@@ -91,7 +91,7 @@ function Skills({ data }: { data: PreparedPortfolio }) {
   return (
     <ul className="flex flex-wrap gap-3">
       {data.skills.map((s) => (
-        <li key={s.name} className="border-2 border-[var(--s-ink)] px-3 py-1.5 text-[15px] font-semibold shadow-[3px_3px_0_var(--portfolio-accent)]">
+        <li key={s.name} className="rounded-[var(--portfolio-radius,0px)] border-2 border-[var(--s-ink)] px-3 py-1.5 text-[15px] font-semibold shadow-[3px_3px_0_var(--portfolio-accent)]">
           {s.name}
         </li>
       ))}
@@ -179,7 +179,7 @@ export default function StudioTemplate({ portfolio }: { portfolio: Portfolio }) 
       />
     ),
     contact: (
-      <div className="-mx-4 bg-[var(--portfolio-accent)] px-4 py-10 text-[var(--portfolio-on-accent)] @3xl:-mx-10 @3xl:px-10 @3xl:py-14">
+      <div className="-mx-4 bg-[var(--portfolio-accent-fill)] px-4 py-10 text-[var(--portfolio-on-accent-fill)] @3xl:-mx-10 @3xl:px-10 @3xl:py-14">
         {email && (
           <ContactAnchor contact={email} className={`${BIG} block text-[clamp(1.6rem,6.5cqi,5rem)] leading-none underline decoration-[4px] underline-offset-8 [overflow-wrap:anywhere]`}>
             {email.display}
@@ -203,7 +203,15 @@ export default function StudioTemplate({ portfolio }: { portfolio: Portfolio }) 
   return (
     <div
       className={`${display.variable} min-h-screen bg-[var(--s-bg)] text-[var(--s-ink)]`}
-      style={{ '--s-bg': p.bg, '--s-ink': p.ink, '--s-muted': p.muted } as React.CSSProperties}
+      style={
+        {
+          '--s-bg': `var(--portfolio-surface, ${p.bg})`,
+          '--s-ink': `var(--portfolio-ink, ${p.ink})`,
+          '--s-muted': `var(--portfolio-muted, ${p.muted})`,
+          '--tpl-heading': 'var(--portfolio-font-heading, var(--font-studio), ui-sans-serif, sans-serif)',
+          fontFamily: 'var(--portfolio-font-body, var(--font-geist-sans), ui-sans-serif, sans-serif)',
+        } as React.CSSProperties
+      }
     >
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b-[3px] border-[var(--s-ink)] px-4 py-3 @3xl:px-10">
         <a href="#hero" className={`${BIG} text-[18px]`}>
@@ -234,7 +242,7 @@ export default function StudioTemplate({ portfolio }: { portfolio: Portfolio }) 
           {(data.headline && data.name) || data.location ? (
             <div className="mt-10 grid gap-5 @3xl:grid-cols-12">
               {data.name && data.headline && (
-                <p className="bg-[var(--portfolio-accent)] p-5 text-[clamp(1.2rem,3cqi,1.9rem)] leading-snug font-semibold text-[var(--portfolio-on-accent)] @3xl:col-span-7 @3xl:col-start-6 @3xl:p-8">
+                <p className="rounded-[var(--portfolio-radius,0px)] bg-[var(--portfolio-accent-fill)] p-5 text-[clamp(1.2rem,3cqi,1.9rem)] leading-snug font-semibold text-[var(--portfolio-on-accent-fill)] @3xl:col-span-7 @3xl:col-start-6 @3xl:p-8">
                   {data.headline}
                 </p>
               )}

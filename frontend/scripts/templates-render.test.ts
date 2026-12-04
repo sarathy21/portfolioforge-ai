@@ -15,7 +15,7 @@ moduleWithLoad._load = function (request: string, ...rest: unknown[]) {
 }
 
 const SECTION_IDS: SectionId[] = ['hero', 'about', 'skills', 'experience', 'projects', 'education', 'certifications', 'contact']
-const TEMPLATES = ['terminal', 'executive', 'studio', 'scholar', 'spark'] as const
+const TEMPLATES = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento'] as const
 
 const FULL: ResumeAnalysis = {
   personal: {
@@ -154,7 +154,7 @@ test('fallback designer picks a template by career stage and field', async () =>
   setGroqClientForTest(failing)
   try {
     const fresher = await designPortfolio(SPARSE)
-    assert.equal(fresher.template, 'spark')
+    assert.equal(fresher.template, 'bento')
     assert.equal(fresher.theme.mode, 'light')
 
     const tech = await designPortfolio(FULL)
@@ -243,4 +243,85 @@ test('regenerate keeps the current mode; new portfolios get the template default
     setNvidiaClientForTest(null)
     setGroqClientForTest(null)
   }
+})
+
+test('theme.custom: unsafe values are rejected by the schema; valid ones render', async () => {
+  const { PortfolioSpecificationSchema } = await import('../src/lib/server/schemas/portfolio-specification.schema')
+  const base = makePortfolio('bento', FULL)
+  const spec = base.content.specification
+  const withCustom = (custom: unknown) => ({ ...spec, theme: { ...spec.theme, custom } })
+
+  for (const bad of [
+    { accentColor: 'red;}body{display:none' },
+    { accentColor: '#fff' },
+    { surface: 'url(javascript:alert(1))' },
+    { headingFont: 'Comic Sans' },
+    { radius: 'huge' },
+    { accentColor: '#3b5bdb', extra: 'x' },
+  ]) {
+    assert.equal(PortfolioSpecificationSchema.safeParse(withCustom(bad)).success, false, JSON.stringify(bad))
+  }
+  // Old portfolios without custom still validate.
+  assert.equal(PortfolioSpecificationSchema.safeParse(spec).success, true)
+
+  const good = PortfolioSpecificationSchema.parse(withCustom({ accentColor: '#3B5BDB', headingFont: 'fraunces', radius: 'small' }))
+  const html = await render({ ...base, content: { ...base.content, specification: good } })
+  assertClean(html, 'Priya Sharma')
+  assert.match(html, /--portfolio-accent-fill:#3b5bdb/)
+  assert.match(html, /--portfolio-font-heading:var\(--font-fraunces\)/)
+  assert.match(html, /--portfolio-radius:6px/)
+
+  // A stored bad value that bypassed the schema still never reaches a style.
+  const raw = await render({ ...base, content: { ...base.content, specification: withCustom({ accentColor: 'red;}body{display:none' }) as PortfolioSpecification } })
+  assert.doesNotMatch(raw, /display:none/)
+})
+
+test('theme.custom: a dark background switches text to light and keeps 4.5:1 contrast', async () => {
+  const { resolveTheme, contrastRatio } = await import('../src/lib/theme-custom')
+  const { mode, vars } = resolveTheme('light', '#7e22ce', { surface: '#101820', accentColor: '#1d1d1d' }, undefined)
+  assert.equal(mode, 'dark')
+  assert.ok(contrastRatio(vars['--portfolio-ink'], '#101820') >= 4.5)
+  assert.ok(contrastRatio(vars['--portfolio-muted'], '#101820') >= 4.5)
+  assert.ok(contrastRatio(vars['--portfolio-accent'], '#101820') >= 4.5, 'dark accent lifted for text use')
+  assert.ok(contrastRatio(vars['--portfolio-on-accent-fill'], vars['--portfolio-accent-fill']) >= 4.5)
+  const html = await render({
+    ...makePortfolio('bento', FULL),
+    content: {
+      ...makePortfolio('bento', FULL).content,
+      specification: { ...makePortfolio('bento', FULL).content.specification, theme: { mode: 'light', accent: 'purple', custom: { surface: '#101820' } } } as PortfolioSpecification,
+    },
+  })
+  assert.match(html, /data-mode="dark"/)
+})
+
+test('bento packs first-screen tiles with no holes at 4 and 2 columns', async () => {
+  const { packTiles } = await import('../src/components/portfolio/templates/BentoTemplate')
+  const cases: Array<Array<1 | 2>> = [[1, 1, 2, 2, 1, 1], [2, 2, 1, 1], [1], [2], [1, 2, 1], [2, 1, 1, 1, 2, 1], [1, 1, 1, 1, 1]]
+  for (const widths of cases) {
+    const { order, span4, span2 } = packTiles(widths)
+    assert.deepEqual([...order].sort(), widths.map((_, i) => i), 'every tile placed once')
+    // 4 columns: two rows of 2 beside the intro, then rows of 4.
+    let row = 0
+    let fill = 0
+    for (const s of span4) {
+      const cap = row < 2 ? 2 : 4
+      fill += s
+      assert.ok(fill <= cap, `row overflow ${JSON.stringify(widths)}`)
+      if (fill === cap) { row++; fill = 0 }
+    }
+    assert.equal(fill, 0, `last 4-col row has a hole ${JSON.stringify(widths)}`)
+    assert.equal(span2.reduce((a, b) => a + b, 0) % 2, 0, `2-col hole ${JSON.stringify(widths)}`)
+    let f2 = 0
+    for (const s of span2) { f2 += s; assert.ok(f2 <= 2); if (f2 === 2) f2 = 0 }
+  }
+})
+
+test('bento shows an availability badge only when the resume says so', async () => {
+  const { availability } = await import('../src/components/portfolio/templates/BentoTemplate')
+  assert.equal(availability(null, 'Final-year student looking for internships in web development.'), 'Looking for internships in web development')
+  assert.equal(availability('Open to work', null), 'Open to work')
+  assert.equal(availability('Full-stack engineer', 'Builds reliable web products.'), null)
+  assert.doesNotMatch(await render(makePortfolio('bento', FULL)), /Looking for|Open to/)
+  const seeking = await render(makePortfolio('bento', { ...SPARSE, professional: { headline: null, summary: 'Seeking a graduate role.' } }))
+  assert.match(seeking, /Seeking a graduate role/)
 })
