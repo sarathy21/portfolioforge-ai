@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import Module from 'node:module'
 import test from 'node:test'
 import type React from 'react'
-import type { Portfolio, PortfolioSpecification, ResumeAnalysis, SectionId } from '../src/types/portfolio'
+import type { Portfolio, PortfolioSpecification, ResumeAnalysis } from '../src/types/portfolio'
+import { DEMO_RESUME, DEMO_SECTION_IDS, makeDemoPortfolio } from '../src/lib/demo-portfolio'
+import { TEMPLATE_IDS } from '../src/lib/template-ids'
 
 // next/font/google only works inside the Next.js compiler; stub it so templates render under tsx.
 const moduleWithLoad = Module as unknown as { _load: (request: string, ...rest: unknown[]) => unknown }
@@ -14,51 +16,13 @@ moduleWithLoad._load = function (request: string, ...rest: unknown[]) {
   return originalLoad.call(this, request, ...rest)
 }
 
-const SECTION_IDS: SectionId[] = ['hero', 'about', 'skills', 'experience', 'projects', 'education', 'certifications', 'contact']
-const TEMPLATES = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento'] as const
+const SECTION_IDS = DEMO_SECTION_IDS
+const TEMPLATES = TEMPLATE_IDS
 
+// The shared sample resume, plus one hostile link to prove unsafe URLs are never rendered.
 const FULL: ResumeAnalysis = {
-  personal: {
-    name: 'Priya Sharma',
-    email: 'priya@example.com',
-    phone: '+91 98765 43210',
-    location: 'Chennai, India',
-    linkedin: 'linkedin.com/in/priyasharma',
-    github: 'https://github.com/priyasharma',
-    website: 'https://priya-sharma-portfolio-with-a-very-long-domain-name.example.com/work/selected',
-  },
-  professional: {
-    headline: 'Full-stack engineer',
-    summary: 'Engineer who builds reliable web products with TypeScript and PostgreSQL.',
-  },
-  skills: [
-    { name: 'TypeScript', category: 'Languages', proficiency: null },
-    { name: 'Python', category: 'Languages', proficiency: null },
-    { name: 'React', category: 'Frontend', proficiency: null },
-    { name: 'PostgreSQL', category: 'Data', proficiency: null },
-  ],
-  experience: [
-    {
-      company: 'Acme Technologies',
-      role: 'Software Engineer',
-      location: 'Bengaluru',
-      startDate: 'Jun 2023',
-      endDate: 'Present',
-      description: 'Owns the billing platform.',
-      achievements: ['Cut API latency by 30%', 'Led the migration to PostgreSQL'],
-    },
-  ],
-  education: [
-    { institution: 'Anna University', degree: 'B.Tech', field: 'Computer Science', startDate: '2019', endDate: '2023' },
-  ],
-  projects: [
-    { name: 'Ledger', description: 'Double-entry bookkeeping API.', technologies: ['Go', 'PostgreSQL'], url: null, github: 'https://github.com/priyasharma/ledger' },
-    { name: 'PortfolioForge', description: 'Resume to portfolio builder.', technologies: ['Next.js'], url: 'https://example.com', github: null },
-    { name: 'Weather CLI', description: null, technologies: [], url: 'javascript:alert(1)', github: null },
-  ],
-  certifications: [
-    { name: 'AWS Certified Cloud Practitioner', issuer: 'Amazon Web Services', date: '2024', credentialUrl: 'https://aws.example.com/cred/1' },
-  ],
+  ...DEMO_RESUME,
+  projects: [...DEMO_RESUME.projects, { name: 'Weather CLI', description: null, technologies: [], url: 'javascript:alert(1)', github: null }],
 }
 
 // Fresher with no experience, certifications or links; includes the literal string "null" the AI sometimes returns.
@@ -72,24 +36,8 @@ const SPARSE: ResumeAnalysis = {
   certifications: [],
 }
 
-function makePortfolio(template: string, analysis: ResumeAnalysis, mode: 'light' | 'dark' = 'light'): Portfolio {
-  const specification = {
-    candidateType: 'fresher',
-    template,
-    theme: { mode, accent: 'purple' },
-    sections: SECTION_IDS.map((id, i) => ({ id, enabled: true, priority: i + 1 })),
-    featuredProjects: analysis.projects.slice(0, 1).map((p) => p.name),
-    layout: { hero: 'split', skills: 'grouped', projects: 'featured', education: 'timeline' },
-  } as unknown as PortfolioSpecification
-  return {
-    id: '00000000-0000-0000-0000-000000000001',
-    user_id: 'user',
-    slug: 'test',
-    template: template as Portfolio['template'],
-    content: { specification, resumeAnalysis: analysis },
-    is_published: true,
-  }
-}
+const makePortfolio = (template: string, analysis: ResumeAnalysis, mode: 'light' | 'dark' = 'light'): Portfolio =>
+  makeDemoPortfolio(template, mode, analysis)
 
 async function render(portfolio: Portfolio): Promise<string> {
   const { renderToString } = await import('react-dom/server')

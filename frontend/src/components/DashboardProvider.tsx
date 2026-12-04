@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState } from 'react'
 import { Portfolio } from '@/types/portfolio'
 import { useRouter } from 'next/navigation'
 import { API_BASE_URL } from '@/config/api'
+import type { TemplateId } from '@/lib/template-ids'
 
 interface DashboardContextType {
   portfolios: Portfolio[]
@@ -14,8 +15,11 @@ interface DashboardContextType {
   handleDeletePortfolio: (id: string) => Promise<void>
   handleDeleteResume: (id: string) => Promise<void>
   handleCreateFromResume: (resumeId: string) => Promise<void>
+  handleApplyTemplate: (portfolioId: string, templateId: TemplateId) => Promise<Portfolio>
   isCreateDialogOpen: boolean
-  setCreateDialogOpen: (open: boolean) => void
+  /** Template picked in the gallery; the create flow starts with it and does not replace it. */
+  createInitialTemplate: TemplateId | undefined
+  setCreateDialogOpen: (open: boolean, initialTemplate?: TemplateId) => void
 }
 
 const DashboardContext = createContext<DashboardContextType | undefined>(undefined)
@@ -34,7 +38,13 @@ export function DashboardProvider({
   const router = useRouter()
   const [portfolios, setPortfolios] = useState<Portfolio[]>(initialPortfolios)
   const [resumes, setResumes] = useState<any[]>(initialResumes)
-  const [isCreateDialogOpen, setCreateDialogOpen] = useState(false)
+  const [isCreateDialogOpen, setCreateDialogOpenState] = useState(false)
+  const [createInitialTemplate, setCreateInitialTemplate] = useState<TemplateId | undefined>(undefined)
+
+  const setCreateDialogOpen = (open: boolean, initialTemplate?: TemplateId) => {
+    setCreateInitialTemplate(open ? initialTemplate : undefined)
+    setCreateDialogOpenState(open)
+  }
 
   const getAuthHeader = async () => {
     return {
@@ -122,12 +132,41 @@ export function DashboardProvider({
     })
   }
 
+  // Changes only the template. Content, sections and theme (including theme.custom) are sent back unchanged;
+  // the server validates the whole specification and checks the portfolio belongs to this user.
+  const handleApplyTemplate = async (portfolioId: string, templateId: TemplateId) => {
+    const current = portfolios.find((p) => p.id === portfolioId)
+    if (!current?.content?.specification || !current.content.resumeAnalysis) {
+      throw new Error('This portfolio has no content yet. Open it in the editor first.')
+    }
+    const res = await fetch(`${API_BASE_URL}/api/portfolios/${portfolioId}`, {
+      method: 'PUT',
+      headers: await getAuthHeader(),
+      body: JSON.stringify({
+        content: {
+          ...current.content,
+          specification: { ...current.content.specification, template: templateId },
+        },
+      }),
+    })
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('Your session expired. Please log in again.')
+      if (res.status === 404) throw new Error('Portfolio not found. It may have been deleted.')
+      if (res.status === 400) throw new Error('This portfolio has data the server could not accept. Open it in the editor and save it first.')
+      throw new Error(`Server error (${res.status}). The template was not changed.`)
+    }
+    const data = await res.json()
+    const updated: Portfolio = { ...current, ...data.portfolio }
+    setPortfolios((prev) => prev.map((p) => (p.id === portfolioId ? updated : p)))
+    return updated
+  }
+
   return (
     <DashboardContext.Provider value={{
       portfolios, resumes, user,
       handlePublish, handleRegenerate, handleDeletePortfolio,
-      handleDeleteResume, handleCreateFromResume,
-      isCreateDialogOpen, setCreateDialogOpen
+      handleDeleteResume, handleCreateFromResume, handleApplyTemplate,
+      isCreateDialogOpen, createInitialTemplate, setCreateDialogOpen
     }}>
       {children}
     </DashboardContext.Provider>

@@ -178,7 +178,7 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
               />
             ) : (
               <div className="w-full min-h-full pointer-events-none">
-                <TemplateFactory portfolio={workingPortfolio} />
+                <TemplateFactory portfolio={workingPortfolio} preview />
               </div>
             )}
           </div>

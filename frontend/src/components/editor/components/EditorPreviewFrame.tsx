@@ -84,7 +84,7 @@ export default function EditorPreviewFrame({ portfolio, device }: EditorPreviewF
 
         {/* The Live Portfolio - pointer-events-none disables interactions inside preview so we don't accidentally click links */}
         <div className="flex-1 w-full pointer-events-none">
-          <TemplateFactory portfolio={portfolio} />
+          <TemplateFactory portfolio={portfolio} preview />
         </div>
       </div>
     </div>

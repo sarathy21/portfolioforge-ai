@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -15,15 +15,17 @@ import ReviewStep from './steps/ReviewStep'
 import DirectionStep from './steps/DirectionStep'
 import TemplateStep from './steps/TemplateStep'
 import GeneratingStep from './steps/GeneratingStep'
-import { DEFAULT_TEMPLATE, recommendTemplate } from '@/lib/template-ids'
+import { DEFAULT_TEMPLATE, recommendTemplate, type TemplateId } from '@/lib/template-ids'
 
 interface CreatePortfolioModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   resumes: any[]
+  /** Template chosen in the gallery. It is preselected and the direction step does not replace it. */
+  initialTemplate?: TemplateId
 }
 
-export default function CreatePortfolioModal({ open, onOpenChange, resumes }: CreatePortfolioModalProps) {
+export default function CreatePortfolioModal({ open, onOpenChange, resumes, initialTemplate }: CreatePortfolioModalProps) {
   const [step, setStep] = useState<CreationStep>('source')
   
   // Creation State
@@ -32,6 +34,10 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
   const [direction, setDirection] = useState<string>('technical')
   const [template, setTemplate] = useState<string>(DEFAULT_TEMPLATE)
   const [uploadError, setUploadError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (open && initialTemplate) setTemplate(initialTemplate)
+  }, [open, initialTemplate])
 
   const handleClose = () => {
     // Prevent closing during async operations
@@ -112,7 +118,7 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes }: Cr
                   onChange={setDirection}
                   onContinue={() => {
                     // Preselect the recommended template; the user can still pick another one.
-                    setTemplate(recommendTemplate(direction, !resumeAnalysis?.experience?.length))
+                    if (!initialTemplate) setTemplate(recommendTemplate(direction, !resumeAnalysis?.experience?.length))
                     setStep('design')
                   }}
                 />

@@ -30,7 +30,8 @@ const ACCENTS: Record<string, { light: string; dark: string }> = {
   neutral: { light: '#475569', dark: '#d4d4d8' },
 }
 
-export default function TemplateFactory({ portfolio }: { portfolio: Portfolio }) {
+/** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */
+export default function TemplateFactory({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
   // Old rows may still hold modern-developer / professional / minimal.
   const templateId = normalizeTemplateId(portfolio.content?.specification?.template ?? portfolio.template)
   const TemplateComponent = templates[templateId]
@@ -52,19 +53,19 @@ export default function TemplateFactory({ portfolio }: { portfolio: Portfolio })
     '--portfolio-text': mode === 'dark' ? '#f8fafc' : '#0f172a',
     backgroundColor: 'var(--portfolio-surface, var(--portfolio-bg))',
     color: 'var(--portfolio-ink, var(--portfolio-text))',
-    minHeight: '100vh',
+    // In a preview frame, fill the frame rather than the browser window.
+    minHeight: preview ? '100%' : '100vh',
   } as React.CSSProperties
 
-  return (
-    <AnalyticsProvider portfolioId={portfolio.id}>
-      <div
-        style={style}
-        className={`portfolio-root @container antialiased ${FONT_VARIABLE_CLASSES}`}
-        data-template={templateId}
-        data-mode={mode}
-      >
-        <TemplateComponent portfolio={rendered} />
-      </div>
-    </AnalyticsProvider>
+  const page = (
+    <div
+      style={style}
+      className={`portfolio-root @container antialiased ${FONT_VARIABLE_CLASSES}`}
+      data-template={templateId}
+      data-mode={mode}
+    >
+      <TemplateComponent portfolio={rendered} />
+    </div>
   )
+  return preview ? page : <AnalyticsProvider portfolioId={portfolio.id}>{page}</AnalyticsProvider>
 }

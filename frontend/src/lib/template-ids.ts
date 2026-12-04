@@ -33,6 +33,38 @@ export function normalizeTemplateId(value: unknown): TemplateId {
   return DEFAULT_TEMPLATE;
 }
 
+const CREATIVE_RE =
+  /\b(design(?:er)?|figma|photoshop|illustrator|ui\/ux|ux|branding|brand|marketing|seo|content|copywrit\w*|artist|illustration|video|motion graphics|creative|social media)\b/gi;
+const BUSINESS_RE =
+  /\b(finance|financial|accounting|accountant|mba|consult\w*|sales|hr|human resources|recruit\w*|operations|business|banking|audit\w*|management|manager|strategy|excel)\b/gi;
+const TECH_RE =
+  /\b(developer|engineer(?:ing)?|software|programming|javascript|typescript|python|java|react|node(?:\.js)?|devops|data|machine learning|cloud|aws|sql|backend|frontend|kubernetes|docker|api)\b/gi;
+
+/** Field of work from free text (headline, summary, roles, skills). Ties go to technical. */
+export function inferDirection(text: string): 'technical' | 'creative' | 'professional' {
+  const scores: Array<['technical' | 'creative' | 'professional', number]> = [
+    ['technical', text.match(TECH_RE)?.length ?? 0],
+    ['creative', text.match(CREATIVE_RE)?.length ?? 0],
+    ['professional', text.match(BUSINESS_RE)?.length ?? 0],
+  ];
+  return scores.reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0];
+}
+
+/** Template suggested for a stored resume analysis, e.g. "Recommended for you" in the gallery. */
+export function recommendForAnalysis(analysis: {
+  professional?: { headline?: string | null; summary?: string | null } | null;
+  experience?: Array<{ role?: string | null }> | null;
+  skills?: Array<{ name?: string | null }> | null;
+}): TemplateId {
+  const text = [
+    analysis.professional?.headline,
+    analysis.professional?.summary,
+    ...(analysis.experience ?? []).map((e) => e.role),
+    ...(analysis.skills ?? []).map((s) => s.name),
+  ].join(' ');
+  return recommendTemplate(inferDirection(text), !(analysis.experience ?? []).length);
+}
+
 /** Template suggested in the create flow from the chosen direction and career stage. */
 export function recommendTemplate(direction: string, isEarlyCareer: boolean): TemplateId {
   if (isEarlyCareer) return 'bento';
