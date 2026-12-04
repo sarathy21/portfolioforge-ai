@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import PageHeader from '@/components/app/design/PageHeader'
 import Link from 'next/link'
+import { LayoutTemplate } from 'lucide-react'
+import { TEMPLATE_IDS } from '@/lib/template-ids'
 import { DashboardOverviewPortfolios, DashboardOverviewResumes } from '@/components/DashboardOverviewClient'
 import { fetchApi } from '@/lib/api-server'
 import { getAuthenticatedUser } from '@/lib/auth'
@@ -57,6 +59,22 @@ export default async function DashboardOverview() {
           <span className="text-[12px] font-medium text-[#667085] tracking-wide uppercase">Processing</span>
         </div>
       </div>
+
+      <Link
+        href="/dashboard/templates"
+        className="group flex items-center gap-4 rounded-xl border border-[#E7EAF0] bg-[#FFFFFF] px-5 py-4 shadow-[0_1px_3px_rgba(16,24,40,0.02)] transition-colors hover:border-[#C7D2FE] hover:bg-[#F8F9FF]"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#EEF2FF] text-[#4F46E5]" aria-hidden="true">
+          <LayoutTemplate className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[14px] font-semibold text-[#172033]">Explore templates</span>
+          <span className="block text-[13px] text-[#667085]">Browse all {TEMPLATE_IDS.length} free designs with live previews.</span>
+        </span>
+        <span className="text-[13px] font-medium text-[#4F46E5] group-hover:underline" aria-hidden="true">
+          View
+        </span>
+      </Link>
 
       {/* Recent Portfolios */}
       <section>

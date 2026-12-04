@@ -2,7 +2,7 @@ import type OpenAI from 'openai';
 import { PortfolioSpecification, PortfolioSpecificationSchema } from '../schemas/portfolio-specification.schema';
 import { ResumeAnalysis } from './nemotron.service';
 import { AiChatClient, createAiChatCompletion, setNvidiaClientForTest } from './ai-client';
-import { DEFAULT_TEMPLATE_MODE, TEMPLATE_IDS, TemplateId, isTemplateId } from '@/lib/template-ids';
+import { DEFAULT_TEMPLATE_MODE, TEMPLATE_IDS, TemplateId, inferDirection, isTemplateId, recommendTemplate } from '@/lib/template-ids';
 
 // For unit testing dependency injection
 export function setOpenAIClientForTest(client: AiChatClient | null) {
@@ -286,13 +286,6 @@ function buildDefaultSections(analysis: ResumeAnalysis) {
 
 const ACADEMIC_RE =
   /\b(ph\.?\s?d|doctoral|postdoc|research(?:er)?|professor|lecturer|teacher|teaching|faculty|scientist|clinical|nurse|nursing|physician|doctor|mbbs|medical|healthcare|pharm)/gi;
-const CREATIVE_RE =
-  /\b(design(?:er)?|figma|photoshop|illustrator|ui\/ux|ux|branding|brand|marketing|seo|content|copywrit\w*|artist|illustration|video|motion graphics|creative|social media)\b/gi;
-const BUSINESS_RE =
-  /\b(finance|financial|accounting|accountant|mba|consult\w*|sales|hr|human resources|recruit\w*|operations|business|banking|audit\w*|management|manager|strategy|excel)\b/gi;
-const TECH_RE =
-  /\b(developer|engineer(?:ing)?|software|programming|javascript|typescript|python|java|react|node(?:\.js)?|devops|data|machine learning|cloud|aws|sql|backend|frontend|kubernetes|docker|api)\b/gi;
-
 function countMatches(text: string, re: RegExp): number {
   return text.match(re)?.length ?? 0;
 }
@@ -331,13 +324,7 @@ function chooseTemplate(
     ...(analysis.experience || []).map((e) => e.role),
     ...(analysis.skills || []).map((s) => s.name),
   ].join(' ');
-  const scores: Array<[TemplateId, number]> = [
-    ['terminal', countMatches(text, TECH_RE)],
-    ['studio', countMatches(text, CREATIVE_RE)],
-    ['executive', countMatches(text, BUSINESS_RE)],
-  ];
-  // Ties keep the earlier entry, so technical profiles win a draw.
-  return scores.reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0];
+  return recommendTemplate(inferDirection(text), false);
 }
 
 export interface DesignPreferences {

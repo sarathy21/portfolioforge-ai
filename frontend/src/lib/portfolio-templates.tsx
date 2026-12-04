@@ -6,14 +6,26 @@ export interface PortfolioTemplateDefinition {
   name: string
   description: string
   category: string
+  audience: TemplateAudience[]
+  /** One line shown in the gallery. */
+  bestFor: string
+  tier: 'free'
+  isNew: boolean
   wireframe: React.ReactNode
 }
+
+export const TEMPLATE_AUDIENCES = ['Tech', 'Business', 'Creative', 'Academic', 'Students'] as const
+export type TemplateAudience = (typeof TEMPLATE_AUDIENCES)[number]
 
 // Small static sketches of each template's real layout, shown in the create flow and the editor.
 const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> = {
   terminal: {
     name: 'Terminal',
     category: 'Developers',
+    audience: ['Tech'],
+    bestFor: 'Developers and engineers who want a code-first look',
+    tier: 'free',
+    isNew: false,
     description: 'A dark code-editor look with a command-prompt intro and repo-style project cards.',
     wireframe: (
       <div className="flex h-full w-full flex-col overflow-hidden bg-[#0E1013] p-2 font-mono">
@@ -44,6 +56,10 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
   executive: {
     name: 'Executive',
     category: 'Corporate',
+    audience: ['Business'],
+    bestFor: 'Managers, analysts and consultants with solid experience',
+    tier: 'free',
+    isNew: false,
     description: 'A navy sidebar, serif headings and a structured two-column layout that prints cleanly.',
     wireframe: (
       <div className="flex h-full w-full overflow-hidden bg-[#EEF0F3] p-2">
@@ -68,6 +84,10 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
   studio: {
     name: 'Studio',
     category: 'Creative',
+    audience: ['Creative'],
+    bestFor: 'Designers and marketers who lead with their work',
+    tier: 'free',
+    isNew: false,
     description: 'Huge type, thick borders and bold colour blocks, with your work leading the page.',
     wireframe: (
       <div className="flex h-full w-full flex-col overflow-hidden bg-white p-2">
@@ -84,6 +104,10 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
   scholar: {
     name: 'Scholar',
     category: 'Academic',
+    audience: ['Academic'],
+    bestFor: 'Researchers, teachers and healthcare professionals',
+    tier: 'free',
+    isNew: false,
     description: 'A calm, book-like page with a serif column and publication-style lists.',
     wireframe: (
       <div className="flex h-full w-full justify-center overflow-hidden bg-[#FBF8F1] pt-3">
@@ -104,6 +128,10 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
   spark: {
     name: 'Spark',
     category: 'Students',
+    audience: ['Students', 'Tech'],
+    bestFor: 'Students who want education and projects up front',
+    tier: 'free',
+    isNew: false,
     description: 'Friendly rounded cards in a bento grid that put education and projects first.',
     wireframe: (
       <div className="grid h-full w-full grid-cols-3 grid-rows-3 gap-1 overflow-hidden bg-[#F6F6FB] p-2">
@@ -127,6 +155,10 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
   bento: {
     name: 'Bento Profile',
     category: 'Students',
+    audience: ['Students'],
+    bestFor: 'Freshers with thin experience',
+    tier: 'free',
+    isNew: true,
     description: 'A grid of rounded tiles: intro, skills, a featured project and links on one screen.',
     wireframe: (
       <div className="grid h-full w-full grid-cols-4 grid-rows-3 gap-1 overflow-hidden bg-[#f2f0eb] p-2">
