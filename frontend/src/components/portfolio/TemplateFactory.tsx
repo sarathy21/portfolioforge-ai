@@ -10,12 +10,14 @@ import SparkTemplate from './templates/SparkTemplate'
 import BentoTemplate from './templates/BentoTemplate'
 import CrimsonTemplate from './templates/CrimsonTemplate'
 import NebulaTemplate from './templates/NebulaTemplate'
+import RubyTemplate from './templates/RubyTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
 const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; preview?: boolean }>> = {
   crimson: CrimsonTemplate,
   nebula: NebulaTemplate,
+  ruby: RubyTemplate,
   terminal: TerminalTemplate,
   executive: ExecutiveTemplate,
   studio: StudioTemplate,
@@ -38,6 +40,7 @@ const ACCENTS: Record<string, { light: string; dark: string }> = {
 const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string }>> = {
   crimson: { light: '#e11d2e', dark: '#ff5a67' },
   nebula: { light: '#5b3df5', dark: '#7c5cff' },
+  ruby: { light: '#dc1430', dark: '#ff5a67' },
 }
 
 /** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */

@@ -191,6 +191,50 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  ruby: {
+    name: 'Ruby',
+    category: 'Designer / UI-UX',
+    audience: ['Creative'],
+    bestFor: 'Designers and creatives who want a clean, light page with a strong photo',
+    tier: 'free',
+    isNew: true,
+    description: 'A soft light page: your photo on a red shape, skill cards with progress bars, an about block with stats, project cards and a dark call-to-action banner.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#f6f6f8]">
+        <div className="flex items-center gap-1 px-2 py-1">
+          <span className="h-2 w-2 rounded-sm bg-[#dc1430]" />
+          <span className="h-1 w-5 rounded-sm bg-[#17171a]" />
+          <span className="ml-auto h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-2 w-5 rounded-full bg-[#dc1430]" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 px-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-1 w-5 rounded-sm bg-[#8a8a93]" />
+            <div className="flex gap-1">
+              <div className="h-2.5 w-6 rounded-sm bg-[#17171a]" />
+              <div className="h-2.5 w-6 rounded-sm bg-[#dc1430]" />
+            </div>
+            <div className="h-1.5 w-10 rounded-sm bg-[#55555e]" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-6 rounded-full bg-[#dc1430]" />
+              <span className="h-2 w-5 rounded-full border border-[#c9c9cf] bg-white" />
+            </div>
+          </div>
+          <div className="relative h-14 w-12 shrink-0">
+            <div className="absolute inset-y-1 right-0 w-8 -skew-x-6 rounded bg-[#dc1430]" />
+            <div className="absolute inset-y-0 left-0 w-9 rounded bg-[#d9d6d1]" />
+          </div>
+        </div>
+        <div className="flex gap-1 bg-white px-2 py-1.5">
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+        </div>
+      </div>
+    ),
+  },
   nebula: {
     name: 'Nebula',
     category: 'Developer',

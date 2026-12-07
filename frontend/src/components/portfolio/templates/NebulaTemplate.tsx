@@ -74,7 +74,7 @@ function ContactIcon({ k }: { k: ContactLink['key'] }) {
 }
 
 /** Rounded square with the technology's initials. Decorative: the name is always written next to it or in sr-only text. */
-function TechBadge({ name, size = 'h-7 w-7 text-[11px]' }: { name: string; size?: string }) {
+export function TechBadge({ name, size = 'h-7 w-7 text-[11px]' }: { name: string; size?: string }) {
   const { label, hue } = techBadge(name)
   return (
     <span aria-hidden="true" className={`${size} inline-flex shrink-0 items-center justify-center rounded-md font-bold`} style={{ background: `hsl(${hue} 60% 24%)`, color: `hsl(${hue} 95% 84%)` }}>

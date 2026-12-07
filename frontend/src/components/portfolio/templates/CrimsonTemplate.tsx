@@ -1,5 +1,4 @@
 import type React from 'react'
-import { Caveat } from 'next/font/google'
 import { ArrowUpRight, Globe, Mail, Phone } from 'lucide-react'
 import type { Portfolio, SectionId } from '@/types/portfolio'
 import {
@@ -18,13 +17,14 @@ import {
   type PreparedPortfolio,
 } from '../shared'
 import { Github, Linkedin } from '../icons'
+import { scriptFont } from '../fonts'
 import { ContactAnchor, ProjectAnchor, TrackedLink } from '../links'
 import { ContactForm, CountUp, GrowBar, Reveal, SectionNav } from '../motion'
 
 // Crimson: a designer's portfolio. Split hero with a photo on an accent shape, bold uppercase type,
 // an inverted stats block and a work grid with cover images.
 
-const script = Caveat({ subsets: ['latin'], variable: '--font-crimson-script', display: 'swap', weight: ['600'] })
+const script = scriptFont
 
 const PALETTE = {
   light: { bg: '#ffffff', alt: '#f4f4f5', card: '#ffffff', ink: '#17171a', muted: '#55555e', line: '#dcdce0', error: '#b42318' },
@@ -412,7 +412,7 @@ export default function CrimsonTemplate({ portfolio, preview = false }: { portfo
               <span className={`${RADIUS} absolute inset-x-6 top-10 bottom-0 rotate-3 bg-[var(--portfolio-accent-fill)]`} aria-hidden="true" />
               <Photo image={heroImage} className={`${RADIUS} relative aspect-[4/5] w-full bg-[var(--c-alt)] object-cover`} />
               {data.location && (
-                <p className={`${RADIUS} absolute -bottom-1 left-0 max-w-[85%] -rotate-3 bg-[var(--c-card)] px-4 py-2 text-[26px] leading-tight text-[var(--c-ink)] shadow-[0_12px_30px_-16px_rgba(0,0,0,0.5)] [font-family:var(--font-crimson-script),cursive]`}>
+                <p className={`${RADIUS} absolute -bottom-1 left-0 max-w-[85%] -rotate-3 bg-[var(--c-card)] px-4 py-2 text-[26px] leading-tight text-[var(--c-ink)] shadow-[0_12px_30px_-16px_rgba(0,0,0,0.5)] [font-family:var(--font-script),cursive]`}>
                   Based in {data.location}
                 </p>
               )}
