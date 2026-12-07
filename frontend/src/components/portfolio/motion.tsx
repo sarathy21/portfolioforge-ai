@@ -229,3 +229,59 @@ export function ContactForm({ slug, preview, buttonClassName }: { slug: string; 
     </form>
   )
 }
+
+/** Slow up-and-down drift for decoration (the hero glow). Still under reduced motion. */
+export function Float({ className, children }: { className?: string; children?: React.ReactNode }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div aria-hidden="true" className={className} animate={reduce ? undefined : { y: [0, -16, 0] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}>
+      {children}
+    </motion.div>
+  )
+}
+
+/** Menu button with a drop-down list of section links for narrow screens. Escape or choosing a link closes it. */
+export function MobileMenu({
+  items,
+  className,
+  buttonClassName,
+  panelClassName,
+  linkClassName,
+}: {
+  items: Array<{ id: string; label: string }>
+  className?: string
+  buttonClassName?: string
+  panelClassName?: string
+  linkClassName?: string
+}) {
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  return (
+    <div
+      className={className}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || !open) return
+        setOpen(false)
+        button.current?.focus()
+      }}
+    >
+      <button ref={button} type="button" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen(!open)} className={buttonClassName}>
+        <span className="sr-only">{open ? 'Close menu' : 'Open menu'}</span>
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+        </svg>
+      </button>
+      <nav id="mobile-menu" aria-label="Sections menu" hidden={!open} className={panelClassName}>
+        <ul>
+          {items.map((item) => (
+            <li key={item.id}>
+              <a href={`#${item.id}`} onClick={() => setOpen(false)} className={linkClassName}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  )
+}

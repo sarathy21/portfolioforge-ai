@@ -244,7 +244,7 @@ test('recommendation: designers and UI/UX get Crimson; other creative work keeps
   assert.equal(recommendTemplate('creative', false, 'Content marketing lead'), 'studio')
   assert.equal(recommendTemplate('creative', false), 'studio')
   assert.equal(recommendTemplate('creative', true, 'UI/UX designer'), 'bento', 'early career still wins')
-  assert.equal(recommendTemplate('technical', false, 'Engineer who uses Figma'), 'terminal')
+  assert.equal(recommendTemplate('technical', false, 'Engineer who uses Figma'), 'nebula')
   assert.equal(
     recommendForAnalysis({ professional: { headline: 'Product designer', summary: 'UX and branding in Figma.' }, experience: [{ role: 'UX Designer' }], skills: [] }),
     'crimson'

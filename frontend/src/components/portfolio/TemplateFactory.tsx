@@ -9,11 +9,13 @@ import ScholarTemplate from './templates/ScholarTemplate'
 import SparkTemplate from './templates/SparkTemplate'
 import BentoTemplate from './templates/BentoTemplate'
 import CrimsonTemplate from './templates/CrimsonTemplate'
+import NebulaTemplate from './templates/NebulaTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
 const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; preview?: boolean }>> = {
   crimson: CrimsonTemplate,
+  nebula: NebulaTemplate,
   terminal: TerminalTemplate,
   executive: ExecutiveTemplate,
   studio: StudioTemplate,
@@ -35,6 +37,7 @@ const ACCENTS: Record<string, { light: string; dark: string }> = {
 // A template with its own signature colour uses it instead of the named accent. A custom accentColor still wins.
 const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string }>> = {
   crimson: { light: '#e11d2e', dark: '#ff5a67' },
+  nebula: { light: '#5b3df5', dark: '#7c5cff' },
 }
 
 /** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */

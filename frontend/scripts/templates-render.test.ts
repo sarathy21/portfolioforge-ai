@@ -102,11 +102,14 @@ test('fallback designer picks a template by career stage and field', async () =>
   setGroqClientForTest(failing)
   try {
     const fresher = await designPortfolio(SPARSE)
-    assert.equal(fresher.template, 'bento')
-    assert.equal(fresher.theme.mode, 'light')
+    assert.equal(fresher.template, 'nebula')
+    assert.equal(fresher.theme.mode, 'dark')
+    const commerce = await designPortfolio({ ...SPARSE, skills: [{ name: 'Tally', category: null, proficiency: null }], projects: [] })
+    assert.equal(commerce.template, 'bento', 'a fresher outside software keeps Bento')
+    assert.equal(commerce.theme.mode, 'light')
 
     const tech = await designPortfolio(FULL)
-    assert.equal(tech.template, 'terminal')
+    assert.equal(tech.template, 'nebula')
     assert.equal(tech.theme.mode, 'dark')
 
     const academic = await designPortfolio({ ...FULL, experience: [{ ...FULL.experience[0], role: 'Research Assistant' }] })
@@ -184,7 +187,7 @@ test('regenerate keeps the current mode; new portfolios get the template default
     setNvidiaClientForTest(failing)
     setGroqClientForTest(failing)
     const kept = await designPortfolio(FULL, { mode: 'light' })
-    assert.equal(kept.template, 'terminal')
+    assert.equal(kept.template, 'nebula')
     assert.equal(kept.theme.mode, 'light')
     assert.equal((await designPortfolio(SPARSE, { mode: 'dark' })).theme.mode, 'dark')
   } finally {

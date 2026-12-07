@@ -191,6 +191,49 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  nebula: {
+    name: 'Nebula',
+    category: 'Developer',
+    audience: ['Tech', 'Students'],
+    bestFor: 'Developers, engineers and CS students who want a modern dark look',
+    tier: 'free',
+    isNew: true,
+    description: 'A dark developer page: your photo on a glowing circle, a code card with your own details, skill bars and numbered project cards.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#070714]">
+        <div className="flex items-center gap-1 border-b border-[#262650] px-2 py-1">
+          <span className="h-1.5 w-4 rounded-sm bg-[#7c5cff]" />
+          <span className="ml-auto h-1 w-3 rounded-sm bg-[#3a3a6b]" />
+          <span className="h-1 w-3 rounded-sm bg-[#3a3a6b]" />
+          <span className="h-2 w-5 rounded-sm bg-[#7c5cff]" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 p-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-1 w-6 rounded-sm bg-[#2b2460]" />
+            <div className="flex gap-1">
+              <div className="h-2.5 w-5 rounded-sm bg-[#f4f4fb]" />
+              <div className="h-2.5 w-7 rounded-sm bg-[#7c5cff]" />
+            </div>
+            <div className="h-1 w-4/5 rounded-sm bg-[#3a3a6b]" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-6 rounded-sm bg-[#7c5cff]" />
+              <span className="h-2 w-5 rounded-sm border border-[#a7a9c4]" />
+            </div>
+            <div className="flex gap-0.5 pt-0.5">
+              <span className="h-2 w-2 rounded-sm bg-[#5a2d1a]" />
+              <span className="h-2 w-2 rounded-sm bg-[#1a3f5a]" />
+              <span className="h-2 w-2 rounded-sm bg-[#5a511a]" />
+            </div>
+          </div>
+          <div className="relative h-14 w-14 shrink-0">
+            <div className="absolute inset-0 rounded-full bg-[#7c5cff] opacity-60 blur-[3px]" />
+            <div className="absolute inset-1 rounded-full bg-[#1c1c3d]" />
+            <div className="absolute -right-1 bottom-0 h-5 w-7 rounded-sm border border-[#2c2c58] bg-[#0d0d20]" />
+          </div>
+        </div>
+      </div>
+    ),
+  },
   bento: {
     name: 'Bento Profile',
     category: 'Students',

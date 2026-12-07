@@ -133,12 +133,13 @@ About should be enabled when a professional summary exists.
 Contact should be enabled when contact information exists.
 
 Choose the template by the person's field:
-- "terminal": software, engineering, data, DevOps and other technical roles.
+- "nebula": developers, software engineers, and CS, IT or MCA students and freshers.
+- "terminal": data, DevOps, infrastructure and other technical roles that are not mainly software development.
 - "executive": corporate, finance, MBA, consulting, sales, HR and management roles.
 - "studio": marketing, content creation, art and other creative roles.
 - "crimson": designers, including UI/UX, product and graphic design.
 - "scholar": academic, research, teaching and medical or healthcare roles.
-- "bento": students and freshers with little or no work experience (this wins over the field).
+- "bento": students and freshers outside software with little or no work experience.
 - Only use "spark" when the user explicitly asks for it.
 
 Valid output:
@@ -313,19 +314,17 @@ function chooseTemplate(
   candidateType: PortfolioSpecification['candidateType'],
   direction?: string
 ): TemplateId {
-  if (candidateType === 'student' || candidateType === 'fresher') return 'bento';
-  if (candidateType === 'academic') return 'scholar';
-  if (direction === 'technical') return 'terminal';
-  if (direction === 'creative') return 'studio';
-  if (direction === 'professional') return 'executive';
-
   const text = [
     analysis.professional?.headline,
     analysis.professional?.summary,
     ...(analysis.experience || []).map((e) => e.role),
+    ...(analysis.education || []).map((e) => `${e.degree ?? ''} ${e.field ?? ''}`),
     ...(analysis.skills || []).map((s) => s.name),
   ].join(' ');
-  return recommendTemplate(inferDirection(text), false, text);
+  const field = direction === 'technical' || direction === 'creative' || direction === 'professional' ? direction : inferDirection(text);
+  if (candidateType === 'student' || candidateType === 'fresher') return recommendTemplate(field, true, text);
+  if (candidateType === 'academic') return 'scholar';
+  return recommendTemplate(field, false, text);
 }
 
 export interface DesignPreferences {

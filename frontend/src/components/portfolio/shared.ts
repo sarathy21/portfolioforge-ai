@@ -218,3 +218,34 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   certifications: 'Certifications',
   contact: 'Contact',
 }
+
+const HEADING_WORDS = /\b(skills?|certifications?|workshops?|achievements?|education|experience|projects?|summary|objective|interests?|hobbies|qualifications?|strengths?|profile|details|activities|awards?|hosting)\b/i
+const NEVER_A_SKILL = /declaration|signature|references?|\b(19|20)\d{2}\b/i
+
+/** False for resume debris that extraction sometimes files under skills: section headings, sentences, dates. */
+export function isRealSkill(name: string): boolean {
+  if (name.length > 40 || NEVER_A_SKILL.test(name)) return false
+  // An ALL-CAPS entry is a heading when it reads like one ("SOFT SKILLS", "A & B"); "AWS" and "NVIDIA NIM" stay.
+  const allCaps = /[A-Z]/.test(name) && !/[a-z]/.test(name)
+  return !(allCaps && (HEADING_WORDS.test(name) || name.includes(' & ')))
+}
+
+/** Drops non-skills, then splits the rest: up to `limit` to show (rated ones first), the remainder for "show all". */
+export function pickSkills<T extends { name: string; proficiency: string | null }>(skills: T[], limit = 12): { top: T[]; rest: T[] } {
+  const real = skills.filter((s) => isRealSkill(s.name))
+  const ordered = [...real.filter((s) => s.proficiency), ...real.filter((s) => !s.proficiency)]
+  return { top: ordered.slice(0, limit), rest: ordered.slice(limit) }
+}
+
+/** Initials and a stable hue for a technology badge ("JavaScript" → JS, "React" → Re). No brand logos. */
+export function techBadge(name: string): { label: string; hue: number } {
+  const word = name.match(/[A-Za-z0-9+#]+/)?.[0] ?? '?'
+  const capitals = word.match(/[A-Z]/g) ?? []
+  const label = capitals.length >= 2 && /[a-z]/.test(word) ? capitals.slice(0, 2).join('') : word.slice(0, 2)
+  let hash = 0
+  for (const ch of name.toLowerCase()) hash = (hash * 31 + ch.charCodeAt(0)) % 360
+  return { label, hue: hash }
+}
+
+// Dark dashboard / code-editor covers for dark templates.
+export const placeholderDarkCover = (index: number) => `/demo/cover-dark-${(index % 2) + 1}.svg`
