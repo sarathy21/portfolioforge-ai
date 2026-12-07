@@ -152,6 +152,45 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  crimson: {
+    name: 'Crimson',
+    category: 'Designer / UI-UX',
+    audience: ['Creative'],
+    bestFor: 'Designers and UI/UX people who want a photo and their work up front',
+    tier: 'free',
+    isNew: true,
+    description: 'A bold split hero with your photo on a red shape, skill bars, stats and a work grid with cover images.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-white">
+        <div className="flex items-center gap-1 border-b border-[#e4e4e7] px-2 py-1">
+          <span className="h-2 w-2 rounded-sm bg-[#e11d2e]" />
+          <span className="ml-auto h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 p-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-1 w-6 rounded-sm bg-[#17171a]" />
+            <div className="flex gap-1">
+              <div className="h-2.5 w-4 rounded-sm bg-[#17171a]" />
+              <div className="h-2.5 w-9 rounded-sm bg-[#e11d2e]" />
+            </div>
+            <div className="h-1.5 w-10 rounded-sm bg-[#e11d2e]" />
+            <div className="h-1 w-full rounded-sm bg-[#dcdce0]" />
+            <div className="h-1 w-4/5 rounded-sm bg-[#dcdce0]" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-6 rounded-sm bg-[#e11d2e]" />
+              <span className="h-2 w-5 rounded-sm border border-[#17171a]" />
+            </div>
+          </div>
+          <div className="relative h-16 w-12 shrink-0">
+            <div className="absolute inset-x-1 top-2 bottom-0 rotate-6 rounded bg-[#e11d2e]" />
+            <div className="absolute inset-0 rounded bg-[#e9e6e1]" />
+          </div>
+        </div>
+      </div>
+    ),
+  },
   bento: {
     name: 'Bento Profile',
     category: 'Students',

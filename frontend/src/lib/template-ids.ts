@@ -1,6 +1,6 @@
 // Single source of truth for portfolio template ids. Safe to import from client and server code.
 
-export const TEMPLATE_IDS = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento'] as const;
+export const TEMPLATE_IDS = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento', 'crimson'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export const DEFAULT_TEMPLATE: TemplateId = 'terminal';
@@ -20,6 +20,7 @@ export const DEFAULT_TEMPLATE_MODE: Record<TemplateId, 'light' | 'dark'> = {
   scholar: 'light',
   spark: 'light',
   bento: 'light',
+  crimson: 'light',
 };
 
 export function isTemplateId(value: unknown): value is TemplateId {
@@ -62,12 +63,18 @@ export function recommendForAnalysis(analysis: {
     ...(analysis.experience ?? []).map((e) => e.role),
     ...(analysis.skills ?? []).map((s) => s.name),
   ].join(' ');
-  return recommendTemplate(inferDirection(text), !(analysis.experience ?? []).length);
+  return recommendTemplate(inferDirection(text), !(analysis.experience ?? []).length, text);
 }
 
-/** Template suggested in the create flow from the chosen direction and career stage. */
-export function recommendTemplate(direction: string, isEarlyCareer: boolean): TemplateId {
+const DESIGNER_RE = /\b(designer|ui\/ux|ux|ui design|product design|graphic design|figma)\b/i;
+
+/**
+ * Template suggested from the chosen direction and career stage. `text` (headline, roles, skills) lets
+ * designers and UI/UX people get Crimson; other creative work (marketing, content) keeps Studio.
+ */
+export function recommendTemplate(direction: string, isEarlyCareer: boolean, text = ''): TemplateId {
   if (isEarlyCareer) return 'bento';
+  if (direction === 'creative' && DESIGNER_RE.test(text)) return 'crimson';
   if (direction === 'creative') return 'studio';
   if (direction === 'professional') return 'executive';
   return 'terminal';

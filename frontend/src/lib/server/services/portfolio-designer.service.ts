@@ -135,7 +135,8 @@ Contact should be enabled when contact information exists.
 Choose the template by the person's field:
 - "terminal": software, engineering, data, DevOps and other technical roles.
 - "executive": corporate, finance, MBA, consulting, sales, HR and management roles.
-- "studio": design, marketing, content creation, art and other creative roles.
+- "studio": marketing, content creation, art and other creative roles.
+- "crimson": designers, including UI/UX, product and graphic design.
 - "scholar": academic, research, teaching and medical or healthcare roles.
 - "bento": students and freshers with little or no work experience (this wins over the field).
 - Only use "spark" when the user explicitly asks for it.
@@ -324,7 +325,7 @@ function chooseTemplate(
     ...(analysis.experience || []).map((e) => e.role),
     ...(analysis.skills || []).map((s) => s.name),
   ].join(' ');
-  return recommendTemplate(inferDirection(text), false);
+  return recommendTemplate(inferDirection(text), false, text);
 }
 
 export interface DesignPreferences {

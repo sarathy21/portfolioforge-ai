@@ -8,10 +8,12 @@ import StudioTemplate from './templates/StudioTemplate'
 import ScholarTemplate from './templates/ScholarTemplate'
 import SparkTemplate from './templates/SparkTemplate'
 import BentoTemplate from './templates/BentoTemplate'
+import CrimsonTemplate from './templates/CrimsonTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
-const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio }>> = {
+const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; preview?: boolean }>> = {
+  crimson: CrimsonTemplate,
   terminal: TerminalTemplate,
   executive: ExecutiveTemplate,
   studio: StudioTemplate,
@@ -30,6 +32,11 @@ const ACCENTS: Record<string, { light: string; dark: string }> = {
   neutral: { light: '#475569', dark: '#d4d4d8' },
 }
 
+// A template with its own signature colour uses it instead of the named accent. A custom accentColor still wins.
+const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string }>> = {
+  crimson: { light: '#e11d2e', dark: '#ff5a67' },
+}
+
 /** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */
 export default function TemplateFactory({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
   // Old rows may still hold modern-developer / professional / minimal.
@@ -41,7 +48,7 @@ export default function TemplateFactory({ portfolio, preview = false }: { portfo
   // A valid custom background decides the mode, so text on it stays readable; otherwise use the chosen mode.
   const surface = custom?.surface && HEX_COLOR_RE.test(custom.surface) ? custom.surface : undefined
   const mode = surface ? modeForSurface(surface) : theme.mode === 'dark' ? 'dark' : 'light'
-  const { vars } = resolveTheme(mode, (ACCENTS[theme.accent] ?? ACCENTS.purple)[mode], custom, theme.typography?.density)
+  const { vars } = resolveTheme(mode, (TEMPLATE_ACCENT[templateId] ?? ACCENTS[theme.accent] ?? ACCENTS.purple)[mode], custom, theme.typography?.density)
   const rendered: Portfolio =
     mode === theme.mode
       ? portfolio
@@ -64,7 +71,7 @@ export default function TemplateFactory({ portfolio, preview = false }: { portfo
       data-template={templateId}
       data-mode={mode}
     >
-      <TemplateComponent portfolio={rendered} />
+      <TemplateComponent portfolio={rendered} preview={preview} />
     </div>
   )
   return preview ? page : <AnalyticsProvider portfolioId={portfolio.id}>{page}</AnalyticsProvider>

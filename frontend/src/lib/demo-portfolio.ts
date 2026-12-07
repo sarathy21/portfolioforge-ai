@@ -21,10 +21,10 @@ export const DEMO_RESUME: ResumeAnalysis = {
     summary: 'Engineer who builds reliable web products with TypeScript and PostgreSQL.',
   },
   skills: [
-    { name: 'TypeScript', category: 'Languages', proficiency: null },
-    { name: 'Python', category: 'Languages', proficiency: null },
-    { name: 'React', category: 'Frontend', proficiency: null },
-    { name: 'PostgreSQL', category: 'Data', proficiency: null },
+    { name: 'TypeScript', category: 'Languages', proficiency: 'Expert' },
+    { name: 'Python', category: 'Languages', proficiency: 'Advanced' },
+    { name: 'React', category: 'Frontend', proficiency: 'Advanced' },
+    { name: 'PostgreSQL', category: 'Data', proficiency: 'Intermediate' },
   ],
   experience: [
     {

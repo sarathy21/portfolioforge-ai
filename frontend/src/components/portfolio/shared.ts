@@ -22,6 +22,17 @@ export function safeUrl(value: string | null | undefined): string | null {
   }
 }
 
+export interface PortfolioImage {
+  src: string
+  alt: string
+}
+
+/** An uploaded image, only when its URL is https. `fallbackAlt` is used when the owner wrote no alt text. */
+export function safeImage(url: string | null | undefined, alt: string | null | undefined, fallbackAlt: string): PortfolioImage | null {
+  const src = safeUrl(url)
+  return src?.startsWith('https://') ? { src, alt: text(alt) ?? fallbackAlt } : null
+}
+
 /** Display form of a URL: no protocol, no trailing slash. */
 export function prettyUrl(href: string): string {
   return href.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')
@@ -60,6 +71,7 @@ export interface PreparedProject {
   url: string | null
   github: string | null
   featured: boolean
+  image: PortfolioImage | null
 }
 
 export interface PreparedPortfolio {
@@ -67,6 +79,9 @@ export interface PreparedPortfolio {
   headline: string | null
   summary: string | null
   location: string | null
+  /** Uploaded photos; null when the owner has not uploaded one. */
+  heroImage: PortfolioImage | null
+  aboutImage: PortfolioImage | null
   contacts: ContactLink[]
   skills: ResumeAnalysis['skills']
   skillGroups: Array<{ category: string | null; names: string[] }>
@@ -123,6 +138,7 @@ export function preparePortfolio(portfolio: Portfolio, leadSections: SectionId[]
       url: safeUrl(p.url),
       github: safeUrl(p.github),
       featured: featured.has(p.name),
+      image: safeImage(p.image, p.imageAlt, `Cover image for ${text(p.name)}`),
     }))
     // Featured projects first, otherwise keep the resume order.
     .sort((a, b) => Number(b.featured) - Number(a.featured))
@@ -170,6 +186,8 @@ export function preparePortfolio(portfolio: Portfolio, leadSections: SectionId[]
     headline: text(r.professional?.headline),
     summary,
     location: text(r.personal?.location),
+    heroImage: safeImage(r.personal?.heroImage, r.personal?.heroImageAlt, name ? `Photo of ${name}` : 'Profile photo'),
+    aboutImage: safeImage(r.personal?.aboutImage, r.personal?.aboutImageAlt, name ? `Photo of ${name}` : 'Profile photo'),
     contacts,
     skills,
     skillGroups,
@@ -181,6 +199,13 @@ export function preparePortfolio(portfolio: Portfolio, leadSections: SectionId[]
     layout: specification.layout,
   }
 }
+
+// Original placeholder art in public/demo, shown until the owner uploads their own images.
+export const PLACEHOLDER_AVATARS = ['/demo/avatar-1.svg', '/demo/avatar-2.svg'] as const
+export const placeholderCover = (index: number) => `/demo/cover-${(index % 6) + 1}.svg`
+
+/** For a <noscript><style> block: shows what the components in motion.tsx would otherwise animate in. */
+export const NO_SCRIPT_CSS = '[data-reveal]{opacity:1!important;transform:none!important}[data-bar]{width:var(--bar)!important}'
 
 export const SECTION_LABELS: Record<SectionId, string> = {
   hero: 'Home',
