@@ -6,10 +6,12 @@ import {
   NO_SCRIPT_CSS,
   PLACEHOLDER_AVATARS,
   SECTION_LABELS,
+  cardText,
   dateRange,
   initials,
   joinText,
   placeholderCover,
+  polishPortfolio,
   preparePortfolio,
   type ContactLink,
   type PortfolioImage,
@@ -219,7 +221,7 @@ function Work({ data }: { data: PreparedPortfolio }) {
               <p className="mb-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[var(--c-muted)]">{p.technologies.slice(0, 3).join(' · ')}</p>
             )}
             <h3 className="text-[19px] leading-snug font-extrabold">{p.name}</h3>
-            {p.description && <p className="mt-2 text-[15px] leading-relaxed text-[var(--c-muted)]">{p.description}</p>}
+            {p.description && <p className="mt-2 text-[15px] leading-relaxed text-[var(--c-muted)]">{cardText(p.description)}</p>}
             {(p.url || p.github) && (
               <p className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-4 text-[14px] font-bold">
                 <ProjectAnchor project={p} kind="url" className="inline-flex items-center gap-1 text-[var(--portfolio-accent)] underline underline-offset-4">
@@ -239,13 +241,13 @@ function Work({ data }: { data: PreparedPortfolio }) {
 }
 
 export default function CrimsonTemplate({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
-  const data = preparePortfolio(portfolio)
+  const data = polishPortfolio(preparePortfolio(portfolio))
   const p = portfolio.content.specification.theme.mode === 'dark' ? PALETTE.dark : PALETTE.light
   const has = (id: SectionId) => data.sections.includes(id)
   const socials = data.contacts.filter((c) => c.key !== 'phone' && c.key !== 'email')
   const heroImage = data.heroImage ?? { src: PLACEHOLDER_AVATARS[0], alt: 'Placeholder portrait illustration' }
   const [firstName, ...restName] = (data.name ?? '').split(/\s+/).filter(Boolean)
-  const bio = data.summary && data.summary.length > 240 ? data.summary.slice(0, data.summary.lastIndexOf(' ', 237)) + '…' : data.summary
+  const bio = data.bio
 
   const navItems = [
     { id: 'hero', label: 'Home' },

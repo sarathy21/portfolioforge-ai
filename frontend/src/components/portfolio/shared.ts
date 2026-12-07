@@ -249,3 +249,139 @@ export function techBadge(name: string): { label: string; hue: number } {
 
 // Dark dashboard / code-editor covers for dark templates.
 export const placeholderDarkCover = (index: number) => `/demo/cover-dark-${(index % 2) + 1}.svg`
+
+// ---- Text cleanup for resume-derived strings. Pure and server-safe. ----
+
+const ACRONYMS = new Set(
+  'AI ML AWS API UI UX SQL CSS HTML LLM MCA BCA MBA JS TS SEO NLP IT HR PHP REST JSON XML HTTP GCP IOT ERP CRM PDF DB OS QA CI CD USA UK EC2 S3 VPC IAM SDK CLI CMS SaaS'.toUpperCase().split(' ')
+)
+const MIXED_CASE: Record<string, string> = { 'B.TECH': 'B.Tech', 'M.TECH': 'M.Tech', 'B.SC': 'B.Sc', 'M.SC': 'M.Sc', 'PH.D': 'Ph.D', SAAS: 'SaaS' }
+const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'using', 'via', 'with'])
+const PLACEHOLDER = /^(title|project (title|name)|untitled( project)?|name|heading|description|n\/?a|tbd|todo|none|lorem ipsum.*)$/i
+const BULLETS = /[•·▪●○►■□◆➢➤✓✔]+/g
+
+const isAllCaps = (s: string) => (s.match(/[A-Z]/g)?.length ?? 0) > 3 && !/[a-z]/.test(s)
+/** One ALL-CAPS word in readable case: acronyms and words with digits stay, the rest is lowercased. */
+const lowerWord = (w: string): string => {
+  if (/[/-]/.test(w) && w.length > 1) return w.split(/([/-])/).map(lowerWord).join('') // "UI/UX", "FULL-STACK"
+  const core = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, '')
+  if (MIXED_CASE[core]) return w.replace(core, MIXED_CASE[core])
+  if (ACRONYMS.has(core) || /\d/.test(core)) return w
+  // Plural acronym: "APIS" → "APIs".
+  return core.endsWith('S') && ACRONYMS.has(core.slice(0, -1)) ? w.replace(core, core.slice(0, -1) + 's') : w.toLowerCase()
+}
+const capitalise = (w: string) => w.replace(/[a-z]/, (c) => c.toUpperCase())
+
+/**
+ * A heading-sized string made presentable: whitespace collapsed, stray bullets and trailing punctuation removed,
+ * ALL CAPS turned into Title Case (acronyms kept). Returns '' for placeholders such as "TITLE" or "N/A".
+ */
+export function cleanTitle(value: string | null | undefined): string {
+  let s = (text(value) ?? '').replace(BULLETS, ' ').replace(/\s+/g, ' ').trim()
+  s = s.replace(/^[\s\-–—*>:.,;]+/, '').replace(/[\s\-–—:.,;]+$/, '')
+  if (!s || PLACEHOLDER.test(s)) return ''
+  // A sentence fragment used as a title still starts with a capital ("iPhone app" is left alone).
+  if (!isAllCaps(s)) return /^[a-z]+\b/.test(s) ? capitalise(s) : s
+  return s
+    .split(' ')
+    .map((w, i) => {
+      const lower = lowerWord(w)
+      if (i > 0 && SMALL_WORDS.has(lower)) return lower
+      // Capitalise each lowered part ("Ui/Ux" never happens: acronym parts were kept as they are).
+      return lower.split(/([/-])/).map((part) => (part === part.toLowerCase() ? capitalise(part) : part)).join('')
+    })
+    .join(' ')
+}
+
+/**
+ * Body text made presentable: line breaks and repeated spaces collapsed, bullets removed, and ALL-CAPS runs
+ * of three or more words turned into sentence case (acronyms kept). Returns '' for placeholders.
+ */
+export function cleanParagraph(value: string | null | undefined): string {
+  let s = (text(value) ?? '').replace(BULLETS, ' ').replace(/\s+/g, ' ').trim()
+  // A leftover field label in front of the text ("TITLE – ...", "Description: ...").
+  s = s.replace(/^(title|description|abstract)\s*[–—:-]\s*/i, '')
+  if (!s || PLACEHOLDER.test(s) || !/[A-Za-z]{2}/.test(s)) return ''
+  // Shouted runs inside otherwise normal text ("BRINGING X TO LIFE – THROUGH AI") are lowered as well.
+  s = s.replace(/(?:[A-Z][A-Z0-9.&'’/()-]*[\s,–—-]+){2,}[A-Z][A-Z0-9.&'’/()-]*(?![a-z])/g, (run) => (isAllCaps(run) ? run.split(' ').map(lowerWord).join(' ') : run))
+  // Sentence starts get their capital back.
+  return s.replace(/(^|[.!?]\s+)([a-z])/g, (_, lead: string, c: string) => lead + c.toUpperCase())
+}
+
+/**
+ * Shortens to at most `maxChars`. Ends on a full sentence when one finishes in the second half of the
+ * limit; otherwise on the last whole word, with "…". Never cuts a word (unless one word is longer than the limit).
+ */
+export function clampText(value: string, maxChars: number): string {
+  const s = value.trim()
+  if (s.length <= maxChars) return s
+  const cut = s.slice(0, maxChars + 1)
+  const sentenceEnd = Math.max(...['. ', '! ', '? '].map((end) => cut.lastIndexOf(end)))
+  if (sentenceEnd >= maxChars / 2) return cut.slice(0, sentenceEnd + 1)
+  const wordEnd = cut.lastIndexOf(' ')
+  const kept = wordEnd > 0 ? cut.slice(0, wordEnd) : s.slice(0, maxChars - 1)
+  return kept.replace(/[\s.,;:–—-]+$/, '') + '…'
+}
+
+// Resume section headings that sometimes get swept into the summary. Everything from the first one on is dropped.
+const SECTION_START = /\b(EDUCATIONAL QUALIFICATIONS?|ACADEMIC (QUALIFICATIONS?|DETAILS|PROFILE)|EDUCATION|DECLARATION|PERSONAL (DETAILS|INFORMATION|PROFILE)|TECHNICAL SKILLS|CERTIFICATIONS?|ACHIEVEMENTS|PROJECTS)\b/
+const RECORD_WORDS = /\b(degree|university|college|declare|cgpa|percentage|certificate|date of birth)\b/i
+const PERSONAL_WORDS = /\b(I|I['’]m|my|me|passionate|experienced?|skilled|build|built|building|develop\w*|design\w*|working|seeking|enjoy\w*|love)\b/i
+
+/** True when text reads like an education record or a declaration rather than a description of the person. */
+export function isRecordText(value: string): boolean {
+  if (/\b(hereby|declare[sd]?)\b/i.test(value)) return true
+  return RECORD_WORDS.test(value) && !PERSONAL_WORDS.test(value)
+}
+
+/** A title for a project that has none: the opening words of its description, up to the first break. */
+function titleFromDescription(description: string): string {
+  const lead = description.replace(/^(title|description|abstract)\s*[–—:-]\s*/i, '').split(/\s[–—-]\s|[.:(]/)[0].trim().split(/\s+/).slice(0, 6).join(' ')
+  return cleanTitle(lead.length >= 4 ? lead : '')
+}
+
+export interface PolishedPortfolio extends PreparedPortfolio {
+  /** Short intro for a hero: at most ~220 characters, ending on a sentence or a whole word. */
+  bio: string | null
+}
+
+/**
+ * Cleans the resume-derived text of a prepared portfolio for display: titles and paragraphs tidied,
+ * placeholder projects renamed or dropped, the summary cut off where it runs into other resume sections,
+ * and sections left without content removed. Templates opt in by wrapping preparePortfolio().
+ */
+export function polishPortfolio(data: PreparedPortfolio): PolishedPortfolio {
+  const headline = cleanTitle(data.headline) || null
+  const projects = data.projects
+    .map((p) => {
+      const description = cleanParagraph(p.description) || null
+      // Titled from the raw description so an ALL-CAPS opening becomes Title Case, not sentence case.
+      const name = cleanTitle(p.name) || titleFromDescription(text(p.description) ?? '')
+      // A sentence used as a title is cut on a word, so CSS never has to cut it mid-word.
+      return { ...p, name: clampText(name, 60), description }
+    })
+    .filter((p) => p.name)
+
+  let summary = cleanParagraph(data.summary?.split(SECTION_START)[0] ?? data.summary) || null
+  // Education or declaration text is not an "about": fall back to the headline and current role.
+  if (summary && isRecordText(summary)) {
+    const job = data.experience[0]
+    const role = job?.role ? `Currently ${job.role}${job.company ? ` at ${job.company}` : ''}.` : null
+    summary = joinText([headline ? `${headline}.` : null, role], ' ')
+  }
+  summary = summary ? clampText(summary, 600) : null
+
+  const kept = (id: SectionId) => (id === 'about' ? !!summary : id === 'projects' ? projects.length > 0 : true)
+  return {
+    ...data,
+    headline,
+    summary,
+    bio: summary ? clampText(summary, 220) : null,
+    projects,
+    experience: data.experience.map((e) => ({ ...e, description: cleanParagraph(e.description) || null })),
+    sections: data.sections.filter(kept),
+  }
+}
+
+/** Card-sized version of a description. */
+export const cardText = (description: string) => clampText(description, 140)

@@ -3,12 +3,14 @@ import { ArrowUpRight, Award, CalendarDays, Code2, Globe, Layers, Mail, Phone } 
 import type { Portfolio, SectionId } from '@/types/portfolio'
 import {
   NO_SCRIPT_CSS,
+  cardText,
   PLACEHOLDER_AVATARS,
   dateRange,
   initials,
   joinText,
   pickSkills,
   placeholderDarkCover,
+  polishPortfolio,
   preparePortfolio,
   techBadge,
   type ContactLink,
@@ -41,20 +43,26 @@ const NAV_LABELS: Partial<Record<SectionId, string>> = { about: 'About', skills:
 
 const D = (rem: number) => `calc(${rem}rem*var(--portfolio-density,1))`
 const WRAP = 'mx-auto w-full max-w-[1200px] px-4 @min-[40rem]:px-8'
-const HEADING = '[font-family:var(--tpl-heading)] font-bold tracking-[-0.02em]'
+// Type scale. Sizes use container units (cqi) rather than vw so the editor and gallery previews scale too.
+const HEADING = '[font-family:var(--tpl-heading)] font-bold text-balance'
+const H1 = `${HEADING} text-[clamp(2.25rem,5cqi,3.5rem)] leading-[1.1] tracking-[-0.02em]`
+const H2 = `${HEADING} text-[clamp(1.75rem,3.5cqi,2.25rem)] leading-[1.2] tracking-[-0.02em]`
+const H3 = '[font-family:var(--tpl-heading)] text-[1.125rem] leading-[1.3] font-semibold text-balance'
+const EYEBROW_CLASS = 'text-[0.75rem] leading-none font-semibold uppercase tracking-[0.12em] text-[var(--n-accent)]'
+const BODY = 'max-w-[62ch] text-[1rem] leading-[1.7] text-pretty text-[var(--c-muted)]'
+const SMALL = 'text-[0.9375rem] leading-[1.6] text-pretty text-[var(--c-muted)]'
+const UI = 'text-[0.875rem]'
 const RADIUS = 'rounded-[var(--portfolio-radius,14px)]'
 const CARD = `${RADIUS} min-w-0 border border-[var(--c-line)] bg-[var(--c-card)]`
 const LIFT = 'motion-safe:transition-[transform,box-shadow,border-color] motion-safe:duration-200 motion-safe:hover:-translate-y-1 hover:border-[var(--n-accent)] hover:shadow-[0_20px_50px_-28px_var(--portfolio-accent-fill)]'
-const BTN = `${RADIUS} inline-flex items-center gap-2 px-5 py-3 text-[14px] font-semibold`
+const BTN = `${RADIUS} inline-flex items-center gap-2 px-5 py-3 ${UI} font-semibold whitespace-nowrap`
 const BTN_FILL = `${BTN} [background:var(--n-grad)] text-[var(--portfolio-on-accent-fill)] hover:opacity-90`
 const BTN_LINE = `${BTN} border border-[var(--c-muted)] hover:border-[var(--n-accent)] hover:text-[var(--n-accent)]`
-const PILL = 'inline-block rounded-md bg-[color-mix(in_srgb,var(--portfolio-accent-fill)_16%,transparent)] px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--n-accent)]'
-const EYEBROW_CLASS = 'mb-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--n-accent)]'
-const H2 = `${HEADING} text-[clamp(1.6rem,4cqi,2.25rem)] leading-tight`
+const PILL = `${EYEBROW_CLASS} inline-block rounded-md bg-[color-mix(in_srgb,var(--portfolio-accent-fill)_16%,transparent)] px-2.5 py-1.5`
 // Up to three cards a row; a short last row (or a single card) is centred instead of hugging the left edge.
 const GRID = 'flex flex-wrap justify-center gap-6'
 const CELL = 'w-full @min-[40rem]:w-[calc(50%-0.75rem)] @min-[64rem]:w-[calc((100%-3rem)/3)]'
-const CHIP = 'inline-flex items-center gap-2 rounded-lg border border-[var(--c-line)] bg-[var(--c-card)] py-1.5 pr-3 pl-1.5 text-[14px] font-medium'
+const CHIP = 'inline-flex items-center gap-2 rounded-lg border border-[var(--c-line)] bg-[var(--c-card)] py-1.5 pr-3 pl-1.5 text-[0.875rem] font-medium'
 
 function ContactIcon({ k }: { k: ContactLink['key'] }) {
   const cls = 'h-5 w-5'
@@ -82,7 +90,7 @@ function Section({ id, alt, children }: { id: Exclude<SectionId, 'hero' | 'conta
         {/* About carries its own left-aligned heading beside the stats. */}
         {id !== 'about' && (
           <Reveal className="mb-10 text-center">
-            {EYEBROW[id] && <p className={EYEBROW_CLASS}>{EYEBROW[id]}</p>}
+            {EYEBROW[id] && <p className={`${EYEBROW_CLASS} mb-3`}>{EYEBROW[id]}</p>}
             <h2 id={`${id}-title`} className={H2}>
               {TITLES[id]}
             </h2>
@@ -115,7 +123,7 @@ function About({ data, skillCount, more }: { data: PreparedPortfolio; skillCount
         <h2 id="about-title" className={`${H2} mt-4`}>
           {TITLES.about}
         </h2>
-        <p className="mt-4 max-w-[62ch] text-[16px] leading-relaxed text-[var(--c-muted)]">{data.summary}</p>
+        <p className={`${BODY} mt-4`}>{data.summary}</p>
         {more && (
           <a href={`#${more}`} className={`${BTN_LINE} mt-6`}>
             Learn more about me
@@ -130,8 +138,8 @@ function About({ data, skillCount, more }: { data: PreparedPortfolio; skillCount
                 <s.Icon className="h-5 w-5" />
               </span>
               <div className="flex min-w-0 flex-col-reverse">
-                <dt className="text-[13px] text-[var(--c-muted)]">{s.label}</dt>
-                <dd className={`${HEADING} text-[1.75rem] leading-none tabular-nums`}>
+                <dt className={`${UI} text-[var(--c-muted)]`}>{s.label}</dt>
+                <dd className={`${HEADING} text-[1.75rem] leading-none tracking-[-0.02em] tabular-nums`}>
                   <CountUp to={s.n} />
                 </dd>
               </div>
@@ -169,7 +177,7 @@ function Skills({ top, rest }: { top: Skill[]; rest: Skill[] }) {
             <Reveal as="li" i={i} key={s.name} className="flex min-w-0 items-center gap-3">
               <TechBadge name={s.name} />
               <div className="min-w-0 flex-1">
-                <p className="mb-1.5 flex justify-between gap-3 text-[14px] font-semibold">
+                <p className={`${UI} mb-1.5 flex justify-between gap-3 font-semibold`}>
                   <span className="truncate">{s.name}</span>
                   <span className="shrink-0 font-normal text-[var(--c-muted)]">{s.proficiency}</span>
                 </p>
@@ -206,8 +214,8 @@ function Timeline({ rows }: { rows: Array<{ key: string; when: string | null; ti
       {rows.map((r, i) => (
         <Reveal as="li" i={i} key={r.key} className={`${CARD} ${LIFT} ${CELL} p-6`}>
           {r.when && <p className={`${PILL} mb-3`}>{r.when}</p>}
-          <h3 className="text-[17px] leading-snug font-semibold">{r.title}</h3>
-          {r.sub && <p className="mt-1 text-[14px] text-[var(--c-muted)]">{r.sub}</p>}
+          <h3 className={H3}>{r.title}</h3>
+          {r.sub && <p className={`${UI} mt-1 text-[var(--c-muted)]`}>{r.sub}</p>}
           {r.body}
         </Reveal>
       ))}
@@ -230,10 +238,10 @@ function Work({ data }: { data: PreparedPortfolio }) {
               {String(i + 1).padStart(2, '0')}
             </span>
             <div className="flex flex-1 flex-col p-5">
-              <h3 className="text-[17px] leading-snug font-semibold [overflow-wrap:anywhere]">{p.name}</h3>
-              {p.description && <p className="mt-2 line-clamp-4 text-[14px] leading-relaxed text-[var(--c-muted)]">{p.description}</p>}
+              <h3 className={`${H3} line-clamp-2`}>{p.name}</h3>
+              {p.description && <p className={`${SMALL} mt-2 line-clamp-3`}>{cardText(p.description)}</p>}
               {(p.url || p.github) && (
-                <p className="mt-auto flex flex-wrap justify-end gap-x-5 gap-y-2 pt-4 text-[14px] font-semibold text-[var(--n-accent)]">
+                <p className="mt-auto flex flex-wrap justify-end gap-x-5 gap-y-2 pt-4 text-[0.875rem] font-semibold text-[var(--n-accent)]">
                   <ProjectAnchor project={p} kind="github" className="underline-offset-4 hover:underline">
                     Source code
                   </ProjectAnchor>
@@ -292,7 +300,7 @@ function CodeCard({ name, skills, passion }: { name: string; skills: string[]; p
 }
 
 export default function NebulaTemplate({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
-  const data = preparePortfolio(portfolio)
+  const data = polishPortfolio(preparePortfolio(portfolio))
   const dark = portfolio.content.specification.theme.mode === 'dark'
   const p = dark ? PALETTE.dark : PALETTE.light
   const { top, rest } = pickSkills(data.skills)
@@ -303,9 +311,9 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
   const direct = data.contacts.filter((c) => c.key === 'phone' || c.key === 'email')
   const heroImage = data.heroImage ?? { src: PLACEHOLDER_AVATARS[0], alt: 'Placeholder portrait illustration' }
   const role = data.experience[0]?.role || null
-  const bio = data.summary && data.summary.length > 220 ? data.summary.slice(0, data.summary.lastIndexOf(' ', 217)) + '…' : data.summary
+  const bio = data.bio
   const navItems = [{ id: 'hero', label: 'Home' }, ...NAV_SECTIONS.filter(has).map((id) => ({ id, label: NAV_LABELS[id]! }))]
-  const navLink = 'block px-3 py-2 text-[14px] text-[var(--c-muted)] hover:text-[var(--c-ink)] aria-[current=location]:text-[var(--c-ink)] aria-[current=location]:shadow-[inset_0_-2px_0_var(--n-accent)]'
+  const navLink = 'block px-3 py-2 text-[0.875rem] whitespace-nowrap text-[var(--c-muted)] hover:text-[var(--c-ink)] aria-[current=location]:text-[var(--c-ink)] aria-[current=location]:shadow-[inset_0_-2px_0_var(--n-accent)]'
 
   const render: Record<Exclude<SectionId, 'hero' | 'contact'>, React.ReactNode> = {
     about: <About data={data} skillCount={top.length + rest.length} more={(['experience', 'skills', 'projects'] as const).find(has)} />,
@@ -320,9 +328,9 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
           sub: e.role ? joinText([e.company, e.location]) : e.location,
           body: (
             <>
-              {e.description && <p className="mt-3 text-[14px] leading-relaxed text-[var(--c-muted)]">{e.description}</p>}
+              {e.description && <p className={`${SMALL} mt-3`}>{e.description}</p>}
               {e.achievements.length > 0 && (
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-[14px] leading-relaxed marker:text-[var(--n-accent)]">
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.9375rem] leading-[1.6] marker:text-[var(--n-accent)]">
                   {e.achievements.map((a, j) => (
                     <li key={j}>{a}</li>
                   ))}
@@ -349,7 +357,7 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
           title: c.name,
           sub: c.issuer,
           body: c.credentialUrl ? (
-            <p className="mt-3 text-[14px] font-semibold">
+            <p className="mt-3 text-[0.875rem] font-semibold">
               <TrackedLink href={c.credentialUrl} event="social_click" meta={{ platform: 'CREDENTIAL', certification: c.name }} className="text-[var(--n-accent)] underline underline-offset-4">
                 View credential
               </TrackedLink>
@@ -362,7 +370,8 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
 
   return (
     <div
-      className="min-h-screen bg-[var(--c-bg)] text-[var(--c-ink)]"
+      className="min-h-screen bg-[var(--c-bg)] text-[1rem] leading-[1.7] text-[var(--c-ink)] hyphens-manual [font-synthesis-weight:none]"
+      // font-synthesis-weight: a single-weight font (DM Serif Display) stays crisp instead of being smeared into fake bold.
       style={
         {
           '--c-bg': `var(--portfolio-surface, ${p.bg})`,
@@ -388,7 +397,7 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
 
       <header className="sticky top-0 z-20 border-b border-[var(--c-line)] bg-[color-mix(in_srgb,var(--c-bg)_82%,transparent)] backdrop-blur-md">
         <div className={`${WRAP} relative flex items-center gap-4 py-3`}>
-          <a href="#hero" aria-label={data.name ? `${data.name}, back to top` : 'Back to top'} className={`${HEADING} flex min-w-0 items-center gap-2 text-[17px]`}>
+          <a href="#hero" aria-label={data.name ? `${data.name}, back to top` : 'Back to top'} className={`${HEADING} flex min-w-0 items-center gap-2 text-[1.0625rem] leading-none`}>
             <span className="text-[var(--n-accent)]" aria-hidden="true">
               &lt;/&gt;
             </span>
@@ -411,7 +420,7 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
               className={`@min-[48rem]:hidden ${has('contact') ? '' : 'ml-auto'}`}
               buttonClassName={`${RADIUS} flex h-10 w-10 items-center justify-center border border-[var(--c-line)]`}
               panelClassName={`${RADIUS} absolute inset-x-4 top-full mt-2 border border-[var(--c-line)] bg-[var(--c-card)] p-2 shadow-[0_24px_60px_-24px_#000]`}
-              linkClassName="block rounded-md px-3 py-3 text-[15px] font-medium hover:bg-[var(--c-alt)]"
+              linkClassName="block rounded-md px-3 py-3 text-[0.9375rem] font-medium hover:bg-[var(--c-alt)]"
             />
           )}
         </div>
@@ -426,7 +435,7 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
                   {role}
                 </Reveal>
               )}
-              <Reveal as="h1" i={1} id="hero-title" className={`${HEADING} mt-4 text-[clamp(2.25rem,7cqi,4rem)] leading-[1.05] [overflow-wrap:anywhere]`}>
+              <Reveal as="h1" i={1} id="hero-title" className={`${H1} mt-4`}>
                 {data.name ? (
                   <>
                     Hi, I’m <span className="bg-clip-text text-transparent forced-colors:text-[CanvasText] [background-image:linear-gradient(120deg,var(--n-accent),color-mix(in_srgb,var(--n-accent)_50%,#38bdf8))]">{data.name}</span>
@@ -436,12 +445,12 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
                 )}
               </Reveal>
               {data.name && data.headline && (
-                <Reveal as="p" i={2} className={`${HEADING} mt-2 text-[clamp(1.25rem,3.6cqi,2rem)] leading-snug`}>
+                <Reveal as="p" i={2} className={`${HEADING} mt-3 text-[clamp(1.25rem,2.6cqi,1.625rem)] leading-[1.25] font-semibold`}>
                   {data.headline}
                 </Reveal>
               )}
               {bio && (
-                <Reveal as="p" i={3} className="mt-4 max-w-[52ch] text-[16px] leading-relaxed text-[var(--c-muted)]">
+                <Reveal as="p" i={3} className={`${BODY} mt-4 !max-w-[54ch]`}>
                   {bio}
                 </Reveal>
               )}
@@ -462,7 +471,7 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
               )}
               {top.length > 0 && (
                 <Reveal i={5} className="mt-9">
-                  <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-[var(--c-muted)]">Technologies I work with</p>
+                  <p className={`${EYEBROW_CLASS} mb-3`}>Technologies I work with</p>
                   <ul className="flex flex-wrap gap-2.5">
                     {top.slice(0, 7).map((s) => (
                       <li key={s.name} title={s.name}>
@@ -491,11 +500,11 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
             <section key={id} id={id} aria-labelledby="contact-title" className={`scroll-mt-16 py-[var(--c-gap)] ${i % 2 === 0 ? 'bg-[var(--c-alt)]' : ''}`}>
               <div className={`${WRAP} grid items-start gap-10 @min-[64rem]:grid-cols-2`}>
                 <Reveal>
-                  <p className={EYEBROW_CLASS}>Let’s work together</p>
+                  <p className={`${EYEBROW_CLASS} mb-3`}>Let’s work together</p>
                   <h2 id="contact-title" className={H2}>
                     Have a project in mind?
                   </h2>
-                  <p className="mt-3 max-w-[44ch] text-[16px] leading-relaxed text-[var(--c-muted)]">I’m always open to new projects and opportunities. Send me a message and I’ll get back to you.</p>
+                  <p className={`${BODY} mt-3 !max-w-[46ch]`}>I’m always open to new projects and opportunities. Send me a message and I’ll get back to you.</p>
                   <a href="#contact-form" className={`${BTN_FILL} mt-6`}>
                     Get in Touch
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -515,7 +524,7 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
                     <ul className="mt-6 space-y-3">
                       {direct.map((c) => (
                         <li key={c.key} className="min-w-0">
-                          <ContactAnchor contact={c} className="inline-flex max-w-full items-center gap-3 text-[15px] underline-offset-4 hover:underline [overflow-wrap:anywhere]">
+                          <ContactAnchor contact={c} className="inline-flex max-w-full items-center gap-3 text-[0.9375rem] underline-offset-4 hover:underline [overflow-wrap:anywhere]">
                             <span className="shrink-0 text-[var(--n-accent)]">
                               <ContactIcon k={c.key} />
                             </span>
@@ -540,7 +549,7 @@ export default function NebulaTemplate({ portfolio, preview = false }: { portfol
       </main>
 
       <footer className="border-t border-[var(--c-line)] py-7">
-        <div className={`${WRAP} flex flex-wrap items-center justify-between gap-4 text-[14px] text-[var(--c-muted)]`}>
+        <div className={`${WRAP} flex flex-wrap items-center justify-between gap-4 text-[0.875rem] text-[var(--c-muted)]`}>
           <p>
             © {new Date().getFullYear()}
             {data.name && <> {data.name}</>}. All rights reserved.
