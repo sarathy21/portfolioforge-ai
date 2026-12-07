@@ -86,8 +86,10 @@ export function skillPercent(proficiency: string | null): number | null {
 
 function Skills({ data }: { data: PreparedPortfolio }) {
   const level = new Map(data.skills.map((s) => [s.name, s.proficiency]))
+  const groups = data.skillGroups.length
   return (
-    <ul className="grid gap-5 @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-3">
+    // Columns never outnumber the groups, so one uncategorised list fills the row instead of a narrow card.
+    <ul className={`grid gap-5 ${groups === 1 ? '' : groups === 2 ? '@min-[40rem]:grid-cols-2' : '@min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-3'}`}>
       {data.skillGroups.map((group, i) => {
         const rated = group.names.filter((n) => skillPercent(level.get(n) ?? null) !== null)
         const plain = group.names.filter((n) => !rated.includes(n))
@@ -139,7 +141,8 @@ function About({ data, hasContact }: { data: PreparedPortfolio; hasContact: bool
     { label: 'Companies', n: new Set(data.experience.map((e) => e.company).filter(Boolean)).size },
     { label: 'Skills', n: data.skills.length },
   ].filter((s) => s.n > 0)
-  const image = data.aboutImage ?? { src: PLACEHOLDER_AVATARS[1], alt: 'Placeholder portrait illustration' }
+  // No about photo: reuse the owner's hero photo before falling back to placeholder art of a different person.
+  const image = data.aboutImage ?? data.heroImage ?? { src: PLACEHOLDER_AVATARS[1], alt: 'Placeholder portrait illustration' }
   return (
     <div className="grid items-start gap-10 @min-[64rem]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <Reveal>

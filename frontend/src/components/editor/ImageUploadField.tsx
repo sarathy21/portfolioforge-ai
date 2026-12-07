@@ -36,7 +36,31 @@ function send(file: File, onProgress: (percent: number) => void): Promise<string
   })
 }
 
-const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`)
+const MAX_SIDE = 2000
+/**
+ * Shrinks a photo in the browser before upload: at most 2000px on the long side, saved as WebP.
+ * A phone photo goes from several MB to a few hundred KB, so the upload takes seconds, not half a minute.
+ * Returns the original file when it is already small, cannot be decoded, or would not get smaller.
+ */
+async function shrink(file: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    if (scale === 1 && file.size < 512 * 1024) return file
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(bitmap.width * scale)
+    canvas.height = Math.round(bitmap.height * scale)
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    bitmap.close()
+    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/webp', 0.85))
+    // Browsers without WebP encoding hand back a PNG; only keep the result when it is a smaller WebP.
+    return blob && blob.type === 'image/webp' && blob.size < file.size ? new File([blob], file.name, { type: blob.type }) : file
+  } catch {
+    return file // not a decodable image: the type check or the server will say so
+  }
+}
+
+const formatSize =(bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`)
 const BUTTON =
   'inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-[12px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-50'
 
@@ -70,15 +94,18 @@ export default function ImageUploadField({ label, value, alt, onChange, onAltCha
     }
   }, [])
 
-  async function upload(file: File | undefined) {
-    if (!file || disabled) return
-    setFileInfo(`${file.name} · ${formatSize(file.size)}`)
+  async function upload(picked: File | undefined) {
+    if (!picked || disabled) return
+    setFileInfo(`${picked.name} · ${formatSize(picked.size)}`)
     // Same rules as the server, checked first so a wrong file fails fast. The server checks the real bytes.
-    if (!IMAGE_ACCEPT.split(',').includes(file.type)) return setStatus({ ok: false, text: WRONG_TYPE })
-    if (file.size > MAX_IMAGE_BYTES) return setStatus({ ok: false, text: TOO_LARGE })
+    if (!IMAGE_ACCEPT.split(',').includes(picked.type)) return setStatus({ ok: false, text: WRONG_TYPE })
     setProgress(0)
     setStatus(null)
     try {
+      const file = await shrink(picked)
+      if (file !== picked) setFileInfo(`${picked.name} · ${formatSize(picked.size)}, sent as ${formatSize(file.size)}`)
+      // The limit applies to what is sent, so a large photo that shrinks under it is accepted.
+      if (file.size > MAX_IMAGE_BYTES) return setStatus({ ok: false, text: TOO_LARGE })
       onChange(await send(file, setProgress))
       setStatus({ ok: true, text: 'Image uploaded. Save to keep it.' })
     } catch (e) {
