@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import CopilotTrigger from '../copilot/CopilotTrigger'
 import { CopilotTarget } from '@/types/copilot'
+import ImageUploadField from '../ImageUploadField'
 
 interface PanelProps {
   portfolio: Portfolio
@@ -71,6 +72,15 @@ export default function ProfilePanel({ portfolio, updatePortfolio, openCopilot }
           placeholder="San Francisco, CA"
         />
       </div>
+
+      <ImageUploadField
+        label="Hero photo"
+        value={personal.heroImage}
+        alt={personal.heroImageAlt}
+        onChange={(url) => handleChange('heroImage', url ?? '')}
+        onAltChange={(alt) => handleChange('heroImageAlt', alt ?? '')}
+        hint="Shown at the top of templates that have a photo. JPEG, PNG or WebP, up to 4 MB."
+      />
     </div>
   )
 }

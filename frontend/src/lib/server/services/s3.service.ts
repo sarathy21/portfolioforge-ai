@@ -21,6 +21,32 @@ export function getBucketName() {
   return process.env.AWS_S3_BUCKET!;
 }
 
+export function isS3Configured(): boolean {
+  const e = process.env;
+  return Boolean(e.AWS_REGION && e.AWS_ACCESS_KEY_ID && e.AWS_SECRET_ACCESS_KEY && e.AWS_S3_BUCKET);
+}
+
+/**
+ * Stores a portfolio image under the user's prefix with a random name and returns its public URL.
+ * The bucket must allow public reads of `portfolio-images/*` (see README); resumes stay private.
+ */
+export async function uploadPortfolioImage(userId: string, buffer: Buffer, ext: string, contentType: string) {
+  if (!userId) {
+    throw new Error('Access denied: Missing authenticated user ID');
+  }
+  const objectKey = `portfolio-images/${userId}/${crypto.randomUUID()}.${ext}`;
+  await getS3Client().send(
+    new PutObjectCommand({
+      Bucket: getBucketName(),
+      Key: objectKey,
+      Body: buffer,
+      ContentType: contentType,
+      CacheControl: 'public, max-age=31536000, immutable',
+    })
+  );
+  return { objectKey, url: `https://${getBucketName()}.s3.${process.env.AWS_REGION}.amazonaws.com/${objectKey}` };
+}
+
 export function isUserOwnedS3Key(userId: string, objectKey: string): boolean {
   return Boolean(userId && objectKey.startsWith(`resumes/${userId}/`));
 }

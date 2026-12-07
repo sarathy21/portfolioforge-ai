@@ -2,6 +2,10 @@ import { z } from 'zod';
 import { createAiChatCompletion } from './ai-client';
 import { extractResumeWithRules } from './resume-rules.service';
 
+// User-uploaded images. Optional so portfolios saved before images existed still validate; https only.
+const ImageUrl = z.string().max(2048).regex(/^https:\/\/[^\s"'<>]+$/, 'Image must be an https URL').nullable().optional();
+const ImageAlt = z.string().max(200).nullable().optional();
+
 // Zod Schema for ResumeAnalysis
 export const ResumeAnalysisSchema = z.object({
   personal: z.object({
@@ -12,6 +16,10 @@ export const ResumeAnalysisSchema = z.object({
     linkedin: z.string().nullable(),
     github: z.string().nullable(),
     website: z.string().nullable(),
+    heroImage: ImageUrl,
+    heroImageAlt: ImageAlt,
+    aboutImage: ImageUrl,
+    aboutImageAlt: ImageAlt,
   }),
   professional: z.object({
     headline: z.string().nullable(),
@@ -44,6 +52,8 @@ export const ResumeAnalysisSchema = z.object({
     technologies: z.array(z.string()),
     url: z.string().nullable(),
     github: z.string().nullable(),
+    image: ImageUrl,
+    imageAlt: ImageAlt,
   })),
   certifications: z.array(z.object({
     name: z.string(),
