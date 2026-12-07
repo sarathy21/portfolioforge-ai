@@ -11,7 +11,7 @@ import BentoTemplate from './templates/BentoTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
-const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio }>> = {
+const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; preview?: boolean }>> = {
   terminal: TerminalTemplate,
   executive: ExecutiveTemplate,
   studio: StudioTemplate,
@@ -64,7 +64,7 @@ export default function TemplateFactory({ portfolio, preview = false }: { portfo
       data-template={templateId}
       data-mode={mode}
     >
-      <TemplateComponent portfolio={rendered} />
+      <TemplateComponent portfolio={rendered} preview={preview} />
     </div>
   )
   return preview ? page : <AnalyticsProvider portfolioId={portfolio.id}>{page}</AnalyticsProvider>

@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import type React from 'react'
 import { ArrowUpRight, Award, Globe, Mail, MapPin } from 'lucide-react'
 import type { Portfolio, SectionId } from '@/types/portfolio'
@@ -12,6 +11,7 @@ import {
   type PreparedPortfolio,
 } from '../shared'
 import { ContactAnchor, ProjectAnchor, TrackedLink } from '../links'
+import { BentoNav, ContactForm, CountUp, Reveal } from './bento-client'
 
 // Bento Profile: a first screen of tiles built only from the portfolio's data, then the sections as tiles.
 
@@ -31,7 +31,13 @@ const PALETTE = {
 const D = (rem: number) => `calc(${rem}rem*var(--portfolio-density,1))`
 // Shape and hover only; each tile sets exactly one background so classes never compete.
 const SHAPE = 'min-w-0 rounded-[var(--portfolio-radius,28px)] p-[var(--b-pad)]'
-const LIFT = 'motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1'
+// Hover (pointer devices only): lift, a slight tilt, and an accent ring that follows the cursor.
+// --mx/--my/--rx/--ry are set by <Reveal>. The ring is border-only, so text contrast never changes.
+const LIFT =
+  'relative motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:[transform:perspective(900px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))_translateY(-4px)] ' +
+  'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:p-[2px] after:opacity-0 after:transition-opacity after:duration-300 hover:after:opacity-100 motion-reduce:after:hidden ' +
+  'after:[background:radial-gradient(260px_circle_at_var(--mx,-999px)_var(--my,-999px),var(--portfolio-accent-fill),transparent_70%)] ' +
+  'after:[mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)]'
 const COLOR_TILE = `${SHAPE} ${LIFT}`
 const TILE = `${COLOR_TILE} bg-[var(--b-tile)]`
 const LABEL = 'text-[13px] font-semibold'
@@ -182,8 +188,9 @@ function Experience({ data }: { data: PreparedPortfolio }) {
 function Projects({ data }: { data: PreparedPortfolio }) {
   return (
     <ul className="gap-[var(--b-gap)] @min-[40rem]:columns-2 @min-[64rem]:columns-3">
-      {data.projects.map((p) => (
-        <li key={p.name} className={`${TILE} mb-[var(--b-gap)] break-inside-avoid`}>
+      {data.projects.map((p, i) => (
+        <Reveal as="li" i={i} key={p.name} className="mb-[var(--b-gap)] break-inside-avoid">
+         <div className={TILE}>
           <h3 className={`${HEADING} text-[20px]`}>{p.name}</h3>
           {p.description && <p className="mt-2 text-[15px] leading-relaxed text-[var(--b-muted)]">{p.description}</p>}
           {p.technologies.length > 0 && (
@@ -205,7 +212,8 @@ function Projects({ data }: { data: PreparedPortfolio }) {
               </ProjectAnchor>
             </p>
           )}
-        </li>
+         </div>
+        </Reveal>
       ))}
     </ul>
   )
@@ -254,7 +262,7 @@ function Certifications({ data }: { data: PreparedPortfolio }) {
 
 const WIDE_SECTIONS: SectionId[] = ['experience', 'projects', 'contact']
 
-export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
+export default function BentoTemplate({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
   const data = preparePortfolio(portfolio)
   const p = portfolio.content.specification.theme.mode === 'dark' ? PALETTE.dark : PALETTE.light
   const has = (id: SectionId) => data.sections.includes(id)
@@ -312,7 +320,7 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
       key: 'skills',
       width: 2,
       node: (span) => (
-        <section id="skills" aria-labelledby="skills-title" className={`${TILE} ${span} flex flex-col gap-4`}>
+        <section id="skills" aria-labelledby="skills-title" className={`${TILE} ${span} flex scroll-mt-20 flex-col gap-4`}>
           <h2 id="skills-title" className={`${LABEL} text-[var(--b-muted)]`}>
             Skills
           </h2>
@@ -360,6 +368,31 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
             {body}
           </TrackedLink>
         ),
+    })
+  }
+  // Counts taken straight from the resume; shown only when there are at least two to compare.
+  const stats = [
+    { label: 'Projects', n: data.projects.length },
+    { label: 'Skills', n: data.skills.length },
+    { label: 'Roles', n: data.experience.length },
+    { label: 'Certifications', n: data.certifications.length },
+  ].filter((s) => s.n > 0)
+  if (stats.length >= 2) {
+    tiles.push({
+      key: 'stats',
+      width: 2,
+      node: (span) => (
+        <dl className={`${TILE} ${span} flex flex-wrap items-end justify-between gap-x-6 gap-y-4`}>
+          {stats.map((s) => (
+            <div key={s.label} className="flex flex-col-reverse">
+              <dt className={`${LABEL} text-[var(--b-muted)]`}>{s.label}</dt>
+              <dd className={`${HEADING} text-[40px] leading-none tabular-nums`}>
+                <CountUp to={s.n} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ),
     })
   }
   if (topEdu) {
@@ -420,6 +453,8 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
       i += 1
     }
   }
+  // Page order: hero, skills (a first-screen tile), then the sections below.
+  const navItems = (['hero', ...(has('skills') ? ['skills'] : []), ...below] as SectionId[]).map((id) => ({ id, label: SECTION_LABELS[id] }))
   const render: Partial<Record<SectionId, React.ReactNode>> = {
     about: <p className="max-w-[70ch] text-[17px] leading-relaxed">{data.summary}</p>,
     experience: <Experience data={data} />,
@@ -451,9 +486,14 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
         } as React.CSSProperties
       }
     >
+      {/* Without JavaScript nothing would reveal the cards, so show them. */}
+      <noscript>
+        <style>{'[data-reveal]{opacity:1!important;transform:none!important}'}</style>
+      </noscript>
+      {navItems.length > 1 && <BentoNav items={navItems} />}
       <main className="mx-auto max-w-[1280px] px-3 py-4 @min-[40rem]:px-6 @min-[64rem]:px-8 @min-[64rem]:py-8">
         <div className="grid grid-cols-1 gap-[var(--b-gap)] @min-[40rem]:grid-cols-2 @min-[64rem]:grid-cols-4 @min-[64rem]:auto-rows-[minmax(11rem,auto)]">
-          <section id="hero" aria-labelledby="hero-title" className={`${SHAPE} bg-[var(--b-tile)] ${SPAN2[2]} ${introSpan} flex flex-col justify-between gap-8 @min-[40rem]:p-[calc(var(--b-pad)*1.4)]`}>
+          <section id="hero" aria-labelledby="hero-title" className={`${SHAPE} scroll-mt-20 bg-[var(--b-tile)] ${SPAN2[2]} ${introSpan} flex flex-col justify-between gap-8 @min-[40rem]:p-[calc(var(--b-pad)*1.4)]`}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div
                 className="flex h-20 w-20 items-center justify-center rounded-[calc(var(--portfolio-radius,28px)*0.93)] bg-[var(--portfolio-accent-fill)] text-[30px] font-extrabold text-[var(--portfolio-on-accent-fill)]"
@@ -463,18 +503,26 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
                 {initials(data.name)}
               </div>
               {badge && (
-                <p className="inline-flex items-center gap-2 rounded-full bg-[#e9f8ef] px-3.5 py-2 text-[13px] font-semibold text-[#136c3a]">
-                  <span className="h-2 w-2 rounded-full bg-[#22a35a]" aria-hidden="true" />
+                <Reveal as="p" i={3} className="inline-flex items-center gap-2 rounded-full bg-[#e9f8ef] px-3.5 py-2 text-[13px] font-semibold text-[#136c3a]">
+                  <span className="h-2 w-2 rounded-full bg-[#22a35a] motion-safe:animate-pulse" aria-hidden="true" />
                   {badge}
-                </p>
+                </Reveal>
               )}
             </div>
             <div className="flex flex-col gap-3.5">
-              <h1 id="hero-title" className={`${HEADING} text-[clamp(2.3rem,5cqi,3.4rem)] leading-[1.04] tracking-[-0.035em]`}>
+              <Reveal as="h1" id="hero-title" className={`${HEADING} text-[clamp(2.3rem,5cqi,3.4rem)] leading-[1.04] tracking-[-0.035em] [overflow-wrap:anywhere]`}>
                 {data.name ?? data.headline ?? 'Portfolio'}
-              </h1>
-              {data.name && data.headline && <p className={`${HEADING} text-[clamp(1.25rem,2.4cqi,1.75rem)] leading-tight text-[var(--b-muted)]`}>{data.headline}</p>}
-              {intro && <p className="max-w-[48ch] text-[17px] leading-relaxed text-[var(--b-muted)]">{intro}</p>}
+              </Reveal>
+              {data.name && data.headline && (
+                <Reveal as="p" i={1} className={`${HEADING} text-[clamp(1.25rem,2.4cqi,1.75rem)] leading-tight text-[var(--b-muted)]`}>
+                  {data.headline}
+                </Reveal>
+              )}
+              {intro && (
+                <Reveal as="p" i={2} className="max-w-[48ch] text-[17px] leading-relaxed text-[var(--b-muted)]">
+                  {intro}
+                </Reveal>
+              )}
             </div>
             {(email || has('contact')) && (
               <div className="flex flex-wrap gap-2.5">
@@ -493,7 +541,11 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
 
           {packed.order.map((tileIndex, pos) => {
             const t = tiles[tileIndex]
-            return <Fragment key={t.key}>{t.node(`${SPAN2[packed.span2[pos]]} ${SPAN4[packed.span4[pos]]}`)}</Fragment>
+            return (
+              <Reveal key={t.key} i={pos + 1} className={`min-w-0 ${SPAN2[packed.span2[pos]]} ${SPAN4[packed.span4[pos]]}`}>
+                {t.node('h-full')}
+              </Reveal>
+            )
           })}
         </div>
 
@@ -501,18 +553,20 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
           <div className="mt-[calc(var(--b-gap)*3)] grid grid-cols-1 gap-[var(--b-gap)] @min-[64rem]:grid-cols-4">
             {below.map((id) =>
               id === 'projects' ? (
-                <section key={id} id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-4 ${belowSpan[id]}`}>
+                <section key={id} id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-20 ${belowSpan[id]}`}>
                   <div className="px-2">
                     <SectionTitle id={id} />
                   </div>
                   <Projects data={data} />
                 </section>
-              ) : id === 'contact' ? (
+              ) : (
+               <Reveal key={id} className={`min-w-0 ${belowSpan[id]}`}>
+               {id === 'contact' ? (
                 <section
-                  key={id}
                   id={id}
                   aria-labelledby={`${id}-title`}
-                  className={`${COLOR_TILE} scroll-mt-4 bg-[var(--b-hi-bg)] text-[var(--b-hi-ink)] ${belowSpan[id]}`}
+                  // No hover lift or tilt here: the tile holds a form people type into.
+                  className={`${SHAPE} h-full scroll-mt-20 bg-[var(--b-hi-bg)] text-[var(--b-hi-ink)]`}
                 >
                   <SectionTitle id={id} />
                   <ul className="flex flex-wrap gap-2.5">
@@ -527,12 +581,15 @@ export default function BentoTemplate({ portfolio }: { portfolio: Portfolio }) {
                       </li>
                     ))}
                   </ul>
+                  {email && <ContactForm mailto={email.href} preview={preview} />}
                 </section>
-              ) : (
-                <section key={id} id={id} aria-labelledby={`${id}-title`} className={`${TILE} scroll-mt-4 ${belowSpan[id]}`}>
+               ) : (
+                <section id={id} aria-labelledby={`${id}-title`} className={`${TILE} h-full scroll-mt-20`}>
                   <SectionTitle id={id} />
                   {render[id]}
                 </section>
+               )}
+               </Reveal>
               )
             )}
           </div>
