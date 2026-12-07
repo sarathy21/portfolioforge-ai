@@ -1,9 +1,11 @@
 import { z } from 'zod';
 import { createAiChatCompletion } from './ai-client';
 import { extractResumeWithRules } from './resume-rules.service';
+import { IMAGE_PATH_RE } from '@/lib/image-upload';
 
-// User-uploaded images. Optional so portfolios saved before images existed still validate; https only.
-const ImageUrl = z.string().max(2048).regex(/^https:\/\/[^\s"'<>]+$/, 'Image must be an https URL').nullable().optional();
+// User-uploaded images. Optional so portfolios saved before images existed still validate.
+// Only paths the upload route returns are accepted, so a portfolio can never point at another site or scheme.
+const ImageUrl = z.string().regex(IMAGE_PATH_RE, 'Image must be an uploaded image').nullable().optional();
 const ImageAlt = z.string().max(200).nullable().optional();
 
 // Zod Schema for ResumeAnalysis

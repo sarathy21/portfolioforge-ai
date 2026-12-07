@@ -26,25 +26,35 @@ export function isS3Configured(): boolean {
   return Boolean(e.AWS_REGION && e.AWS_ACCESS_KEY_ID && e.AWS_SECRET_ACCESS_KEY && e.AWS_S3_BUCKET);
 }
 
-/**
- * Stores a portfolio image under the user's prefix with a random name and returns its public URL.
- * The bucket must allow public reads of `portfolio-images/*` (see README); resumes stay private.
- */
+export function _setTestS3Client(client: S3Client | null): void {
+  s3ClientInstance = client;
+}
+
+// Images live under resumes/<userId>/images/ because the app's IAM user may only write and read resumes/*.
+// The bucket stays private; /api/images/<userId>/<file> streams them (see app/api/images).
+const imageKey = (userId: string, file: string) => `resumes/${userId}/images/${file}`;
+
+/** Stores a portfolio image under the user's prefix with a random name and returns the app path that serves it. */
 export async function uploadPortfolioImage(userId: string, buffer: Buffer, ext: string, contentType: string) {
   if (!userId) {
     throw new Error('Access denied: Missing authenticated user ID');
   }
-  const objectKey = `portfolio-images/${userId}/${crypto.randomUUID()}.${ext}`;
+  const file = `${crypto.randomUUID()}.${ext}`;
   await getS3Client().send(
     new PutObjectCommand({
       Bucket: getBucketName(),
-      Key: objectKey,
+      Key: imageKey(userId, file),
       Body: buffer,
       ContentType: contentType,
-      CacheControl: 'public, max-age=31536000, immutable',
     })
   );
-  return { objectKey, url: `https://${getBucketName()}.s3.${process.env.AWS_REGION}.amazonaws.com/${objectKey}` };
+  return { url: `/api/images/${userId}/${file}` };
+}
+
+/** Reads a stored portfolio image. The caller must have validated `userId` and `file` (IMAGE_OWNER_RE, IMAGE_FILE_RE). */
+export async function getPortfolioImage(userId: string, file: string) {
+  const { Body, ContentLength } = await getS3Client().send(new GetObjectCommand({ Bucket: getBucketName(), Key: imageKey(userId, file) }));
+  return { body: Body, contentLength: ContentLength };
 }
 
 export function isUserOwnedS3Key(userId: string, objectKey: string): boolean {

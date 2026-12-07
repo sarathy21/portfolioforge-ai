@@ -103,9 +103,10 @@ export default function EditorToolbar({
 
         {/* Save Status & Action */}
         <div className="flex items-center">
-          <div className="text-[12px] font-medium hidden sm:flex items-center mr-3 min-w-[100px] justify-end">
+          {/* Fixed width so the buttons beside it do not move when the text changes. */}
+          <div role="status" aria-live="polite" className="text-[12px] font-medium hidden sm:flex items-center mr-3 w-[128px] justify-end whitespace-nowrap">
             {saveStatus === 'unsaved' && <span className="text-[#B45309]">Unsaved changes</span>}
-            {saveStatus === 'saving' && <span className="text-[#667085] flex items-center"><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Saving...</span>}
+            {saveStatus === 'saving' && <span className="text-[#667085] flex items-center"><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Saving…</span>}
             {saveStatus === 'saved' && <span className="text-[#98A2B3] flex items-center"><CheckCircle2 className="w-3.5 h-3.5 mr-1.5" /> Saved</span>}
             {saveStatus === 'error' && <span className="text-[#B91C1C]">Save failed</span>}
           </div>

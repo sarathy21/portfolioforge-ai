@@ -33,7 +33,20 @@ async function render(portfolio: Portfolio, preview = false): Promise<string> {
   return renderToString(createElement(TemplateFactory as React.ComponentType<{ portfolio: Portfolio; preview?: boolean }>, { portfolio, preview }))
 }
 
-const h1Count = (html: string) => html.match(/<h1[\s>]/g)?.length ?? 0
+const OWNER = '94ecee07-db92-433c-853f-0cb5d45e137f'
+const IMG = '8b537ac2-4bf9-44e8-b841-89ef6aec33ed'
+// Anything that is not exactly a path the upload route returns: other sites, other schemes, other files.
+const UNSAFE_IMAGES = [
+  'javascript:alert(1)',
+  'https://example.com/a.png',
+  'data:image/svg+xml,<svg onload=alert(1)>',
+  `/api/images/${OWNER}/resume.pdf`,
+  `/api/images/${OWNER}/../${IMG}.png`,
+  `/api/images/${OWNER}/${IMG}.png?x=1`,
+  '/demo/avatar-1.svg" onerror="x',
+]
+
+const h1Count =(html: string) => html.match(/<h1[\s>]/g)?.length ?? 0
 const visible = (html: string) => html.replace(/<(style|noscript)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ')
 
 test('crimson: demo data renders every section, one h1, nav and the contact form (light, dark, preview)', async () => {
@@ -85,33 +98,34 @@ test('images: uploaded https images are used, placeholders otherwise, unsafe URL
 
   const withImages: ResumeAnalysis = {
     ...DEMO_RESUME,
-    personal: { ...DEMO_RESUME.personal, heroImage: 'https://bucket.s3.us-east-1.amazonaws.com/portfolio-images/u/a.webp', heroImageAlt: 'Priya at her desk' },
-    projects: DEMO_RESUME.projects.map((p, i) => (i === 0 ? { ...p, image: 'https://bucket.s3.us-east-1.amazonaws.com/portfolio-images/u/b.png' } : p)),
+    personal: { ...DEMO_RESUME.personal, heroImage: `/api/images/${OWNER}/${IMG}.webp`, heroImageAlt: 'Priya at her desk' },
+    projects: DEMO_RESUME.projects.map((p, i) => (i === 0 ? { ...p, image: `/api/images/${OWNER}/${IMG}.png` } : p)),
   }
   const html = await render(makeDemoPortfolio('crimson', 'light', withImages))
-  assert.match(html, /src="https:\/\/bucket\.s3\.us-east-1\.amazonaws\.com\/portfolio-images\/u\/a\.webp"/)
+  assert.ok(html.includes(`src="/api/images/${OWNER}/${IMG}.webp"`))
   assert.match(html, /alt="Priya at her desk"/)
-  assert.match(html, /portfolio-images\/u\/b\.png/)
+  assert.ok(html.includes(`src="/api/images/${OWNER}/${IMG}.png"`))
   assert.doesNotMatch(html, /avatar-1\.svg/)
 
-  for (const bad of ['javascript:alert(1)', 'http://insecure.example.com/a.png', 'data:image/svg+xml,<svg onload=alert(1)>']) {
+  for (const bad of UNSAFE_IMAGES) {
     const unsafe = await render(makeDemoPortfolio('crimson', 'light', { ...DEMO_RESUME, personal: { ...DEMO_RESUME.personal, heroImage: bad } }))
-    assert.doesNotMatch(unsafe, /javascript:|insecure\.example|data:image/, bad)
+    // Every image on the page is placeholder art: nothing from the unsafe value became a src.
+    for (const [, src] of unsafe.matchAll(/<img[^>]*\ssrc="([^"]*)"/g)) assert.match(src, /^\/demo\/(avatar|cover)-\d\.svg$/, bad)
     assert.match(unsafe, /avatar-1\.svg/)
   }
 })
 
-test('schema: image fields are optional (old portfolios validate) and must be https', async () => {
+test('schema: image fields are optional (old portfolios validate) and must be an uploaded image path', async () => {
   const { ResumeAnalysisSchema } = await import('../src/lib/server/services/nemotron.service')
   const { PortfolioSpecificationSchema } = await import('../src/lib/server/schemas/portfolio-specification.schema')
   assert.equal(ResumeAnalysisSchema.safeParse(MINIMAL).success, true, 'portfolio saved before images existed')
   assert.equal(PortfolioSpecificationSchema.parse(makeDemoPortfolio('crimson').content.specification).template, 'crimson')
 
   const withHero = (heroImage: unknown) => ({ ...DEMO_RESUME, personal: { ...DEMO_RESUME.personal, heroImage } })
-  const kept = ResumeAnalysisSchema.parse(withHero('https://bucket.s3.us-east-1.amazonaws.com/portfolio-images/u/a.jpg'))
-  assert.match(kept.personal.heroImage ?? '', /^https:/)
+  const kept = ResumeAnalysisSchema.parse(withHero(`/api/images/${OWNER}/${IMG}.jpg`))
+  assert.equal(kept.personal.heroImage, `/api/images/${OWNER}/${IMG}.jpg`)
   assert.equal(ResumeAnalysisSchema.safeParse(withHero(null)).success, true, 'removing an image')
-  for (const bad of ['http://example.com/a.png', 'javascript:alert(1)', 'https://example.com/a.png" onerror="x', '/demo/avatar-1.svg']) {
+  for (const bad of UNSAFE_IMAGES) {
     assert.equal(ResumeAnalysisSchema.safeParse(withHero(bad)).success, false, bad)
   }
   const project = { ...DEMO_RESUME.projects[0], image: 'ftp://example.com/a.png' }
@@ -132,16 +146,14 @@ test('image upload: type is read from the bytes; spoofed, oversized and empty fi
   // A script, an SVG, a GIF and a PDF, whatever name or MIME type the browser claimed for them.
   const text = (s: string) => new TextEncoder().encode(s)
   for (const spoof of [text('<?php echo 1; ?>'), text('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'), text('GIF89a........'), text('%PDF-1.7 ....'), pad([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x41, 0x56, 0x45])]) {
-    const result = validateImage(spoof)
-    assert.equal(result.ok, false)
-    assert.match(result.ok ? '' : result.error, /Only JPEG, PNG and WebP/)
+    assert.deepEqual(validateImage(spoof), { ok: false, status: 415, error: 'Only JPEG, PNG and WebP images are allowed.' })
   }
-  assert.equal(validateImage(new Uint8Array(0)).ok, false)
+  assert.deepEqual(validateImage(new Uint8Array(0)), { ok: false, status: 400, error: 'The file is empty.' })
   const big = new Uint8Array(MAX_IMAGE_BYTES + 1)
   big.set([0xff, 0xd8, 0xff])
   const tooBig = validateImage(big)
-  assert.equal(tooBig.ok, false)
-  assert.match(tooBig.ok ? '' : tooBig.error, /larger than/)
+  assert.equal(!tooBig.ok && tooBig.status, 413)
+  assert.match(tooBig.ok ? '' : tooBig.error, /larger than 4 MB/)
   const atLimit = new Uint8Array(MAX_IMAGE_BYTES)
   atLimit.set([0xff, 0xd8, 0xff])
   assert.equal(validateImage(atLimit).ok, true)

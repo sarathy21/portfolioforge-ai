@@ -100,20 +100,9 @@ PortfolioForge AI is a multi-user, AI-powered career portfolio platform that tra
    ```
 
    **Image uploads** (hero photo, about photo, project covers) reuse the `AWS_*` variables. Images are stored under
-   `portfolio-images/<userId>/<uuid>.<ext>` and linked by their public S3 URL, so the bucket must allow public reads of
-   that prefix only (resumes under `resumes/` stay private). Turn off "Block public access" for bucket policies and add:
-   ```json
-   {
-     "Version": "2012-10-17",
-     "Statement": [{
-       "Sid": "PublicReadPortfolioImages",
-       "Effect": "Allow",
-       "Principal": "*",
-       "Action": "s3:GetObject",
-       "Resource": "arn:aws:s3:::<bucket>/portfolio-images/*"
-     }]
-   }
-   ```
+   `resumes/<userId>/images/<uuid>.<ext>` (the prefix the app's IAM user may already write) and the bucket stays fully
+   private: the app serves them at `/api/images/<userId>/<file>`. No bucket policy or extra variable is needed.
+   Limit: JPEG, PNG or WebP, up to 4 MB.
    If the `AWS_*` variables are missing, the editor says uploads are not configured and templates show placeholder art.
 
    The contact form needs migration `002_contact_messages.sql` (run `npx tsx scripts/migrate-db.ts`).

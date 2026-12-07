@@ -1,5 +1,6 @@
 import type { Portfolio, ResumeAnalysis, SectionId } from '@/types/portfolio'
 import type { AnalyticsEventType } from '@/hooks/useAnalytics'
+import { IMAGE_PATH_RE } from '@/lib/image-upload'
 
 /** Treats empty strings and the literal words "null"/"undefined" (seen in AI output) as missing. */
 export function text(value: string | null | undefined): string | null {
@@ -27,10 +28,10 @@ export interface PortfolioImage {
   alt: string
 }
 
-/** An uploaded image, only when its URL is https. `fallbackAlt` is used when the owner wrote no alt text. */
+/** An uploaded image, only when it is a path this app serves. `fallbackAlt` is used when the owner wrote no alt text. */
 export function safeImage(url: string | null | undefined, alt: string | null | undefined, fallbackAlt: string): PortfolioImage | null {
-  const src = safeUrl(url)
-  return src?.startsWith('https://') ? { src, alt: text(alt) ?? fallbackAlt } : null
+  const src = text(url)
+  return src && IMAGE_PATH_RE.test(src) ? { src, alt: text(alt) ?? fallbackAlt } : null
 }
 
 /** Display form of a URL: no protocol, no trailing slash. */
