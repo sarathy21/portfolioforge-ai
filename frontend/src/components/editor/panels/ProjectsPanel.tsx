@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch'
 import { Trash2, Plus, Star } from 'lucide-react'
 import CopilotTrigger from '../copilot/CopilotTrigger'
 import { CopilotTarget } from '@/types/copilot'
+import ImageUploadField from '../ImageUploadField'
 
 interface PanelProps {
   portfolio: Portfolio
@@ -157,6 +158,14 @@ export default function ProjectsPanel({ portfolio, updatePortfolio, openCopilot 
                   placeholder="React, TypeScript, Tailwind"
                 />
               </div>
+
+              <ImageUploadField
+                label="Cover image"
+                value={proj.image}
+                alt={proj.imageAlt}
+                onChange={(url) => handleUpdate(idx, 'image', url)}
+                onAltChange={(alt) => handleUpdate(idx, 'imageAlt', alt)}
+              />
             </div>
           )
         })}

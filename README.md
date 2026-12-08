@@ -91,6 +91,22 @@ PortfolioForge AI is a multi-user, AI-powered career portfolio platform that tra
 
    If both AI providers fail, resume extraction falls back to rule-based parsing and the user corrects the result in the visual editor.
 
+   Optional, for the portfolio contact form:
+   ```env
+   # Email the portfolio owner when a visitor sends a message (https://resend.com).
+   # Without these, messages are still stored and shown under Dashboard > Messages.
+   RESEND_API_KEY=
+   CONTACT_FROM_EMAIL=
+   ```
+
+   **Image uploads** (hero photo, about photo, project covers) reuse the `AWS_*` variables. Images are stored under
+   `resumes/<userId>/images/<uuid>.<ext>` (the prefix the app's IAM user may already write) and the bucket stays fully
+   private: the app serves them at `/api/images/<userId>/<file>`. No bucket policy or extra variable is needed.
+   Limit: JPEG, PNG or WebP, up to 4 MB.
+   If the `AWS_*` variables are missing, the editor says uploads are not configured and templates show placeholder art.
+
+   The contact form needs migration `002_contact_messages.sql` (run `npx tsx scripts/migrate-db.ts`).
+
 3. Run migrations (if using a fresh Neon branch) and start the dev server:
    ```bash
    npm run dev

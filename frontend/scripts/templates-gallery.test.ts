@@ -114,10 +114,15 @@ test('template preview page: unknown id is not found, known id renders', async (
 test('gallery recommendation follows the latest analysed resume', async () => {
   const { recommendForAnalysis } = await import('../src/lib/template-ids')
   const { DEMO_RESUME } = await import('../src/lib/demo-portfolio')
-  assert.equal(recommendForAnalysis(DEMO_RESUME), 'terminal')
-  assert.equal(recommendForAnalysis({ ...DEMO_RESUME, experience: [] }), 'bento')
+  assert.equal(recommendForAnalysis(DEMO_RESUME), 'nebula')
+  assert.equal(recommendForAnalysis({ ...DEMO_RESUME, experience: [] }), 'nebula')
+  assert.equal(recommendForAnalysis({ professional: { headline: 'Commerce graduate', summary: null }, experience: [], skills: [] }), 'bento')
   assert.equal(
     recommendForAnalysis({ professional: { headline: 'Brand designer', summary: 'Figma and branding.' }, experience: [{ role: 'Designer' }], skills: [] }),
+    'crimson'
+  )
+  assert.equal(
+    recommendForAnalysis({ professional: { headline: 'Content marketing lead', summary: 'SEO and social media.' }, experience: [{ role: 'Marketing Manager' }], skills: [] }),
     'studio'
   )
 })

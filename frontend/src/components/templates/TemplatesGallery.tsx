@@ -7,7 +7,7 @@ import { useDashboard } from '@/components/DashboardProvider'
 import TemplateFactory from '@/components/portfolio/TemplateFactory'
 import { PORTFOLIO_TEMPLATES, TEMPLATE_AUDIENCES, type TemplateAudience } from '@/lib/portfolio-templates'
 import { makeDemoPortfolio } from '@/lib/demo-portfolio'
-import { recommendForAnalysis, type TemplateId } from '@/lib/template-ids'
+import { DEFAULT_TEMPLATE_MODE, recommendForAnalysis, type TemplateId } from '@/lib/template-ids'
 import ScaledFrame from './ScaledFrame'
 import UseTemplateButton from './UseTemplateButton'
 
@@ -20,7 +20,7 @@ const BADGE = 'inline-flex items-center rounded-full px-2 py-0.5 text-[11px] fon
 function LiveThumbnail({ templateId }: { templateId: TemplateId }) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
-  const portfolio = useMemo(() => makeDemoPortfolio(templateId), [templateId])
+  const portfolio = useMemo(() => makeDemoPortfolio(templateId, DEFAULT_TEMPLATE_MODE[templateId]), [templateId])
 
   useEffect(() => {
     const el = ref.current

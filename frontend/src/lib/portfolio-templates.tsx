@@ -152,6 +152,132 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  crimson: {
+    name: 'Crimson',
+    category: 'Designer / UI-UX',
+    audience: ['Creative'],
+    bestFor: 'Designers and UI/UX people who want a photo and their work up front',
+    tier: 'free',
+    isNew: true,
+    description: 'A bold split hero with your photo on a red shape, skill bars, stats and a work grid with cover images.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-white">
+        <div className="flex items-center gap-1 border-b border-[#e4e4e7] px-2 py-1">
+          <span className="h-2 w-2 rounded-sm bg-[#e11d2e]" />
+          <span className="ml-auto h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 p-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-1 w-6 rounded-sm bg-[#17171a]" />
+            <div className="flex gap-1">
+              <div className="h-2.5 w-4 rounded-sm bg-[#17171a]" />
+              <div className="h-2.5 w-9 rounded-sm bg-[#e11d2e]" />
+            </div>
+            <div className="h-1.5 w-10 rounded-sm bg-[#e11d2e]" />
+            <div className="h-1 w-full rounded-sm bg-[#dcdce0]" />
+            <div className="h-1 w-4/5 rounded-sm bg-[#dcdce0]" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-6 rounded-sm bg-[#e11d2e]" />
+              <span className="h-2 w-5 rounded-sm border border-[#17171a]" />
+            </div>
+          </div>
+          <div className="relative h-16 w-12 shrink-0">
+            <div className="absolute inset-x-1 top-2 bottom-0 rotate-6 rounded bg-[#e11d2e]" />
+            <div className="absolute inset-0 rounded bg-[#e9e6e1]" />
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  ruby: {
+    name: 'Ruby',
+    category: 'Designer / UI-UX',
+    audience: ['Creative'],
+    bestFor: 'Designers and creatives who want a clean, light page with a strong photo',
+    tier: 'free',
+    isNew: true,
+    description: 'A soft light page: your photo on a red shape, skill cards with progress bars, an about block with stats, project cards and a dark call-to-action banner.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#f6f6f8]">
+        <div className="flex items-center gap-1 px-2 py-1">
+          <span className="h-2 w-2 rounded-sm bg-[#dc1430]" />
+          <span className="h-1 w-5 rounded-sm bg-[#17171a]" />
+          <span className="ml-auto h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-1 w-3 rounded-sm bg-[#c9c9cf]" />
+          <span className="h-2 w-5 rounded-full bg-[#dc1430]" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 px-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-1 w-5 rounded-sm bg-[#8a8a93]" />
+            <div className="flex gap-1">
+              <div className="h-2.5 w-6 rounded-sm bg-[#17171a]" />
+              <div className="h-2.5 w-6 rounded-sm bg-[#dc1430]" />
+            </div>
+            <div className="h-1.5 w-10 rounded-sm bg-[#55555e]" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-6 rounded-full bg-[#dc1430]" />
+              <span className="h-2 w-5 rounded-full border border-[#c9c9cf] bg-white" />
+            </div>
+          </div>
+          <div className="relative h-14 w-12 shrink-0">
+            <div className="absolute inset-y-1 right-0 w-8 -skew-x-6 rounded bg-[#dc1430]" />
+            <div className="absolute inset-y-0 left-0 w-9 rounded bg-[#d9d6d1]" />
+          </div>
+        </div>
+        <div className="flex gap-1 bg-white px-2 py-1.5">
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+          <span className="h-4 flex-1 rounded-sm border border-[#ececf0]" />
+        </div>
+      </div>
+    ),
+  },
+  nebula: {
+    name: 'Nebula',
+    category: 'Developer',
+    audience: ['Tech', 'Students'],
+    bestFor: 'Developers, engineers and CS students who want a modern dark look',
+    tier: 'free',
+    isNew: true,
+    description: 'A dark developer page: your photo on a glowing circle, a code card with your own details, skill bars and numbered project cards.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#070714]">
+        <div className="flex items-center gap-1 border-b border-[#262650] px-2 py-1">
+          <span className="h-1.5 w-4 rounded-sm bg-[#7c5cff]" />
+          <span className="ml-auto h-1 w-3 rounded-sm bg-[#3a3a6b]" />
+          <span className="h-1 w-3 rounded-sm bg-[#3a3a6b]" />
+          <span className="h-2 w-5 rounded-sm bg-[#7c5cff]" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 p-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-1 w-6 rounded-sm bg-[#2b2460]" />
+            <div className="flex gap-1">
+              <div className="h-2.5 w-5 rounded-sm bg-[#f4f4fb]" />
+              <div className="h-2.5 w-7 rounded-sm bg-[#7c5cff]" />
+            </div>
+            <div className="h-1 w-4/5 rounded-sm bg-[#3a3a6b]" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-6 rounded-sm bg-[#7c5cff]" />
+              <span className="h-2 w-5 rounded-sm border border-[#a7a9c4]" />
+            </div>
+            <div className="flex gap-0.5 pt-0.5">
+              <span className="h-2 w-2 rounded-sm bg-[#5a2d1a]" />
+              <span className="h-2 w-2 rounded-sm bg-[#1a3f5a]" />
+              <span className="h-2 w-2 rounded-sm bg-[#5a511a]" />
+            </div>
+          </div>
+          <div className="relative h-14 w-14 shrink-0">
+            <div className="absolute inset-0 rounded-full bg-[#7c5cff] opacity-60 blur-[3px]" />
+            <div className="absolute inset-1 rounded-full bg-[#1c1c3d]" />
+            <div className="absolute -right-1 bottom-0 h-5 w-7 rounded-sm border border-[#2c2c58] bg-[#0d0d20]" />
+          </div>
+        </div>
+      </div>
+    ),
+  },
   bento: {
     name: 'Bento Profile',
     category: 'Students',

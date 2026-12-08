@@ -48,6 +48,11 @@ export interface PersonalInfo {
   linkedin: string | null;
   github: string | null;
   website: string | null;
+  /** Uploaded images (https URLs). Absent on portfolios saved before image upload existed. */
+  heroImage?: string | null;
+  heroImageAlt?: string | null;
+  aboutImage?: string | null;
+  aboutImageAlt?: string | null;
 }
 
 export interface ProfessionalInfo {
@@ -85,6 +90,8 @@ export interface Project {
   technologies: string[];
   url: string | null;
   github: string | null;
+  image?: string | null;
+  imageAlt?: string | null;
 }
 
 export interface Certification {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { LayoutGrid, LayoutTemplate, Briefcase, FileText, Settings, HelpCircle, BarChart2, LogOut } from 'lucide-react'
+import { LayoutGrid, LayoutTemplate, Briefcase, FileText, Settings, HelpCircle, BarChart2, LogOut, Mail } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
 
 interface AppSidebarProps {
@@ -46,6 +46,7 @@ export default function AppSidebar({ user, isOpen, onClose, currentPath }: AppSi
     { id: '/dashboard/templates', label: 'Templates', icon: <LayoutTemplate className="w-[15px] h-[15px]" />, exact: false },
     { id: '/dashboard/resumes', label: 'Resumes', icon: <FileText className="w-[15px] h-[15px]" />, exact: false },
     { id: '/dashboard/analytics', label: 'Analytics', icon: <BarChart2 className="w-[15px] h-[15px]" />, exact: false },
+    { id: '/dashboard/messages', label: 'Messages', icon: <Mail className="w-[15px] h-[15px]" />, exact: false },
   ]
 
   const systemItems = [

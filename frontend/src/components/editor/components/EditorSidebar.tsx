@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type React from 'react'
 import { Portfolio } from '@/types/portfolio'
 import ProfilePanel from '../panels/ProfilePanel'
 import AboutPanel from '../panels/AboutPanel'
@@ -22,6 +23,16 @@ interface EditorSidebarProps {
 }
 
 type TabType = 'content' | 'design' | 'sections'
+
+/** One titled card per group of fields, on an 8px spacing scale. */
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="rounded-xl border border-[#E7EAF0] bg-[#FCFCFD] p-4">
+      <h3 className="mb-2 border-b border-[#E7EAF0] pb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-[#344054]">{title}</h3>
+      {children}
+    </section>
+  )
+}
 
 export default function EditorSidebar({ portfolio, updatePortfolio, openCopilot }: EditorSidebarProps) {
   const [activeTab, setActiveTab] = useState<TabType>('content')
@@ -67,79 +78,44 @@ export default function EditorSidebar({ portfolio, updatePortfolio, openCopilot 
 
       {/* Panel Content Area */}
       <div className="flex-1 bg-[#FFFFFF] overflow-y-auto no-scrollbar">
-        <div className="p-5 pb-32">
+        <div className="p-4 pb-32">
           
           {activeTab === 'content' && (
-            <div className="space-y-12">
-              <div className="space-y-4">
-                <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider flex items-center gap-2">
-                  Identity
-                </h3>
+            <div className="space-y-4">
+              <Group title="Identity">
                 <ProfilePanel portfolio={portfolio} updatePortfolio={updatePortfolio} openCopilot={openCopilot} />
-              </div>
-              
-              <div className="w-full h-px bg-[#E7EAF0]" />
-              
-              <div className="space-y-4">
-                <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider">About</h3>
+              </Group>
+              <Group title="About">
                 <AboutPanel portfolio={portfolio} updatePortfolio={updatePortfolio} openCopilot={openCopilot} />
-              </div>
-
+              </Group>
               {hasExperience && (
-                <>
-                  <div className="w-full h-px bg-[#E7EAF0]" />
-                  <div className="space-y-4">
-                    <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider">Experience</h3>
-                    <ExperiencePanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
-                  </div>
-                </>
+                <Group title="Experience">
+                  <ExperiencePanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
+                </Group>
               )}
-
               {hasProjects && (
-                <>
-                  <div className="w-full h-px bg-[#E7EAF0]" />
-                  <div className="space-y-4">
-                    <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider">Projects</h3>
-                    <ProjectsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} openCopilot={openCopilot} />
-                  </div>
-                </>
+                <Group title="Projects">
+                  <ProjectsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} openCopilot={openCopilot} />
+                </Group>
               )}
-
               {hasSkills && (
-                <>
-                  <div className="w-full h-px bg-[#E7EAF0]" />
-                  <div className="space-y-4">
-                    <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider">Skills</h3>
-                    <SkillsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
-                  </div>
-                </>
+                <Group title="Skills">
+                  <SkillsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
+                </Group>
               )}
-
               {hasEducation && (
-                <>
-                  <div className="w-full h-px bg-[#E7EAF0]" />
-                  <div className="space-y-4">
-                    <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider">Education</h3>
-                    <EducationPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
-                  </div>
-                </>
+                <Group title="Education">
+                  <EducationPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
+                </Group>
               )}
-
               {hasCertifications && (
-                <>
-                  <div className="w-full h-px bg-[#E7EAF0]" />
-                  <div className="space-y-4">
-                    <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider">Certifications</h3>
-                    <CertificationsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
-                  </div>
-                </>
+                <Group title="Certifications">
+                  <CertificationsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
+                </Group>
               )}
-
-              <div className="w-full h-px bg-[#E7EAF0]" />
-              <div className="space-y-4">
-                <h3 className="text-[11px] font-bold text-[#98A2B3] uppercase tracking-wider">Contact</h3>
+              <Group title="Contact">
                 <ContactPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
-              </div>
+              </Group>
             </div>
           )}
 

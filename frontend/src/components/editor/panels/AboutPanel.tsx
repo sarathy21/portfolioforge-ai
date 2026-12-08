@@ -5,6 +5,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import CopilotTrigger from '../copilot/CopilotTrigger'
 import { CopilotTarget } from '@/types/copilot'
+import ImageUploadField from '../ImageUploadField'
 
 interface PanelProps {
   portfolio: Portfolio
@@ -13,7 +14,14 @@ interface PanelProps {
 }
 
 export default function AboutPanel({ portfolio, updatePortfolio, openCopilot }: PanelProps) {
-  const { professional } = portfolio.content.resumeAnalysis
+  const { professional, personal } = portfolio.content.resumeAnalysis
+
+  const setPersonal = (patch: Partial<Portfolio['content']['resumeAnalysis']['personal']>) =>
+    updatePortfolio((prev) => {
+      const next = { ...prev }
+      next.content.resumeAnalysis.personal = { ...next.content.resumeAnalysis.personal, ...patch }
+      return next
+    })
 
   const handleChange = (value: string) => {
     updatePortfolio((prev) => {
@@ -45,6 +53,14 @@ export default function AboutPanel({ portfolio, updatePortfolio, openCopilot }: 
           {professional.summary?.length || 0} characters. Keep it concise for better readability.
         </p>
       </div>
+
+      <ImageUploadField
+        label="About photo"
+        value={personal.aboutImage}
+        alt={personal.aboutImageAlt}
+        onChange={(url) => setPersonal({ aboutImage: url })}
+        onAltChange={(alt) => setPersonal({ aboutImageAlt: alt })}
+      />
     </div>
   )
 }
