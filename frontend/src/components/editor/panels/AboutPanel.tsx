@@ -3,17 +3,14 @@
 import { Portfolio } from '@/types/portfolio'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import CopilotTrigger from '../copilot/CopilotTrigger'
-import { CopilotTarget } from '@/types/copilot'
 import ImageUploadField from '../ImageUploadField'
 
 interface PanelProps {
   portfolio: Portfolio
   updatePortfolio: (updater: (prev: Portfolio) => Portfolio) => void
-  openCopilot?: (target: CopilotTarget, content: string, onApply: (suggested: string) => void) => void
 }
 
-export default function AboutPanel({ portfolio, updatePortfolio, openCopilot }: PanelProps) {
+export default function AboutPanel({ portfolio, updatePortfolio }: PanelProps) {
   const { professional, personal } = portfolio.content.resumeAnalysis
 
   const setPersonal = (patch: Partial<Portfolio['content']['resumeAnalysis']['personal']>) =>
@@ -35,13 +32,7 @@ export default function AboutPanel({ portfolio, updatePortfolio, openCopilot }: 
     <div className="space-y-4 pt-2">
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="summary">Professional Summary</Label>
-          {openCopilot && (
-            <CopilotTrigger 
-              onClick={() => openCopilot('summary', professional.summary || '', handleChange)} 
-            />
-          )}
-        </div>
+          <Label htmlFor="summary">Professional Summary</Label>        </div>
         <Textarea 
           id="summary" 
           value={professional.summary || ''} 

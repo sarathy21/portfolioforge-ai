@@ -11,6 +11,7 @@ import BentoTemplate from './templates/BentoTemplate'
 import CrimsonTemplate from './templates/CrimsonTemplate'
 import NebulaTemplate from './templates/NebulaTemplate'
 import RubyTemplate from './templates/RubyTemplate'
+import CobaltTemplate from './templates/CobaltTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
@@ -18,6 +19,7 @@ const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; 
   crimson: CrimsonTemplate,
   nebula: NebulaTemplate,
   ruby: RubyTemplate,
+  cobalt: CobaltTemplate,
   terminal: TerminalTemplate,
   executive: ExecutiveTemplate,
   studio: StudioTemplate,
@@ -41,6 +43,7 @@ const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string 
   crimson: { light: '#e11d2e', dark: '#ff5a67' },
   nebula: { light: '#5b3df5', dark: '#7c5cff' },
   ruby: { light: '#dc1430', dark: '#ff5a67' },
+  cobalt: { light: '#0b4ff5', dark: '#5b8cff' },
 }
 
 /** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */
@@ -78,6 +81,12 @@ export default function TemplateFactory({ portfolio, preview = false }: { portfo
       data-mode={mode}
     >
       <TemplateComponent portfolio={rendered} preview={preview} />
+      <p className="border-t border-current/10 px-4 py-4 text-center text-[0.8125rem]">
+        Made with{' '}
+        <a href="/" className="font-semibold underline underline-offset-4">
+          PortfolioForge
+        </a>
+      </p>
     </div>
   )
   return preview ? page : <AnalyticsProvider portfolioId={portfolio.id}>{page}</AnalyticsProvider>

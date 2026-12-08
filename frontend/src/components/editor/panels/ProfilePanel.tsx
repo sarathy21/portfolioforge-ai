@@ -3,17 +3,14 @@
 import { Portfolio } from '@/types/portfolio'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import CopilotTrigger from '../copilot/CopilotTrigger'
-import { CopilotTarget } from '@/types/copilot'
 import ImageUploadField from '../ImageUploadField'
 
 interface PanelProps {
   portfolio: Portfolio
   updatePortfolio: (updater: (prev: Portfolio) => Portfolio) => void
-  openCopilot?: (target: CopilotTarget, content: string, onApply: (suggested: string) => void) => void
 }
 
-export default function ProfilePanel({ portfolio, updatePortfolio, openCopilot }: PanelProps) {
+export default function ProfilePanel({ portfolio, updatePortfolio }: PanelProps) {
   const { personal, professional } = portfolio.content.resumeAnalysis
 
   const handleChange = (field: string, value: string, isPersonal = true) => {
@@ -48,13 +45,7 @@ export default function ProfilePanel({ portfolio, updatePortfolio, openCopilot }
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="headline">Headline</Label>
-          {openCopilot && (
-            <CopilotTrigger 
-              onClick={() => openCopilot('headline', professional.headline || '', (val) => handleChange('headline', val, false))} 
-            />
-          )}
-        </div>
+          <Label htmlFor="headline">Headline</Label>        </div>
         <Input 
           id="headline" 
           value={professional.headline || ''} 

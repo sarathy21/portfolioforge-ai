@@ -14,7 +14,7 @@ const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', dis
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono', display: 'swap', preload: false })
 const dmSerif = DM_Serif_Display({ subsets: ['latin'], variable: '--font-dm-serif', display: 'swap', weight: '400', preload: false })
 
-/** Handwriting accent used by Crimson and Ruby for one short note. Use as `[font-family:var(--font-script),cursive]`. */
+/** Handwriting accent used by Crimson, Ruby and Cobalt for one short note. Use as `[font-family:var(--font-script),cursive]`. */
 export const scriptFont = Caveat({ subsets: ['latin'], variable: '--font-script', display: 'swap', weight: ['600'], preload: false })
 
 /** Class names that define every curated font variable; apply once on a wrapping element. */

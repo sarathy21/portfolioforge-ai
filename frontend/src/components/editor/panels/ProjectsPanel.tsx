@@ -7,17 +7,14 @@ import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Trash2, Plus, Star } from 'lucide-react'
-import CopilotTrigger from '../copilot/CopilotTrigger'
-import { CopilotTarget } from '@/types/copilot'
 import ImageUploadField from '../ImageUploadField'
 
 interface PanelProps {
   portfolio: Portfolio
   updatePortfolio: (updater: (prev: Portfolio) => Portfolio) => void
-  openCopilot?: (target: CopilotTarget, content: string, onApply: (suggested: string) => void) => void
 }
 
-export default function ProjectsPanel({ portfolio, updatePortfolio, openCopilot }: PanelProps) {
+export default function ProjectsPanel({ portfolio, updatePortfolio }: PanelProps) {
   const { projects } = portfolio.content.resumeAnalysis
   const { featuredProjects } = portfolio.content.specification
 
@@ -124,14 +121,7 @@ export default function ProjectsPanel({ portfolio, updatePortfolio, openCopilot 
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label>Description</Label>
-                  {openCopilot && (
-                    <CopilotTrigger 
-                      label="Improve Description"
-                      onClick={() => openCopilot('project', proj.description || '', (val) => handleUpdate(idx, 'description', val))} 
-                    />
-                  )}
-                </div>
+                  <Label>Description</Label>                </div>
                 <Textarea 
                   value={proj.description || ''} 
                   onChange={e => handleUpdate(idx, 'description', e.target.value || null)} 

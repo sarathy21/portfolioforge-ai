@@ -24,7 +24,7 @@ export default function AppShell({ children, user }: AppShellProps) {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#FBFCFE] text-[#172033] font-sans">
+    <div className="flex min-h-screen bg-[#FBFCFE] text-[#172033] font-sans">
       <AppSidebar 
         user={user} 
         isOpen={isMobileMenuOpen} 
@@ -32,7 +32,7 @@ export default function AppShell({ children, user }: AppShellProps) {
         currentPath={pathname}
       />
       
-      <main className="flex-1 md:ml-[220px] flex flex-col min-h-screen w-full relative">
+      <main className="flex-1 md:ml-[220px] flex flex-col min-w-0 relative">
         <AppTopbar 
           title={getPageTitle(pathname)} 
           onMenuToggle={() => setIsMobileMenuOpen(true)} 
