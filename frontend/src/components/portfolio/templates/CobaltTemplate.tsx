@@ -19,7 +19,7 @@ import {
 import { Github, Linkedin } from '../icons'
 import { scriptFont } from '../fonts'
 import { ContactAnchor, ProjectAnchor, TrackedLink } from '../links'
-import { ContactForm, CountUp, Float, GrowBar, MobileMenu, Reveal, SectionNav } from '../motion'
+import { ContactForm, CountUp, GrowBar, MobileMenu, Reveal, SectionNav } from '../motion'
 import { skillPercent } from './CrimsonTemplate'
 import { TechBadge } from './NebulaTemplate'
 
@@ -465,9 +465,9 @@ export default function CobaltTemplate({ portfolio, preview = false }: { portfol
               <span className="absolute top-0 right-0 bottom-12 w-3/4 bg-[var(--portfolio-accent-fill)]" aria-hidden="true" />
               <Photo image={heroImage} lazy={false} className="relative mt-6 mr-auto aspect-[4/5] w-[88%] object-cover object-top grayscale motion-safe:transition-[filter] motion-safe:duration-500 hover:grayscale-0" />
               {has('contact') && (
-                <Float className="absolute bottom-6 -left-2">
+                <div className="absolute bottom-6 -left-2">
                   <Badge ring={ring} />
-                </Float>
+                </div>
               )}
               {data.location && (
                 <p className="absolute right-0 bottom-2 max-w-[70%] -rotate-6 bg-[var(--c-card)] px-3 py-1 text-[1.5rem] leading-tight [font-family:var(--font-script),cursive]">{`Based in ${data.location}`}</p>
