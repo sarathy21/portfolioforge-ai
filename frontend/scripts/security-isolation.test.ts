@@ -17,7 +17,6 @@ import {
 } from '../src/app/api/portfolios/[portfolioId]/route';
 import { PATCH as publishPortfolioRoute } from '../src/app/api/portfolios/[portfolioId]/publish/route';
 import { POST as regeneratePortfolioRoute } from '../src/app/api/portfolios/[portfolioId]/regenerate/route';
-import { POST as copilotRoute } from '../src/app/api/portfolios/[portfolioId]/copilot/route';
 import { GET as getAnalyticsRoute } from '../src/app/api/analytics/[portfolioId]/route';
 import { GET as getPublicSlugRoute } from '../src/app/api/portfolios/slug/[slug]/route';
 import { middleware } from '../src/middleware';
@@ -67,7 +66,6 @@ test('1. Unauthenticated requests fail closed with 401 across all protected API 
       ['PATCH /api/portfolios/[id]/publish', publishPortfolioRoute(new NextRequest('http://localhost/api/portfolios/2/publish', { method: 'PATCH', body: '{}' }), ctxPortfolio)],
       ['POST /api/portfolios/[id]/regenerate', regeneratePortfolioRoute(new NextRequest('http://localhost/api/portfolios/2/regenerate', { method: 'POST' }), ctxPortfolio)],
       ['DELETE /api/portfolios/[id]', deletePortfolioRoute(new NextRequest('http://localhost/api/portfolios/2', { method: 'DELETE' }), ctxPortfolio)],
-      ['POST /api/portfolios/[id]/copilot', copilotRoute(new NextRequest('http://localhost/api/portfolios/2/copilot', { method: 'POST', body: '{}' }), ctxPortfolio)],
       ['GET /api/analytics/[id]', getAnalyticsRoute(new NextRequest('http://localhost/api/analytics/2'), ctxPortfolio)],
     ];
 

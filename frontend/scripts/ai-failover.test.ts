@@ -13,7 +13,6 @@ import {
   setNvidiaClientForTest,
 } from '../src/lib/server/services/ai-client';
 import { analyzeResume, ResumeAnalysisSchema } from '../src/lib/server/services/nemotron.service';
-import { runCopilot } from '../src/lib/server/services/portfolio-copilot.service';
 import { designPortfolio } from '../src/lib/server/services/portfolio-designer.service';
 
 const VALID_RESUME_ANALYSIS = {
@@ -438,7 +437,7 @@ test('7. Timeout and rate-limit handling with bounded totalBudgetMs', async () =
   );
 });
 
-test('8. Copilot and Portfolio Designer reuse the same Groq failover', async () => {
+test('8. Portfolio Designer reuses the Groq failover', async () => {
   setNvidiaClientForTest({
     chat: {
       completions: {
@@ -452,21 +451,7 @@ test('8. Copilot and Portfolio Designer reuse the same Groq failover', async () 
   setGroqClientForTest({
     chat: {
       completions: {
-        create: async (params) => {
-          const tc = params.tool_choice;
-          const toolName =
-            typeof tc === 'object' && tc !== null && 'function' in tc
-              ? tc.function.name
-              : undefined;
-          if (toolName === 'copilot_action') {
-            return makeToolCompletion('copilot_action', {
-              type: 'rewrite',
-              target: 'professional.summary',
-              suggested: 'Senior TypeScript engineer building resilient cloud APIs.',
-              reason: 'Clearer executive summary.',
-              factualChanges: false,
-            });
-          }
+        create: async () => {
           return makeToolCompletion('design_portfolio', {
             candidateType: 'experienced',
             template: 'studio',
@@ -493,16 +478,6 @@ test('8. Copilot and Portfolio Designer reuse the same Groq failover', async () 
       },
     },
   });
-
-  const copilotRes = await runCopilot(
-    'rewrite',
-    'professional.summary',
-    'I build APIs.',
-    'Make it concise',
-    VALID_RESUME_ANALYSIS
-  );
-  assert.equal(copilotRes.type, 'rewrite');
-  assert.equal(copilotRes.factualChanges, false);
 
   const designRes = await designPortfolio(VALID_RESUME_ANALYSIS, { template: 'studio' });
   assert.equal(designRes.template, 'studio');

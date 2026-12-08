@@ -12,7 +12,7 @@ PortfolioForge AI is a multi-user, AI-powered career portfolio platform that tra
 - **Authentication (`Neon Managed Auth / Better Auth`)**: Email/password signup, login, logout, email verification, password reset, signed HTTP-only session cookies, and route protection (`frontend/src/middleware.ts`) backed by `@neondatabase/auth`.
 - **Database (`Neon PostgreSQL`)**: Owner-scoped relational storage (`profiles`, `resumes`, `portfolios`, `portfolio_events`) using `@neondatabase/serverless` with `neon_auth.user(id)` UUID foreign keys and versioned SQL migrations.
 - **Private File Storage (`AWS S3`)**: Uploaded PDF resumes (up to 4 MB) stored privately under user-specific keys (`resumes/<userId>/<uuid>.pdf`), accessed only via server-side DB ownership checks and short-lived presigned URLs.
-- **AI Pipeline (`NVIDIA NIM`)**: Structured resume extraction (`unpdf` + Zod), portfolio specification design, and an AI writing copilot with bounded timeouts and deterministic fallbacks.
+- **AI Pipeline (`NVIDIA NIM`)**: Structured resume extraction (`unpdf` + Zod), and portfolio specification design, with bounded timeouts and deterministic fallbacks.
 - **Legacy Backend (`backend/`)**: Original standalone Express server preserved in the repository for reference; production runs 100% on Vercel Next.js Route Handlers.
 
 ---

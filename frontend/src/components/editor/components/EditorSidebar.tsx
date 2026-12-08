@@ -14,12 +14,10 @@ import SectionsPanel from '../panels/SectionsPanel'
 import DesignPanel from '../panels/DesignPanel'
 import ContactPanel from '../panels/ContactPanel'
 import { Palette, FileText, LayoutTemplate } from 'lucide-react'
-import { CopilotTarget } from '@/types/copilot'
 
 interface EditorSidebarProps {
   portfolio: Portfolio
   updatePortfolio: (updater: (prev: Portfolio) => Portfolio, isTyping?: boolean) => void
-  openCopilot: (target: CopilotTarget, content: string, onApply: (suggested: string) => void) => void
 }
 
 type TabType = 'content' | 'design' | 'sections'
@@ -34,7 +32,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
   )
 }
 
-export default function EditorSidebar({ portfolio, updatePortfolio, openCopilot }: EditorSidebarProps) {
+export default function EditorSidebar({ portfolio, updatePortfolio }: EditorSidebarProps) {
   const [activeTab, setActiveTab] = useState<TabType>('content')
   
   const hasExperience = portfolio.content.resumeAnalysis.experience && portfolio.content.resumeAnalysis.experience.length > 0
@@ -83,10 +81,10 @@ export default function EditorSidebar({ portfolio, updatePortfolio, openCopilot 
           {activeTab === 'content' && (
             <div className="space-y-4">
               <Group title="Identity">
-                <ProfilePanel portfolio={portfolio} updatePortfolio={updatePortfolio} openCopilot={openCopilot} />
+                <ProfilePanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
               </Group>
               <Group title="About">
-                <AboutPanel portfolio={portfolio} updatePortfolio={updatePortfolio} openCopilot={openCopilot} />
+                <AboutPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
               </Group>
               {hasExperience && (
                 <Group title="Experience">
@@ -95,7 +93,7 @@ export default function EditorSidebar({ portfolio, updatePortfolio, openCopilot 
               )}
               {hasProjects && (
                 <Group title="Projects">
-                  <ProjectsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} openCopilot={openCopilot} />
+                  <ProjectsPanel portfolio={portfolio} updatePortfolio={updatePortfolio} />
                 </Group>
               )}
               {hasSkills && (

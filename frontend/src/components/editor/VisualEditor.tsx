@@ -19,8 +19,6 @@ import EditorToolbar from './components/EditorToolbar'
 import EditorSidebar from './components/EditorSidebar'
 import EditorPreviewFrame from './components/EditorPreviewFrame'
 import TemplateFactory from '../portfolio/TemplateFactory'
-import CopilotSheet from './copilot/CopilotSheet'
-import { CopilotTarget } from '@/types/copilot'
 
 export default function VisualEditor({ initialPortfolio }: { initialPortfolio: Portfolio }) {
   
@@ -38,7 +36,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
 
   const [saveStatus, setSaveStatus] = useState<'saved' | 'unsaved' | 'saving' | 'error'>('saved')
   const [isPublishing, setIsPublishing] = useState(false)
-  const token = ''
   
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit') // For mobile layout
   const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop')
@@ -46,18 +43,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
   const [shareDialogOpen, setShareDialogOpen] = useState(false)
   const [copied, setCopied] = useState(false)
 
-  // Copilot State
-  const [copilotOpen, setCopilotOpen] = useState(false)
-  const [copilotTarget, setCopilotTarget] = useState<CopilotTarget>('portfolio')
-  const [copilotContent, setCopilotContent] = useState<string>('')
-  const [copilotOnApply, setCopilotOnApply] = useState<(suggested: string) => void>(() => () => {})
-
-  const openCopilot = (target: CopilotTarget, content: string, onApply: (suggested: string) => void) => {
-    setCopilotTarget(target)
-    setCopilotContent(content)
-    setCopilotOnApply(() => onApply)
-    setCopilotOpen(true)
-  }
 
   // Sync dirty state to status string
   useEffect(() => {
@@ -149,7 +134,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
         onUndo={handleUndo}
         onRedo={handleRedo}
         onDeviceChange={setPreviewDevice}
-        openCopilot={openCopilot}
       />
 
       {/* Main Split View */}
@@ -160,7 +144,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
           <EditorSidebar 
             portfolio={workingPortfolio} 
             updatePortfolio={(updater) => updatePortfolio(updater, true)} 
-            openCopilot={openCopilot}
           />
           <div className="flex-1 overflow-hidden border-l border-[#E7EAF0] relative">
             <EditorPreviewFrame portfolio={workingPortfolio} device={previewDevice} />
@@ -174,7 +157,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
               <EditorSidebar 
                 portfolio={workingPortfolio} 
                 updatePortfolio={(updater) => updatePortfolio(updater, true)} 
-                openCopilot={openCopilot}
               />
             ) : (
               <div className="w-full min-h-full pointer-events-none">
@@ -243,16 +225,6 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
           </div>
         </DialogContent>
       </Dialog>
-
-      <CopilotSheet 
-        portfolioId={workingPortfolio.id}
-        token={token}
-        open={copilotOpen}
-        onOpenChange={setCopilotOpen}
-        target={copilotTarget}
-        currentContent={copilotContent}
-        onApply={copilotOnApply}
-      />
     </div>
   )
 }

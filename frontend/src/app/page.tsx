@@ -10,7 +10,6 @@ import {
   Rocket,
   Sparkles,
   UploadCloud,
-  Wand2,
 } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
@@ -36,7 +35,6 @@ const TRUST_SIGNALS = [
   { icon: MousePointerClick, label: 'No-code visual editor' },
   { icon: Link2, label: 'Your own custom URL' },
   { icon: BarChart3, label: 'Built-in view analytics' },
-  { icon: Wand2, label: 'AI writing copilot' },
 ];
 
 const STEPS = [
@@ -50,7 +48,7 @@ const STEPS = [
     icon: PenLine,
     title: 'Review and edit',
     description:
-      'Check every extracted field in the visual editor, fix anything it missed and polish wording with the AI copilot.',
+      'Check every extracted field in the visual editor, and fix anything it missed.',
   },
   {
     icon: Rocket,
@@ -78,12 +76,6 @@ const FEATURES = [
     title: 'Visual editor',
     description:
       'Edit text, reorder and hide sections, and see every change in a live preview before it goes public.',
-  },
-  {
-    icon: Wand2,
-    title: 'AI writing copilot',
-    description:
-      'Rewrite a summary or tighten a bullet point. The copilot works only from facts already in your resume.',
   },
   {
     icon: BarChart3,

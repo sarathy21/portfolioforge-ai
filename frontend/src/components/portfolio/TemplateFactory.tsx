@@ -81,6 +81,12 @@ export default function TemplateFactory({ portfolio, preview = false }: { portfo
       data-mode={mode}
     >
       <TemplateComponent portfolio={rendered} preview={preview} />
+      <p className="border-t border-current/10 px-4 py-4 text-center text-[0.8125rem]">
+        Made with{' '}
+        <a href="/" className="font-semibold underline underline-offset-4">
+          PortfolioForge
+        </a>
+      </p>
     </div>
   )
   return preview ? page : <AnalyticsProvider portfolioId={portfolio.id}>{page}</AnalyticsProvider>

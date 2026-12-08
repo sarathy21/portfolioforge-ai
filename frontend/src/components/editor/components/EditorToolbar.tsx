@@ -8,8 +8,6 @@ import {
   Save, CheckCircle2, Loader2, UploadCloud, 
   Share2, Undo2, Redo2, Monitor, Tablet, Smartphone, ChevronLeft
 } from 'lucide-react'
-import CopilotTrigger from '../copilot/CopilotTrigger'
-import { CopilotTarget } from '@/types/copilot'
 
 interface EditorToolbarProps {
   portfolio: Portfolio
@@ -25,13 +23,12 @@ interface EditorToolbarProps {
   onUndo: () => void
   onRedo: () => void
   onDeviceChange: (device: 'desktop' | 'tablet' | 'mobile') => void
-  openCopilot?: (target: CopilotTarget, content: string, onApply: (suggested: string) => void) => void
 }
 
 export default function EditorToolbar({
   portfolio, savedPortfolio, saveStatus, isPublishing,
   canUndo, canRedo, previewDevice,
-  onSave, onPublish, onShare, onUndo, onRedo, onDeviceChange, openCopilot
+  onSave, onPublish, onShare, onUndo, onRedo, onDeviceChange
 }: EditorToolbarProps) {
   return (
     <header className="h-[56px] border-b border-[#E7EAF0] bg-[#FFFFFF] grid grid-cols-[1fr_auto_1fr] items-center px-4 shrink-0 z-30 relative select-none">
@@ -120,14 +117,6 @@ export default function EditorToolbar({
           >
             <Save className="w-3.5 h-3.5 mr-1.5" /> Save
           </Button>
-
-          {openCopilot && (
-            <CopilotTrigger 
-              label="Copilot"
-              className="mr-3 h-8 hidden sm:flex px-3"
-              onClick={() => openCopilot('portfolio', JSON.stringify(portfolio.content), () => {})}
-            />
-          )}
         </div>
 
         {/* Publish/Share Flow */}
