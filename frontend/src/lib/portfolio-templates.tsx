@@ -235,6 +235,40 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  cobalt: {
+    name: 'Cobalt',
+    category: 'Designer / UI-UX',
+    audience: ['Creative'],
+    bestFor: 'Designers who want a bold, editorial page with a strong photo',
+    tier: 'free',
+    isNew: true,
+    description: 'A sharp blue-and-black page: a black-and-white photo on a blue block, oversized type, a dark stats band, captioned work tiles and a call-to-action footer.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#f8f9fc]">
+        <div className="flex flex-1 items-center gap-2 px-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-2.5 w-8 bg-[#0b4ff5]" />
+            <div className="h-2.5 w-12 bg-[#0c0e13]" />
+            <div className="h-1 w-10 bg-[#8a8d98]" />
+          </div>
+          <div className="relative h-14 w-12 shrink-0">
+            <div className="absolute inset-y-0 right-0 w-8 bg-[#0b4ff5]" />
+            <div className="absolute bottom-0 left-0 h-12 w-8 bg-[#7d7f86]" />
+          </div>
+        </div>
+        <div className="flex justify-around bg-[#101217] py-1.5">
+          <span className="h-1.5 w-4 bg-[#6f95ff]" />
+          <span className="h-1.5 w-4 bg-[#6f95ff]" />
+          <span className="h-1.5 w-4 bg-[#6f95ff]" />
+        </div>
+        <div className="flex gap-1 px-2 py-1.5">
+          <span className="h-3 flex-1 bg-[#101217]" />
+          <span className="h-3 flex-1 bg-[#101217]" />
+          <span className="h-3 flex-1 bg-[#101217]" />
+        </div>
+      </div>
+    ),
+  },
   nebula: {
     name: 'Nebula',
     category: 'Developer',
