@@ -443,7 +443,7 @@ export default function CrimsonTemplate({ portfolio, preview = false }: { portfo
                   </ul>
                 </Reveal>
                 <Reveal i={1} className={`${RADIUS} bg-[var(--c-card)] p-6 text-[var(--c-ink)] @min-[40rem]:p-8`}>
-                  <ContactForm slug={portfolio.slug} preview={preview} buttonClassName={BTN_FILL} />
+                  <ContactForm mailto={data.contacts.find((c) => c.key === 'email')?.href} preview={preview} buttonClassName={BTN_FILL} />
                 </Reveal>
               </div>
             </section>

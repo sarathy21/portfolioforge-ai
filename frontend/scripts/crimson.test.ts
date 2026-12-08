@@ -191,49 +191,11 @@ test('contact schema: valid input is trimmed; bad input is rejected; honeypot is
   assert.equal(isBot(ContactSchema.parse(ok)), false)
 })
 
-test('contact API: validation, honeypot and rate limit answer before the database is touched', async () => {
-  const { POST } = await import('../src/app/api/portfolio/[slug]/contact/route')
-  const { NextRequest } = await import('next/server')
-  const call = (slug: string, body: unknown, ip = '9.9.9.9') =>
-    POST(
-      new NextRequest(`http://localhost/api/portfolio/${slug}/contact`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
-        body: typeof body === 'string' ? body : JSON.stringify(body),
-      }),
-      { params: Promise.resolve({ slug }) }
-    )
-  const valid = { name: 'Asha', email: 'asha@example.com', message: 'Hello, I would like to talk.' }
-
-  assert.equal((await call('bad slug!', valid)).status, 404)
-  const invalid = await call('demo', { ...valid, email: 'nope' })
-  assert.equal(invalid.status, 400)
-  assert.ok((await invalid.json()).fields.email)
-  assert.equal((await call('demo', 'not json')).status, 400)
-
-  // Honeypot: looks like success, and never reaches the rate limiter or the database (none is configured here).
-  const bot = await call('demo', { ...valid, website: 'http://spam.example' })
-  assert.equal(bot.status, 201)
-  assert.deepEqual(await bot.json(), { success: true })
-
-  // With no database configured the insert fails: the visitor gets a friendly 500, never the error text.
-  const saved = process.env.DATABASE_URL
-  delete process.env.DATABASE_URL
-  const originalError = console.error
-  console.error = () => {}
-  try {
-    for (let i = 0; i < 5; i++) {
-      const res = await call('demo', valid, '7.7.7.7')
-      assert.equal(res.status, 500)
-      assert.doesNotMatch(JSON.stringify(await res.json()), /DATABASE_URL/)
-    }
-    const limited = await call('demo', valid, '7.7.7.7')
-    assert.equal(limited.status, 429)
-    assert.match((await limited.json()).error, /try again in an hour/)
-  } finally {
-    console.error = originalError
-    if (saved !== undefined) process.env.DATABASE_URL = saved
-  }
+test('contact form: only shown when the portfolio has an email address to open', async () => {
+  const { DEMO_RESUME, makeDemoPortfolio } = await import('../src/lib/demo-portfolio')
+  const noEmail = await render(makeDemoPortfolio('crimson', 'light', { ...DEMO_RESUME, personal: { ...DEMO_RESUME.personal, email: null } }))
+  assert.doesNotMatch(noEmail, /<form/)
+  assert.match(noEmail, /Use the contact details on this page/)
 })
 
 test('recommendation: designers and UI/UX get Crimson; other creative work keeps Studio', async () => {

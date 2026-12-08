@@ -406,7 +406,7 @@ export default function RubyTemplate({ portfolio, preview = false }: { portfolio
               </Reveal>
             )}
             <Reveal i={1} id="contact-form" className={`${CARD} scroll-mt-24 p-6 @min-[40rem]:p-8 ${direct.length || socials.length ? '' : '@min-[64rem]:col-span-2'}`}>
-              <ContactForm slug={portfolio.slug} preview={preview} buttonClassName={BTN_FILL} />
+              <ContactForm mailto={data.contacts.find((c) => c.key === 'email')?.href} preview={preview} buttonClassName={BTN_FILL} />
             </Reveal>
           </div>
         </div>

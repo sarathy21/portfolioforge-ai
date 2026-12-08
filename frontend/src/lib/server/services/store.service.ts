@@ -282,68 +282,6 @@ export async function deletePortfolio(userId: string, id: string): Promise<boole
 }
 
 // --- Contact messages ---
-export interface ContactMessageRecord {
-  id: string;
-  portfolio_id: string;
-  portfolio_slug: string;
-  name: string;
-  email: string;
-  message: string;
-  created_at: string;
-  read_at: string | null;
-}
-
-/**
- * Stores a visitor's message for a published portfolio. Returns null when the slug is unknown or unpublished.
- * `owner_email` is for the server-side notification only and must never be sent to the visitor.
- */
-export async function insertContactMessage(
-  slug: string,
-  data: { name: string; email: string; message: string }
-): Promise<{ id: string; owner_email: string | null } | null> {
-  const { rows } = await query<{ id: string; owner_email: string | null }>(
-    `WITH target AS (
-       SELECT p.id, COALESCE(pr.email, p.content->'resumeAnalysis'->'personal'->>'email') AS owner_email
-       FROM portfolios p
-       LEFT JOIN profiles pr ON pr.id = p.user_id
-       WHERE p.slug = $1 AND p.is_published = TRUE
-     ), inserted AS (
-       INSERT INTO contact_messages (id, portfolio_id, name, email, message)
-       SELECT $2, target.id, $3, $4, $5 FROM target
-       RETURNING id
-     )
-     SELECT inserted.id, target.owner_email FROM inserted, target`,
-    [slug, crypto.randomUUID(), data.name, data.email, data.message]
-  );
-  return rows[0] || null;
-}
-
-/** Messages for every portfolio the user owns, newest first. */
-export async function listContactMessages(userId: string): Promise<ContactMessageRecord[]> {
-  const { rows } = await query<ContactMessageRecord>(
-    `SELECT m.id, m.portfolio_id, p.slug AS portfolio_slug, m.name, m.email, m.message, m.created_at, m.read_at
-     FROM contact_messages m
-     JOIN portfolios p ON p.id = m.portfolio_id
-     WHERE p.user_id = $1
-     ORDER BY m.created_at DESC
-     LIMIT 200`,
-    [userId]
-  );
-  return rows;
-}
-
-/** Marks a message as read only if it belongs to one of the user's portfolios. */
-export async function markContactMessageRead(userId: string, id: string): Promise<boolean> {
-  const { rowCount } = await query(
-    `UPDATE contact_messages m
-     SET read_at = COALESCE(m.read_at, now())
-     FROM portfolios p
-     WHERE m.id = $1 AND p.id = m.portfolio_id AND p.user_id = $2`,
-    [id, userId]
-  );
-  return (rowCount || 0) > 0;
-}
-
 // --- Portfolio Events ---
 export async function insertPortfolioEvent(
   event: Omit<PortfolioEventRecord, 'id' | 'created_at'>

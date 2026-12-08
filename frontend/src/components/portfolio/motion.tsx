@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { animate, motion, useInView, useReducedMotion } from 'motion/react'
-import { ContactSchema, type ContactInput } from '@/lib/contact-schema'
+import { ContactSchema } from '@/lib/contact-schema'
 
 // Browser-only building blocks shared by templates. Templates themselves stay server components.
 // Every animated element carries a data attribute so a <noscript> style can show it without JavaScript.
@@ -131,13 +131,12 @@ const INPUT =
 const ERROR = 'text-[var(--form-error,#b42318)]'
 
 /**
- * Contact form that posts to /api/portfolio/[slug]/contact. In `preview` (editor, gallery) it validates
- * but never sends. The honeypot is checked by the server, which answers a bot exactly like a real send.
+ * Contact form that opens the visitor's own mail app, addressed to the portfolio owner (`mailto` is the
+ * owner's public email link). In `preview` (editor, gallery) it validates but opens nothing.
  */
-export function ContactForm({ slug, preview, buttonClassName }: { slug: string; preview: boolean; buttonClassName?: string }) {
+export function ContactForm({ mailto, preview, buttonClassName }: { mailto?: string; preview: boolean; buttonClassName?: string }) {
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
-  const [sending, setSending] = useState(false)
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
   const form = useRef<HTMLFormElement>(null)
 
@@ -148,9 +147,8 @@ export function ContactForm({ slug, preview, buttonClassName }: { slug: string; 
     return { parsed, found }
   }
 
-  async function onSubmit(e: React.FormEvent) {
+  function onSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (sending) return
     const { parsed, found } = validate()
     setErrors(found)
     if (!parsed.success) {
@@ -159,27 +157,18 @@ export function ContactForm({ slug, preview, buttonClassName }: { slug: string; 
       return
     }
     if (preview) return setStatus({ ok: true, text: 'Preview only: nothing was sent.' })
-    setSending(true)
-    setStatus(null)
-    try {
-      const res = await fetch(`/api/portfolio/${encodeURIComponent(slug)}/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data satisfies ContactInput),
-      })
-      const data: { error?: string; fields?: Partial<Record<Field, string>> } = await res.json().catch(() => ({}))
-      if (!res.ok) {
-        if (data.fields) setErrors(data.fields)
-        return setStatus({ ok: false, text: data.error ?? 'Your message could not be sent. Please try again later.' })
-      }
-      setValues(EMPTY)
-      setStatus({ ok: true, text: 'Thanks, your message was sent.' })
-    } catch {
-      setStatus({ ok: false, text: 'Your message could not be sent. Check your connection and try again.' })
-    } finally {
-      setSending(false)
-    }
+    const { name, email, message } = parsed.data
+    // shortcut: some mail apps cut very long mailto links; add a send API if that is reported.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a mailto: link, not an internal page
+    window.location.href = `${mailto}?subject=${encodeURIComponent(`Portfolio message from ${name}`)}&body=${encodeURIComponent(`${message}
+
+${name}
+${email}`)}`
+    // A browser with no mail app does nothing, so give the address too.
+    setStatus({ ok: true, text: `Your mail app should open. Press Send there. Nothing opened? Write to ${mailto!.replace('mailto:', '')}` })
   }
+
+  if (!mailto) return <p className="text-[15px]">Use the contact details on this page to get in touch.</p>
 
   return (
     <form ref={form} onSubmit={onSubmit} noValidate className="grid gap-4" aria-label="Send a message">
@@ -219,8 +208,8 @@ export function ContactForm({ slug, preview, buttonClassName }: { slug: string; 
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-4">
-        <button type="submit" disabled={sending} className={`${buttonClassName ?? ''} disabled:cursor-not-allowed disabled:opacity-60`}>
-          {sending ? 'Sending…' : 'Send message'}
+        <button type="submit" className={buttonClassName}>
+          Send message
         </button>
         <p role="status" aria-live="polite" className={`text-[14px] font-semibold ${status?.ok === false ? ERROR : ''}`}>
           {status?.text}
