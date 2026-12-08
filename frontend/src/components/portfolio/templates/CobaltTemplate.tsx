@@ -374,7 +374,7 @@ export default function CobaltTemplate({ portfolio, preview = false }: { portfol
         </div>
         <div className={`${WRAP} py-[var(--c-gap)]`}>
           <Reveal id="contact-form" className="mx-auto max-w-[680px] scroll-mt-24 border border-[var(--c-line)] bg-[var(--c-card)] p-6 @min-[40rem]:p-8">
-            <ContactForm slug={portfolio.slug} preview={preview} buttonClassName={BTN} />
+            <ContactForm mailto={data.contacts.find((c) => c.key === 'email')?.href} preview={preview} buttonClassName={BTN} />
           </Reveal>
         </div>
       </section>

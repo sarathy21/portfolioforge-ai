@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// Shared by the Bento contact form now and by the contact API route when it is added.
+// Shared by the portfolio contact forms.
 export const ContactSchema = z.object({
   name: z.string().trim().min(1, 'Enter your name.').max(100, 'Keep your name under 100 characters.'),
   email: z.string().trim().max(254, 'Enter a valid email address.').pipe(z.email('Enter a valid email address.')),
