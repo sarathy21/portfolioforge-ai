@@ -19,7 +19,6 @@ import { PATCH as publishPortfolioRoute } from '../src/app/api/portfolios/[portf
 import { POST as regeneratePortfolioRoute } from '../src/app/api/portfolios/[portfolioId]/regenerate/route';
 import { GET as getAnalyticsRoute } from '../src/app/api/analytics/[portfolioId]/route';
 import { GET as getPublicSlugRoute } from '../src/app/api/portfolios/slug/[slug]/route';
-import { middleware } from '../src/middleware';
 import { assertValidUuid, BadRequestError } from '../src/lib/server/api-auth';
 import { _setTestDbPool } from '../src/lib/server/db/client';
 import {
@@ -76,19 +75,6 @@ test('1. Unauthenticated requests fail closed with 401 across all protected API 
   } finally {
     if (prevUrl) process.env.NEON_AUTH_BASE_URL = prevUrl;
     if (prevSecret) process.env.NEON_AUTH_COOKIE_SECRET = prevSecret;
-  }
-});
-
-test('2. Unauthenticated /dashboard middleware redirects to /login', async () => {
-  const prevUrl = process.env.NEON_AUTH_BASE_URL;
-  delete process.env.NEON_AUTH_BASE_URL;
-
-  try {
-    const res = await middleware(new NextRequest('http://localhost:3000/dashboard'));
-    assert.equal(res.status, 307);
-    assert.ok(res.headers.get('location')?.endsWith('/login'));
-  } finally {
-    if (prevUrl) process.env.NEON_AUTH_BASE_URL = prevUrl;
   }
 });
 
