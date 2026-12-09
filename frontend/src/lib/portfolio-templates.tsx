@@ -26,7 +26,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     bestFor: 'Developers and engineers who want a code-first look',
     tier: 'free',
     isNew: false,
-    description: 'A dark code-editor look with a command-prompt intro and repo-style project cards.',
+    description: 'A code-editor window with tabs, a typed command-prompt intro, JSON skills, a git-log career and repo-style project cards.',
     wireframe: (
       <div className="flex h-full w-full flex-col overflow-hidden bg-[#0E1013] p-2 font-mono">
         <div className="flex flex-1 flex-col overflow-hidden rounded border border-[#2A3039]">

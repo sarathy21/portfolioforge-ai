@@ -1,159 +1,222 @@
 import type React from 'react'
-import { FolderGit2 } from 'lucide-react'
+import { FolderGit2, GitBranch } from 'lucide-react'
 import type { Portfolio, SectionId } from '@/types/portfolio'
 import {
-  SECTION_LABELS,
+  NO_SCRIPT_CSS,
   dateRange,
+  cleanTitle,
+  isRealSkill,
   joinText,
+  polishPortfolio,
   preparePortfolio,
   type PreparedPortfolio,
 } from '../shared'
 import { ContactAnchor, ProjectAnchor, TrackedLink } from '../links'
+import { ContactForm, Reveal, SectionNav } from '../motion'
+import { Typed } from './terminal-client'
 
-// Developer template: a code editor / terminal window, monospace, dense.
+// Terminal: an editor window. Title bar, tabs that are the navigation, code-styled skills, a git-log career,
+// repo-card projects and a status bar. Mono for chrome and code, sans for paragraphs, all on a character grid.
 
 const FILES: Record<SectionId, string> = {
-  hero: 'README.md',
+  hero: 'about.md',
   about: 'about.md',
-  skills: 'skills.yaml',
+  skills: 'skills.json',
+  experience: 'git.log',
   projects: 'projects/',
-  experience: 'experience.log',
-  education: 'education.txt',
+  education: 'education.tsv',
   certifications: 'certs.txt',
   contact: 'contact.sh',
 }
-
-const PALETTE = {
-  dark: { bg: '#0E1013', surface: '#161A1F', border: '#2A3039', text: '#E6E8EB', muted: '#9BA3AF', grid: 'rgba(255,255,255,0.035)' },
-  light: { bg: '#F7F8FA', surface: '#FFFFFF', border: '#D3D8DF', text: '#16191D', muted: '#545B66', grid: 'rgba(15,23,42,0.045)' },
+const SR_LABELS: Record<SectionId, string> = {
+  hero: 'About',
+  about: 'About',
+  skills: 'Skills',
+  experience: 'Experience',
+  projects: 'Projects',
+  education: 'Education',
+  certifications: 'Certifications',
+  contact: 'Contact',
 }
 
-function Prompt({ children }: { children: React.ReactNode }) {
+const PALETTE = {
+  dark: { bg: '#0E1013', bar: '#161A1F', card: '#14181D', line: '#2A3039', ink: '#E6E8EB', muted: '#9BA3AF', str: '#86EFAC', grid: 'rgba(255,255,255,0.035)', error: '#ffb4b4' },
+  light: { bg: '#F7F8FA', bar: '#EDEFF3', card: '#FFFFFF', line: '#D3D8DF', ink: '#16191D', muted: '#545B66', str: '#15803D', grid: 'rgba(15,23,42,0.045)', error: '#b42318' },
+}
+
+const D = (rem: number) => `calc(${rem}rem*var(--portfolio-density,1))`
+const PAD = 'px-4 @min-[40rem]:px-8'
+const MONO = '[font-family:var(--t-mono)]'
+const SANS = '[font-family:var(--t-sans)]'
+// One scale: 14px code and chrome, 16px reading text, 18/22px headings. Paragraphs stop at 62ch.
+const CODE = `${MONO} text-[0.875rem] leading-[1.75]`
+const BODY = `${SANS} max-w-[62ch] text-[1rem] leading-[1.7] text-pretty text-[var(--t-muted)]`
+const H2 = `${MONO} mb-6 text-[0.875rem] leading-none font-semibold text-balance`
+const H3 = `${MONO} text-[1.0625rem] leading-[1.4] font-semibold text-balance`
+const RADIUS = 'rounded-[var(--portfolio-radius,8px)]'
+const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--portfolio-accent)]'
+const LINK = `underline decoration-[var(--portfolio-accent)] decoration-1 underline-offset-4 hover:text-[var(--portfolio-accent)] ${FOCUS}`
+const OPEN_BTN = `${CODE} ${RADIUS} inline-block border border-[var(--t-line)] px-3 py-1 whitespace-nowrap hover:border-[var(--portfolio-accent)] hover:text-[var(--portfolio-accent)] ${FOCUS}`
+const TAG = `${MONO} rounded border border-[var(--t-line)] px-2 py-0.5 text-[0.8125rem] leading-[1.5] text-[var(--t-muted)]`
+const SHOW = 12
+
+function Prompt({ cmd, className = '' }: { cmd: string; className?: string }) {
   return (
-    <p className="text-[var(--t-muted)]">
-      <span className="text-[var(--portfolio-accent)]" aria-hidden="true">$ </span>
-      {children}
+    <p className={`${CODE} text-[var(--t-muted)] ${className}`}>
+      <span className="text-[var(--portfolio-accent)]" aria-hidden="true">
+        ${' '}
+      </span>
+      {cmd}
     </p>
   )
 }
 
-function Section({ id, children }: { id: SectionId; children: React.ReactNode }) {
+function Section({ id, children }: { id: Exclude<SectionId, 'hero' | 'about'>; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-14 border-t border-[var(--t-border)] px-4 py-[calc(2.5rem*var(--portfolio-density,1))] @3xl:px-8">
-      <h2 id={`${id}-title`} className="[font-family:var(--tpl-heading)] mb-6 text-sm font-semibold text-[var(--t-text)]">
+    <section id={id} aria-labelledby={`${id}-title`} className={`scroll-mt-24 border-t border-[var(--t-line)] ${PAD}`} style={{ paddingBlock: D(4) }}>
+      <h2 id={`${id}-title`} className={H2}>
         <span aria-hidden="true">
           <span className="text-[var(--portfolio-accent)]">~/</span>
           {FILES[id]}
         </span>
-        <span className="sr-only">{SECTION_LABELS[id]}</span>
+        <span className="sr-only">{SR_LABELS[id]}</span>
       </h2>
-      {children}
+      <Reveal>{children}</Reveal>
     </section>
   )
 }
 
-function Skills({ data }: { data: PreparedPortfolio }) {
-  const asConfig = data.layout.skills === 'grouped' || data.skillGroups.some((g) => g.category)
-  if (asConfig) {
-    return (
-      <pre className="overflow-x-auto rounded-[var(--portfolio-radius,6px)] border border-[var(--t-border)] bg-[var(--t-surface)] p-4 text-[13px] leading-6 whitespace-pre-wrap">
-        <code>
-          <span className="text-[var(--t-muted)]"># skills.yaml</span>
-          {'\n'}
-          {data.skillGroups.map((g) => (
-            <span key={g.category ?? 'stack'} className="block">
-              <span className="text-[var(--portfolio-accent)]">{(g.category ?? 'stack').toLowerCase().replace(/\s+/g, '_')}</span>
-              <span className="text-[var(--t-muted)]">: [</span>
-              {g.names.join(', ')}
-              <span className="text-[var(--t-muted)]">]</span>
-            </span>
-          ))}
-        </code>
-      </pre>
-    )
-  }
+function SkillRows({ rows }: { rows: Array<{ key: string; names: string[] }> }) {
   return (
     <>
-      <Prompt>ls skills/</Prompt>
-      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] @xl:grid-cols-3 @4xl:grid-cols-4">
-        {data.skills.map((s) => (
-          <li key={s.name} className="min-w-0">
-            <span className="text-[var(--portfolio-accent)]" aria-hidden="true">▸ </span>
-            {s.name}
-          </li>
-        ))}
-      </ul>
+      {rows.map((g) => (
+        <span key={g.key} className="block pl-[2ch]">
+          <span className="text-[var(--portfolio-accent)]">&quot;{g.key}&quot;</span>
+          <span className="text-[var(--t-muted)]">: [</span>
+          {g.names.map((n, i) => (
+            <span key={n}>
+              <span className="text-[var(--t-str)]">&quot;{n}&quot;</span>
+              {i < g.names.length - 1 && <span className="text-[var(--t-muted)]">, </span>}
+            </span>
+          ))}
+          <span className="text-[var(--t-muted)]">]</span>
+        </span>
+      ))}
     </>
+  )
+}
+
+/** Skills as a JSON document: keys in the accent, strings in green. The first SHOW names are visible, the rest sit behind <details>. */
+function Skills({ groups }: { groups: Array<{ key: string; names: string[] }> }) {
+  const total = groups.reduce((n, g) => n + g.names.length, 0)
+  let left = SHOW
+  const head: typeof groups = []
+  const tail: typeof groups = []
+  for (const g of groups) {
+    const take = g.names.slice(0, Math.max(left, 0))
+    left -= take.length
+    if (take.length) head.push({ key: g.key, names: take })
+    const rest = g.names.slice(take.length)
+    if (rest.length) tail.push({ key: g.key, names: rest })
+  }
+  return (
+    <div className={`${RADIUS} border border-[var(--t-line)] bg-[var(--t-card)] p-4 @min-[40rem]:p-6`}>
+      <Prompt cmd="cat skills.json" className="mb-4" />
+      <pre className={`${CODE} overflow-x-auto whitespace-pre-wrap [overflow-wrap:anywhere]`}>
+        <code>
+          <span className="text-[var(--t-muted)]">{'{'}</span>
+          <SkillRows rows={head} />
+          {tail.length > 0 && (
+            <details className="group">
+              <summary className={`${CODE} block cursor-pointer pl-[2ch] text-[var(--portfolio-accent)] marker:content-none hover:underline ${FOCUS}`}>
+                <span className="group-open:hidden">{`// show all (${total - SHOW} more)`}</span>
+                <span className="hidden group-open:inline">{'// show fewer'}</span>
+              </summary>
+              <SkillRows rows={tail} />
+            </details>
+          )}
+          <span className="text-[var(--t-muted)]">{'}'}</span>
+        </code>
+      </pre>
+    </div>
   )
 }
 
 function Projects({ data }: { data: PreparedPortfolio }) {
   const list = data.layout.projects === 'list'
   return (
-    <ul className={`grid gap-4 ${list ? '' : '@3xl:grid-cols-2'}`}>
-      {data.projects.map((p, i) => (
-        <li
-          key={p.name}
-          className={`flex min-w-0 flex-col rounded-[var(--portfolio-radius,6px)] border border-[var(--t-border)] bg-[var(--t-surface)] p-4 ${
-            !list && data.layout.projects === 'featured' && i === 0 ? '@3xl:col-span-2' : ''
-          }`}
-        >
-          <div className="flex items-start gap-2">
-            <FolderGit2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--t-muted)]" aria-hidden="true" />
-            <h3 className="min-w-0 flex-1 text-[15px] font-semibold text-[var(--portfolio-accent)]">{p.name}</h3>
-            {p.featured && (
-              <span className="shrink-0 rounded-full border border-[var(--t-border)] px-2 text-[11px] text-[var(--t-muted)]">Pinned</span>
+    <ul className={`grid gap-6 ${list ? '' : '@min-[48rem]:grid-cols-2'}`}>
+      {data.projects.map((p) => (
+        <li key={p.name} className={`${RADIUS} flex min-w-0 flex-col overflow-hidden border border-[var(--t-line)] bg-[var(--t-card)]`}>
+          {p.image && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={p.image.src} alt={p.image.alt} loading="lazy" width={1200} height={630} className="aspect-[1200/630] w-full border-b border-[var(--t-line)] object-cover" />
+          )}
+          <div className="flex flex-1 flex-col p-4 @min-[40rem]:p-6">
+            <div className="flex items-start gap-3">
+              <FolderGit2 className="mt-[0.2em] h-5 w-5 shrink-0 text-[var(--t-muted)]" aria-hidden="true" />
+              <h3 className={`${H3} min-w-0 flex-1 text-[var(--portfolio-accent)] [overflow-wrap:anywhere]`}>{p.name}</h3>
+              {p.featured && <span className={TAG}>pinned</span>}
+            </div>
+            {p.description && <p className={`${BODY} mt-3`}>{p.description}</p>}
+            {p.technologies.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Technologies">
+                {p.technologies.map((t) => (
+                  <li key={t} className={TAG}>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {(p.url || p.github) && (
+              <p className="mt-auto flex flex-wrap gap-3 pt-6">
+                <ProjectAnchor project={p} kind="url" className={OPEN_BTN}>
+                  --live
+                </ProjectAnchor>
+                <ProjectAnchor project={p} kind="github" className={OPEN_BTN}>
+                  --source
+                </ProjectAnchor>
+              </p>
             )}
           </div>
-          {p.description && <p className="mt-2 text-[13px] leading-relaxed text-[var(--t-muted)]">{p.description}</p>}
-          {p.technologies.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies">
-              {p.technologies.map((t) => (
-                <li key={t} className="rounded border border-[var(--t-border)] px-1.5 py-0.5 text-[11px]">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          )}
-          {(p.url || p.github) && (
-            <p className="mt-auto flex flex-wrap gap-4 pt-4 text-[13px]">
-              <ProjectAnchor project={p} kind="url" className="underline decoration-[var(--portfolio-accent)] underline-offset-4 hover:text-[var(--portfolio-accent)]">
-                live
-              </ProjectAnchor>
-              <ProjectAnchor project={p} kind="github" className="underline decoration-[var(--portfolio-accent)] underline-offset-4 hover:text-[var(--portfolio-accent)]">
-                source
-              </ProjectAnchor>
-            </p>
-          )}
         </li>
       ))}
     </ul>
   )
 }
 
+/** Career as `git log`: a fixed 22ch date column so every role lines up, then the role and what was done. */
 function Experience({ data }: { data: PreparedPortfolio }) {
   return (
     <ol className="space-y-8">
       {data.experience.map((e, i) => {
         const range = dateRange(e.startDate, e.endDate)
+        const title = e.role ? joinText([e.role, e.company], ' @ ') : e.company
         return (
-          <li key={i} className="border-l border-[var(--t-border)] pl-4 @3xl:pl-6">
-            {range && <p className="text-[12px] text-[var(--t-muted)]">{range}</p>}
-            <h3 className="mt-1 text-[15px] font-semibold">
-              {joinText([e.role, e.company], ' @ ')}
-            </h3>
-            {e.location && <p className="text-[12px] text-[var(--t-muted)]">{e.location}</p>}
-            {e.description && <p className="mt-2 text-[13px] leading-relaxed text-[var(--t-muted)]">{e.description}</p>}
-            {e.achievements.length > 0 && (
-              <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed">
-                {e.achievements.map((a, j) => (
-                  <li key={j} className="flex gap-2">
-                    <span className="text-[var(--portfolio-accent)]" aria-hidden="true">+</span>
-                    <span className="min-w-0">{a}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <li key={i} className="grid gap-2 @min-[48rem]:grid-cols-[24ch_1fr] @min-[48rem]:gap-x-[2ch]">
+            <p className={`${CODE} text-[var(--t-muted)] ${range ? '' : 'hidden @min-[48rem]:block'}`}>
+              <span className="text-[var(--portfolio-accent)]" aria-hidden="true">
+                *{' '}
+              </span>
+              {range ?? ''}
+            </p>
+            <div className="min-w-0">
+              <h3 className={`${H3} [overflow-wrap:anywhere]`}>{title}</h3>
+              {e.location && <p className={`${CODE} text-[var(--t-muted)]`}>{e.location}</p>}
+              {e.description && <p className={`${BODY} mt-2`}>{e.description}</p>}
+              {e.achievements.length > 0 && (
+                <ul className={`${BODY} mt-3 space-y-2`}>
+                  {e.achievements.map((a, j) => (
+                    <li key={j} className="grid grid-cols-[2ch_1fr]">
+                      <span className="text-[var(--portfolio-accent)]" aria-hidden="true">
+                        +
+                      </span>
+                      <span className="min-w-0">{a}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </li>
         )
       })}
@@ -163,42 +226,53 @@ function Experience({ data }: { data: PreparedPortfolio }) {
 
 function Education({ data }: { data: PreparedPortfolio }) {
   return (
-    <ul className="divide-y divide-[var(--t-border)] border-y border-[var(--t-border)] text-[13px]">
-      {data.education.map((e, i) => {
-        const range = dateRange(e.startDate, e.endDate)
-        const degree = joinText([e.degree, e.field], ' in ')
-        return (
-          <li key={i} className="grid gap-1 py-3 @3xl:grid-cols-[10rem_1fr] @3xl:gap-6">
-            <span className="text-[var(--t-muted)]">{range ?? ''}</span>
-            <div className="min-w-0">
-              <h3 className="font-semibold">{degree ?? e.institution}</h3>
-              {degree && e.institution && <p className="text-[var(--t-muted)]">{e.institution}</p>}
-            </div>
-          </li>
-        )
-      })}
-    </ul>
+    <table className="w-full border-collapse text-left">
+      <caption className="sr-only">Education</caption>
+      <thead className={`${CODE} hidden text-[var(--t-muted)] @min-[40rem]:table-header-group`}>
+        <tr className="border-b border-[var(--t-line)]">
+          <th scope="col" className="w-[20ch] py-2 pr-4 font-normal">
+            years
+          </th>
+          <th scope="col" className="py-2 pr-4 font-normal">
+            degree
+          </th>
+          <th scope="col" className="py-2 font-normal">
+            institution
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.education.map((e, i) => {
+          const degree = joinText([e.degree, e.field], ' in ')
+          const cell = 'block py-0.5 @min-[40rem]:table-cell @min-[40rem]:py-3 @min-[40rem]:pr-4 align-top'
+          return (
+            <tr key={i} className="block border-b border-[var(--t-line)] py-3 @min-[40rem]:table-row @min-[40rem]:py-0">
+              <td className={`${cell} ${CODE} text-[var(--t-muted)]`}>{dateRange(e.startDate, e.endDate) ?? ''}</td>
+              <td className={`${cell} text-[1rem] leading-[1.6] font-semibold`}>{degree ?? e.institution}</td>
+              <td className={`${cell} text-[1rem] leading-[1.6] text-[var(--t-muted)]`}>{degree ? e.institution : ''}</td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }
 
 function Certifications({ data }: { data: PreparedPortfolio }) {
   return (
-    <ul className="space-y-2 text-[13px]">
+    <ul className="space-y-3">
       {data.certifications.map((c, i) => (
-        <li key={i} className="flex gap-2">
-          <span className="text-[var(--portfolio-accent)]" aria-hidden="true">[✓]</span>
-          <div className="min-w-0">
+        <li key={i} className="grid grid-cols-[4ch_1fr]">
+          <span className={`${CODE} text-[var(--portfolio-accent)]`} aria-hidden="true">
+            [✓]
+          </span>
+          <div className="min-w-0 text-[1rem] leading-[1.6]">
             <h3 className="inline font-semibold">{c.name}</h3>
-            {joinText([c.issuer, c.date]) && <span className="text-[var(--t-muted)]"> ({joinText([c.issuer, c.date])})</span>}
+            {joinText([c.issuer, c.date]) && <span className="text-[var(--t-muted)]"> · {joinText([c.issuer, c.date])}</span>}
             {c.credentialUrl && (
               <>
                 {' '}
-                <TrackedLink
-                  href={c.credentialUrl}
-                  event="social_click"
-                  meta={{ platform: 'CREDENTIAL', certification: c.name }}
-                  className="underline underline-offset-4 hover:text-[var(--portfolio-accent)]"
-                >
+                <TrackedLink href={c.credentialUrl} event="social_click" meta={{ platform: 'CREDENTIAL', certification: c.name }} className={LINK}>
                   verify
                 </TrackedLink>
               </>
@@ -210,141 +284,174 @@ function Certifications({ data }: { data: PreparedPortfolio }) {
   )
 }
 
-function Contact({ data }: { data: PreparedPortfolio }) {
+function Contact({ data, preview }: { data: PreparedPortfolio; preview: boolean }) {
+  const email = data.contacts.find((c) => c.key === 'email')
   return (
-    <>
-      <Prompt>contact --list</Prompt>
-      <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-4 gap-y-2 text-[13px]">
-        {data.contacts.map((c) => (
-          <div key={c.key} className="contents">
-            <dt className="text-[var(--t-muted)]">{c.key}</dt>
-            <dd className="min-w-0">
-              <ContactAnchor contact={c} className="underline decoration-[var(--portfolio-accent)] underline-offset-4 hover:text-[var(--portfolio-accent)] [overflow-wrap:anywhere]">
-                {c.display}
-              </ContactAnchor>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </>
+    <div className="grid gap-8 @min-[64rem]:grid-cols-[1fr_1.2fr] @min-[64rem]:gap-12">
+      {data.contacts.length > 0 && (
+        <div>
+          <Prompt cmd="contact --list" className="mb-4" />
+          <dl className={`${CODE} grid grid-cols-[10ch_1fr] gap-y-2`}>
+            {data.contacts.map((c) => (
+              <div key={c.key} className="contents">
+                <dt className="text-[var(--t-muted)]">{c.key}</dt>
+                <dd className="min-w-0">
+                  <ContactAnchor contact={c} className={`${LINK} [overflow-wrap:anywhere]`}>
+                    {c.display}
+                  </ContactAnchor>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      <div className={`${RADIUS} min-w-0 border border-[var(--t-line)] bg-[var(--t-card)] p-4 @min-[40rem]:p-6`}>
+        <Prompt cmd="./send-message.sh" className="mb-4" />
+        <ContactForm
+          mailto={email?.href}
+          preview={preview}
+          buttonClassName={`${CODE} ${RADIUS} bg-[var(--portfolio-accent-fill)] px-5 py-2 font-semibold text-[var(--portfolio-on-accent-fill)] hover:opacity-90 ${FOCUS}`}
+        />
+      </div>
+    </div>
   )
 }
 
-export default function TerminalTemplate({ portfolio }: { portfolio: Portfolio }) {
-  const data = preparePortfolio(portfolio)
+export default function TerminalTemplate({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
+  const data = polishPortfolio(preparePortfolio(portfolio))
   const p = portfolio.content.specification.theme.mode === 'dark' ? PALETTE.dark : PALETTE.light
-  const heroSplit = data.layout.hero === 'split'
   const heroCentered = data.layout.hero === 'centered'
+  // "LATHIKASRI M" reads as a shout in a heading, so names get the same title-casing as other resume text.
+  const name = cleanTitle(data.name) || null
 
-  const render: Record<SectionId, () => React.ReactNode> = {
-    hero: () => null,
-    about: () => (
-      <blockquote className="border-l-2 border-[var(--portfolio-accent)] pl-4 text-[14px] leading-7">{data.summary}</blockquote>
-    ),
-    skills: () => <Skills data={data} />,
-    projects: () => <Projects data={data} />,
-    experience: () => <Experience data={data} />,
-    education: () => <Education data={data} />,
-    certifications: () => <Certifications data={data} />,
-    contact: () => <Contact data={data} />,
+  // Real skills only, grouped by category; an uncategorised pile becomes one "skills" key.
+  const groups = data.skillGroups
+    .map((g) => ({ key: (g.category ?? 'skills').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'skills', names: g.names.filter(isRealSkill) }))
+    .filter((g) => g.names.length > 0)
+  const skillCount = groups.reduce((n, g) => n + g.names.length, 0)
+  // The summary is printed in the hero (`cat about.md`), so it has no section of its own.
+  const sections = data.sections.filter((id) => id !== 'about' && (id !== 'skills' || skillCount > 0)) as Array<Exclude<SectionId, 'hero' | 'about'>>
+  const tabs = [{ id: 'hero', label: FILES.hero }, ...sections.map((id) => ({ id, label: FILES[id] }))]
+  const title = name ?? data.headline ?? 'Portfolio'
+  const slug = (name ?? 'portfolio').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'portfolio'
+  const links = data.contacts.filter((c) => c.key !== 'phone')
+  // Typing timeline: name, then headline, then about.md; each line gets at most ~1.6s.
+  const nameMs = Math.min(title.length * 45, 1000)
+  const headMs = data.headline ? Math.min(data.headline.length * 30, 1000) : 0
+  const aboutMs = data.summary ? Math.min(data.summary.length * 12, 2200) : 0
+
+  const render: Record<Exclude<SectionId, 'hero' | 'about'>, React.ReactNode> = {
+    skills: <Skills groups={groups} />,
+    experience: <Experience data={data} />,
+    projects: <Projects data={data} />,
+    education: <Education data={data} />,
+    certifications: <Certifications data={data} />,
+    contact: <Contact data={data} preview={preview} />,
   }
 
   return (
     <div
-      className="min-h-screen bg-[var(--t-bg)] px-3 py-4 text-[var(--t-text)] @3xl:px-8 @3xl:py-10"
+      className={`min-h-screen bg-[var(--t-bg)] py-4 text-[var(--t-ink)] @min-[48rem]:px-8 @min-[48rem]:py-10 [font-family:var(--t-sans)]`}
       style={
         {
           '--t-bg': `var(--portfolio-surface, ${p.bg})`,
-          '--t-surface': p.surface,
-          '--t-border': p.border,
-          '--t-text': `var(--portfolio-ink, ${p.text})`,
+          '--t-bar': p.bar,
+          '--t-card': p.card,
+          '--t-line': p.line,
+          '--t-ink': `var(--portfolio-ink, ${p.ink})`,
           '--t-muted': `var(--portfolio-muted, ${p.muted})`,
-          '--tpl-heading': 'var(--portfolio-font-heading, var(--font-geist-mono), ui-monospace, monospace)',
-          fontFamily: 'var(--portfolio-font-body, var(--font-geist-mono), ui-monospace, monospace)',
+          '--t-str': p.str,
+          '--form-error': p.error,
+          '--t-mono': 'var(--portfolio-font-heading, var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace)',
+          '--t-sans': 'var(--portfolio-font-body, var(--font-inter), ui-sans-serif, system-ui, sans-serif)',
           backgroundImage: `linear-gradient(${p.grid} 1px, transparent 1px), linear-gradient(90deg, ${p.grid} 1px, transparent 1px)`,
-          backgroundSize: '28px 28px',
+          backgroundSize: '32px 32px',
         } as React.CSSProperties
       }
     >
-      <div className="mx-auto max-w-[1100px] overflow-clip rounded-[var(--portfolio-radius,8px)] border border-[var(--t-border)] bg-[var(--t-bg)] shadow-[0_24px_60px_-30px_rgba(0,0,0,0.45)]">
-        <header className="sticky top-0 z-10 border-b border-[var(--t-border)] bg-[var(--t-surface)]">
-          <div className="flex items-center gap-3 px-4 py-2.5">
-            <span className="flex gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
+      <noscript>
+        <style>{NO_SCRIPT_CSS}</style>
+      </noscript>
+      <div className={`mx-auto w-full max-w-[1120px] ${RADIUS} overflow-clip border border-[var(--t-line)] bg-[var(--t-bg)] shadow-[0_32px_80px_-40px_rgba(0,0,0,0.6)]`}>
+        <header className="sticky top-0 z-10 border-b border-[var(--t-line)] bg-[var(--t-bar)]">
+          <div className={`${PAD} flex items-center gap-4 py-3`}>
+            <span className="flex gap-2" aria-hidden="true">
+              <span className="h-3 w-3 rounded-full bg-[#FF5F57]" />
+              <span className="h-3 w-3 rounded-full bg-[#FEBC2E]" />
+              <span className="h-3 w-3 rounded-full bg-[#28C840]" />
             </span>
-            <span className="truncate text-[12px] text-[var(--t-muted)]">
-              ~/{(data.name ?? 'portfolio').toLowerCase().replace(/\s+/g, '-')}
-            </span>
+            <span className={`${CODE} min-w-0 truncate text-[var(--t-muted)]`}>~/{slug}</span>
           </div>
-          {data.sections.length > 0 && (
-            <nav aria-label="Sections" className="border-t border-[var(--t-border)]">
-              <ul className="flex flex-wrap text-[12px]">
-                {data.sections.map((id) => (
-                  <li key={id}>
-                    <a href={`#${id}`} className="block border-r border-[var(--t-border)] px-3 py-2 text-[var(--t-muted)] hover:bg-[var(--t-bg)] hover:text-[var(--t-text)]">
-                      {FILES[id]}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          {tabs.length > 1 && (
+            <nav aria-label="Sections" className="overflow-x-auto border-t border-[var(--t-line)] [scrollbar-width:none]">
+              <SectionNav
+                items={tabs}
+                className="flex w-max min-w-full"
+                linkClassName={`${CODE} block border-r border-[var(--t-line)] px-4 py-2 whitespace-nowrap text-[var(--t-muted)] hover:bg-[var(--t-bg)] hover:text-[var(--t-ink)] aria-[current=location]:bg-[var(--t-bg)] aria-[current=location]:text-[var(--t-ink)] aria-[current=location]:shadow-[inset_0_2px_0_var(--portfolio-accent)] ${FOCUS}`}
+              />
             </nav>
           )}
         </header>
 
         <main>
-          <section id="hero" className={`px-4 py-12 @3xl:px-8 @3xl:py-16 ${heroSplit ? '@4xl:grid @4xl:grid-cols-[1fr_18rem] @4xl:gap-10' : ''}`}>
-            <div className={heroCentered ? 'text-center' : ''}>
-              <Prompt>whoami</Prompt>
-              <h1 className="[font-family:var(--tpl-heading)] mt-2 text-[clamp(1.9rem,7cqi,3.6rem)] leading-[1.05] font-bold tracking-tight">
-                {data.name ?? data.headline ?? 'Portfolio'}
-                <span className="ml-1 inline-block h-[0.85em] w-[0.5em] translate-y-[0.1em] bg-[var(--portfolio-accent)] motion-safe:animate-pulse" aria-hidden="true" />
+          <section id="hero" aria-labelledby="hero-title" className={`${PAD} scroll-mt-24`} style={{ paddingBlock: D(5) }}>
+            <div className={`${heroCentered ? 'mx-auto text-center' : ''} max-w-[62ch] @min-[64rem]:max-w-[72ch]`}>
+              <Prompt cmd="whoami" />
+              <h1 id="hero-title" className={`${MONO} mt-2 text-[clamp(2rem,5.5cqi,3.5rem)] leading-[1.1] font-bold tracking-[-0.02em] text-balance [overflow-wrap:anywhere]`}>
+                <Typed text={title} duration={nameMs} />
               </h1>
-              {data.name && data.headline && (
+              {data.headline && name && (
                 <>
-                  <div className="mt-6">
-                    <Prompt>cat role.txt</Prompt>
-                  </div>
-                  <p className="mt-1 text-[15px] @3xl:text-lg">{data.headline}</p>
+                  <Prompt cmd="cat role.txt" className="mt-8" />
+                  <p className={`${SANS} mt-2 text-[clamp(1.125rem,2cqi,1.375rem)] leading-[1.4] font-medium text-balance`}>
+                    <Typed text={data.headline} delay={nameMs + 200} duration={headMs} />
+                  </p>
                 </>
               )}
-              {data.location && <p className="mt-3 text-[13px] text-[var(--t-muted)]"># {data.location}</p>}
-            </div>
-            {data.contacts.length > 0 && (
-              <ul
-                className={`mt-8 flex flex-wrap gap-2 text-[13px] ${heroCentered ? 'justify-center' : ''} ${
-                  heroSplit ? '@4xl:mt-0 @4xl:flex-col @4xl:self-end' : ''
-                }`}
-                aria-label="Links"
-              >
-                {data.contacts
-                  .filter((c) => c.key !== 'phone')
-                  .map((c) => (
+              {data.summary && (
+                <div id="about" className="scroll-mt-24">
+                  <Prompt cmd="cat about.md" className="mt-8" />
+                  <p className={`${BODY} mt-2 ${heroCentered ? 'mx-auto' : ''}`}>
+                    <Typed text={data.summary} delay={nameMs + headMs + 400} duration={aboutMs} />
+                    <span className="ml-1 inline-block h-[1em] w-[0.55ch] translate-y-[0.15em] bg-[var(--portfolio-accent)] motion-safe:animate-pulse" aria-hidden="true" />
+                  </p>
+                </div>
+              )}
+              {data.location && <p className={`${CODE} mt-6 text-[var(--t-muted)]`}># {data.location}</p>}
+              {links.length > 0 && (
+                <ul className={`mt-8 flex flex-wrap gap-3 ${heroCentered ? 'justify-center' : ''}`} aria-label="Links">
+                  {links.map((c) => (
                     <li key={c.key}>
-                      <ContactAnchor
-                        contact={c}
-                        className="inline-block rounded border border-[var(--t-border)] bg-[var(--t-surface)] px-3 py-1.5 hover:border-[var(--portfolio-accent)] hover:text-[var(--portfolio-accent)]"
-                      >
+                      <ContactAnchor contact={c} className={OPEN_BTN}>
                         --{c.key}
                       </ContactAnchor>
                     </li>
                   ))}
-              </ul>
-            )}
+                </ul>
+              )}
+            </div>
           </section>
 
-          {data.sections.map((id) => (
+          {sections.map((id) => (
             <Section key={id} id={id}>
-              {render[id]()}
+              {render[id]}
             </Section>
           ))}
         </main>
 
-        <footer className="border-t border-[var(--t-border)] px-4 py-4 text-[12px] text-[var(--t-muted)] @3xl:px-8">
-          <span aria-hidden="true">$ exit</span>
-          <span className="sr-only">End of portfolio</span>
-          {data.name && <span className="float-right">© {new Date().getFullYear()} {data.name}</span>}
+        <footer className={`${CODE} flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-[var(--t-line)] bg-[var(--t-bar)] py-2 text-[0.8125rem] text-[var(--t-muted)] ${PAD}`}>
+          <span className="flex items-center gap-4">
+            <span className="flex items-center gap-1.5">
+              <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
+              main
+            </span>
+            <span>UTF-8</span>
+            <span>LF</span>
+          </span>
+          <span>
+            {data.projects.length > 0 && `${data.projects.length} projects · `}© {new Date().getFullYear()}
+            {name && <> {name}</>}
+          </span>
         </footer>
       </div>
     </div>
