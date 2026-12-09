@@ -12,7 +12,7 @@
     "@aws-sdk/client-s3": "^3.1183.0",
     "@aws-sdk/s3-request-presigner": "^3.1183.0",
     "@base-ui/react": "^1.7.0",
-    "@neondatabase/auth": "^0.6.0-beta",
+    "@clerk/nextjs": "^7.12.4",
     "@neondatabase/serverless": "^1.2.2",
     "@supabase/ssr": "^0.12.4",
     "@supabase/supabase-js": "^2.112.2",

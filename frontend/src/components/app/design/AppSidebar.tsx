@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { LayoutGrid, LayoutTemplate, Briefcase, FileText, Settings, HelpCircle, BarChart2, LogOut } from 'lucide-react'
-import { authClient } from '@/lib/auth-client'
+import { useClerk } from '@clerk/nextjs'
 
 interface AppSidebarProps {
   user: {
@@ -18,13 +18,14 @@ interface AppSidebarProps {
 
 export default function AppSidebar({ user, isOpen, onClose, currentPath }: AppSidebarProps) {
   const router = useRouter()
+  const { signOut } = useClerk()
   const [signingOut, setSigningOut] = useState(false)
 
   const handleSignOut = async () => {
     setSigningOut(true)
     try {
-      await authClient.signOut()
-      router.push('/login')
+      await signOut()
+      router.push('/sign-in')
       router.refresh()
     } finally {
       setSigningOut(false)
