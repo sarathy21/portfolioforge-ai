@@ -108,3 +108,47 @@ test('terminal: custom accent, fonts and radius apply and no default accent is h
   assert.match(html, /--portfolio-font-body:/)
   assert.match(html, /--portfolio-radius:/)
 })
+
+test('scholar: demo data renders sidebar, sections, print button and contact form (light, dark, preview)', async () => {
+  for (const [mode, preview] of [['light', false], ['dark', false], ['light', true]] as const) {
+    const html = await render(makeDemoPortfolio('scholar', mode), preview)
+    assert.match(html, /data-template="scholar"/)
+    assert.equal(h1Count(html), 1)
+    assert.doesNotMatch(visible(html), /\bnull\b|\bundefined\b/)
+    assert.match(html, /<nav[^>]*aria-label="Contents"/)
+    for (const id of ['about', 'education', 'experience', 'projects', 'skills', 'certifications', 'contact']) assert.ok(html.includes(`<section id="${id}"`), `${id} section missing`)
+    assertNoEmptySection(html)
+    assert.match(html, /Print \/ Save as PDF/)
+    assert.match(html, /@media print/)
+    assert.match(html, /<form/)
+    assert.match(html, /first-letter:float-left/, 'drop cap')
+    assert.doesNotMatch(visible(html), /\.\./)
+  }
+})
+
+test('scholar: messy data hides junk skills, keeps them in one group, and drops empty sections', async () => {
+  for (const mode of ['light', 'dark'] as const) {
+    const html = await render(messy('scholar', mode))
+    assert.equal(h1Count(html), 1)
+    assert.doesNotMatch(visible(html), /\bnull\b|\bundefined\b/)
+    assertNoEmptySection(html)
+    for (const junk of JUNK) assert.ok(!visible(html).includes(junk), `junk skill shown: ${junk}`)
+    assert.match(visible(html), /\+\s*25\s*more/)
+    for (const id of ['experience', 'education', 'certifications', 'contact']) assert.ok(!html.includes(`<section id="${id}"`), `${id} rendered with no data`)
+    assert.doesNotMatch(html, /<form/)
+  }
+})
+
+test('scholar: only a name renders one h1 and no sections', async () => {
+  const html = await render(makeDemoPortfolio('scholar', 'light', bareData))
+  assert.equal(h1Count(html), 1)
+  assert.doesNotMatch(html, /<form|<h2|<section id="(?!hero)/)
+})
+
+test('scholar: custom fonts apply', async () => {
+  const base = makeDemoPortfolio('scholar', 'light')
+  const custom = { ...base, content: { ...base.content, specification: { ...base.content.specification, theme: { mode: 'light', accent: 'purple', custom: { headingFont: 'fraunces', bodyFont: 'inter' } } } } } as unknown as Portfolio
+  const html = await render(custom)
+  assert.match(html, /--portfolio-font-heading:/)
+  assert.match(html, /--portfolio-font-body:/)
+})

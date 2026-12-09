@@ -108,7 +108,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     bestFor: 'Researchers, teachers and healthcare professionals',
     tier: 'free',
     isNew: false,
-    description: 'A calm, book-like page with a serif column and publication-style lists.',
+    description: 'A journal-style CV: sticky sidebar, serif type, citation-formatted work and a print-ready layout.',
     wireframe: (
       <div className="flex h-full w-full justify-center overflow-hidden bg-[#FBF8F1] pt-3">
         <div className="flex w-1/2 flex-col items-center gap-1">
