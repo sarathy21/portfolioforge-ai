@@ -152,3 +152,55 @@ test('scholar: custom fonts apply', async () => {
   assert.match(html, /--portfolio-font-heading:/)
   assert.match(html, /--portfolio-font-body:/)
 })
+
+test('studio: demo data renders hero, marquee, numbered work with index, numbered skills and the closing CTA form', async () => {
+  for (const [mode, preview] of [['light', false], ['dark', false], ['light', true]] as const) {
+    const html = await render(makeDemoPortfolio('studio', mode), preview)
+    assert.match(html, /data-template="studio"/)
+    assert.equal(h1Count(html), 1)
+    assert.doesNotMatch(visible(html), /\bnull\b|\bundefined\b/)
+    assert.match(html, /<nav[^>]*aria-label="Sections"/)
+    for (const id of ['about', 'skills', 'experience', 'projects', 'education', 'certifications', 'contact']) assert.ok(html.includes(`<section id="${id}"`), `${id} section missing`)
+    assertNoEmptySection(html)
+    assert.match(html, /st-marquee/)
+    assert.match(html, /@media \(prefers-reduced-motion: reduce\)/)
+    assert.match(visible(html), /01[\s\S]*Ledger[\s\S]*02[\s\S]*PortfolioForge/)
+    assert.match(html, /Index/)
+    assert.match(html, /<blockquote/)
+    assert.match(visible(html), /Let’s work together|Let&#x27;s work together|Let's work together/)
+    assert.match(html, /<form/)
+    // no uploads: placeholder covers and avatar, never a broken image
+    assert.match(html, /src="\/demo\/cover-1\.svg"/)
+    assert.match(html, /src="\/demo\/avatar-2\.svg"/)
+  }
+})
+
+test('studio: messy data caps skills at 12 numbered rows, hides junk, uses placeholder covers, drops empty sections', async () => {
+  for (const mode of ['light', 'dark'] as const) {
+    const html = await render(messy('studio', mode))
+    assert.equal(h1Count(html), 1)
+    assert.doesNotMatch(visible(html), /\bnull\b|\bundefined\b/)
+    assertNoEmptySection(html)
+    for (const junk of JUNK) assert.ok(!visible(html).includes(junk), `junk skill shown: ${junk}`)
+    assert.match(visible(html), /\+\s*31\s*more/)
+    assert.equal(html.split('<section id="skills"')[1].split('</section>')[0].match(/<li /g)?.length, 12)
+    assert.match(html, /src="\/demo\/cover-1\.svg"/)
+    assert.match(html, /src="\/demo\/cover-2\.svg"/)
+    for (const id of ['experience', 'education', 'certifications', 'contact']) assert.ok(!html.includes(`<section id="${id}"`), `${id} rendered with no data`)
+    assert.doesNotMatch(html, /<form/)
+  }
+})
+
+test('studio: only a name renders one h1, no sections, no marquee, no form', async () => {
+  const html = await render(makeDemoPortfolio('studio', 'light', bareData))
+  assert.equal(h1Count(html), 1)
+  assert.doesNotMatch(html, /<form|<h2|st-marquee"|<section id="(?!hero)/)
+})
+
+test('studio: a long single-word name is sized by its length, never broken mid-word', async () => {
+  const long = { ...MESSY, personal: { ...MESSY.personal, name: 'Venkataraghavan Subramaniam' } }
+  const html = await render(makeDemoPortfolio('studio', 'light', long))
+  assert.equal(h1Count(html), 1)
+  assert.match(html, /font-size:max\(2\.25rem, min\(10\.5rem, calc\(86cqi \/ 8\.40\)\)\)/)
+  assert.doesNotMatch(html, /break-all|break-word/)
+})

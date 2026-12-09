@@ -88,7 +88,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     bestFor: 'Designers and marketers who lead with their work',
     tier: 'free',
     isNew: false,
-    description: 'Huge type, thick borders and bold colour blocks, with your work leading the page.',
+    description: 'Oversized editorial type, a skills marquee, an asymmetric numbered work grid and a bold closing call to action.',
     wireframe: (
       <div className="flex h-full w-full flex-col overflow-hidden bg-white p-2">
         <div className="text-[26px] leading-[0.85] font-black tracking-tighter text-black">Aa</div>
