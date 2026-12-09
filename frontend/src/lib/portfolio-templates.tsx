@@ -26,7 +26,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     bestFor: 'Developers and engineers who want a code-first look',
     tier: 'free',
     isNew: false,
-    description: 'A dark code-editor look with a command-prompt intro and repo-style project cards.',
+    description: 'A code-editor window with tabs, a typed command-prompt intro, JSON skills, a git-log career and repo-style project cards.',
     wireframe: (
       <div className="flex h-full w-full flex-col overflow-hidden bg-[#0E1013] p-2 font-mono">
         <div className="flex flex-1 flex-col overflow-hidden rounded border border-[#2A3039]">
@@ -88,7 +88,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     bestFor: 'Designers and marketers who lead with their work',
     tier: 'free',
     isNew: false,
-    description: 'Huge type, thick borders and bold colour blocks, with your work leading the page.',
+    description: 'Oversized editorial type, a skills marquee, an asymmetric numbered work grid and a bold closing call to action.',
     wireframe: (
       <div className="flex h-full w-full flex-col overflow-hidden bg-white p-2">
         <div className="text-[26px] leading-[0.85] font-black tracking-tighter text-black">Aa</div>
@@ -108,7 +108,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     bestFor: 'Researchers, teachers and healthcare professionals',
     tier: 'free',
     isNew: false,
-    description: 'A calm, book-like page with a serif column and publication-style lists.',
+    description: 'A journal-style CV: sticky sidebar, serif type, citation-formatted work and a print-ready layout.',
     wireframe: (
       <div className="flex h-full w-full justify-center overflow-hidden bg-[#FBF8F1] pt-3">
         <div className="flex w-1/2 flex-col items-center gap-1">
