@@ -12,6 +12,7 @@ import CrimsonTemplate from './templates/CrimsonTemplate'
 import NebulaTemplate from './templates/NebulaTemplate'
 import RubyTemplate from './templates/RubyTemplate'
 import CobaltTemplate from './templates/CobaltTemplate'
+import LuminaTemplate from './templates/LuminaTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
@@ -26,6 +27,7 @@ const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; 
   scholar: ScholarTemplate,
   spark: SparkTemplate,
   bento: BentoTemplate,
+  lumina: LuminaTemplate,
 }
 
 // Light-mode accents are dark enough for 4.5:1 text on white; dark-mode accents are light enough on near-black.
@@ -44,6 +46,7 @@ const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string 
   nebula: { light: '#5b3df5', dark: '#7c5cff' },
   ruby: { light: '#dc1430', dark: '#ff5a67' },
   cobalt: { light: '#0b4ff5', dark: '#5b8cff' },
+  lumina: { light: '#7c5cff', dark: '#9b82ff' },
 }
 
 /** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */

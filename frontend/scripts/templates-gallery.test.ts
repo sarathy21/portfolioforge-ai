@@ -119,7 +119,7 @@ test('gallery recommendation follows the latest analysed resume', async () => {
   assert.equal(recommendForAnalysis({ professional: { headline: 'Commerce graduate', summary: null }, experience: [], skills: [] }), 'bento')
   assert.equal(
     recommendForAnalysis({ professional: { headline: 'Brand designer', summary: 'Figma and branding.' }, experience: [{ role: 'Designer' }], skills: [] }),
-    'crimson'
+    'lumina'
   )
   assert.equal(
     recommendForAnalysis({ professional: { headline: 'Content marketing lead', summary: 'SEO and social media.' }, experience: [{ role: 'Marketing Manager' }], skills: [] }),

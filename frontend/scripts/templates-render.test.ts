@@ -121,7 +121,7 @@ test('fallback designer picks a template by career stage and field', async () =>
       skills: [{ name: 'Figma', category: null, proficiency: null }, { name: 'Illustrator', category: null, proficiency: null }],
       experience: [{ ...FULL.experience[0], role: 'Visual Designer' }],
     })
-    assert.equal(designer.template, 'crimson')
+    assert.equal(designer.template, 'lumina')
 
     const business = await designPortfolio({
       ...FULL,

@@ -1,6 +1,6 @@
 // Single source of truth for portfolio template ids. Safe to import from client and server code.
 
-export const TEMPLATE_IDS = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento', 'crimson', 'nebula', 'ruby', 'cobalt'] as const;
+export const TEMPLATE_IDS = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento', 'crimson', 'nebula', 'ruby', 'cobalt', 'lumina'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export const DEFAULT_TEMPLATE: TemplateId = 'terminal';
@@ -24,6 +24,7 @@ export const DEFAULT_TEMPLATE_MODE: Record<TemplateId, 'light' | 'dark'> = {
   nebula: 'dark',
   ruby: 'light',
   cobalt: 'light',
+  lumina: 'light',
 };
 
 export function isTemplateId(value: unknown): value is TemplateId {
@@ -69,7 +70,7 @@ export function recommendForAnalysis(analysis: {
   return recommendTemplate(inferDirection(text), !(analysis.experience ?? []).length, text);
 }
 
-const DESIGNER_RE = /\b(designer|ui\/ux|ux|ui design|product design|graphic design|figma)\b/i;
+const DESIGNER_RE = /\b(designer|web design(?:er)?|ui\/ux|ux|ui design|product design|graphic design|figma)\b/i;
 
 // Technical work plus the degrees CS and MCA students list before they have any experience.
 const DEVELOPER_RE = /\b(developer|engineer(?:ing)?|software|programming|javascript|typescript|python|java|react|node(?:\.js)?|devops|machine learning|cloud|aws|sql|backend|frontend|full[- ]?stack|docker|api|html|css|computer science|computer applications|mca|bca)\b/i;
@@ -77,12 +78,12 @@ const DEVELOPER_RE = /\b(developer|engineer(?:ing)?|software|programming|javascr
 /**
  * Template suggested from the chosen direction and career stage. `text` (headline, roles, skills) decides
  * the finer split: developers, engineers and CS/MCA students and freshers get Nebula; designers and UI/UX
- * people get Crimson; other creative work (marketing, content) keeps Studio.
+ * people get Lumina; other creative work (marketing, content) keeps Studio.
  */
 export function recommendTemplate(direction: string, isEarlyCareer: boolean, text = ''): TemplateId {
   const developer = direction === 'technical' && DEVELOPER_RE.test(text);
   if (isEarlyCareer) return developer ? 'nebula' : 'bento';
-  if (direction === 'creative' && DESIGNER_RE.test(text)) return 'crimson';
+  if (direction === 'creative' && DESIGNER_RE.test(text)) return 'lumina';
   if (direction === 'creative') return 'studio';
   if (direction === 'professional') return 'executive';
   return developer ? 'nebula' : 'terminal';
