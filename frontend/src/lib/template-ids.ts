@@ -1,6 +1,6 @@
 // Single source of truth for portfolio template ids. Safe to import from client and server code.
 
-export const TEMPLATE_IDS = ['terminal', 'executive', 'studio', 'scholar', 'spark', 'bento', 'crimson', 'nebula', 'ruby', 'cobalt', 'lumina'] as const;
+export const TEMPLATE_IDS = ['ruby', 'cobalt', 'lumina', 'terminal', 'executive', 'studio', 'scholar', 'spark', 'bento', 'crimson', 'nebula'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export const DEFAULT_TEMPLATE: TemplateId = 'terminal';
