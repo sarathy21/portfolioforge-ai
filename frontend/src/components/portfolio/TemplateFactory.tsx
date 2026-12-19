@@ -13,6 +13,7 @@ import NebulaTemplate from './templates/NebulaTemplate'
 import RubyTemplate from './templates/RubyTemplate'
 import CobaltTemplate from './templates/CobaltTemplate'
 import LuminaTemplate from './templates/LuminaTemplate'
+import RequestTemplate from './templates/RequestTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
@@ -21,6 +22,7 @@ const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; 
   nebula: NebulaTemplate,
   ruby: RubyTemplate,
   cobalt: CobaltTemplate,
+  request: RequestTemplate,
   terminal: TerminalTemplate,
   executive: ExecutiveTemplate,
   studio: StudioTemplate,
@@ -47,6 +49,7 @@ const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string 
   ruby: { light: '#dc1430', dark: '#ff5a67' },
   cobalt: { light: '#0b4ff5', dark: '#5b8cff' },
   lumina: { light: '#7c5cff', dark: '#9b82ff' },
+  request: { light: '#3b3bff', dark: '#7c7cff' },
 }
 
 /** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */

@@ -235,6 +235,39 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  request: {
+    name: 'Request',
+    category: 'Personal brand',
+    audience: ['Tech', 'Creative'],
+    bestFor: 'Developers and makers who want a personal, story-led page with a clear journey',
+    tier: 'free',
+    isNew: true,
+    description: 'The sarathy.me design: a floating pill nav, an arch portrait with lime accents, numbered chapters in bento cards, a git-log journey and a travelling progress bar.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#F5F6FA]">
+        <div className="mx-auto mt-1.5 h-2 w-16 rounded-full border border-[#DCDFEC] bg-white" />
+        <div className="flex flex-1 items-center gap-2 px-2">
+          <div className="flex-1 space-y-1">
+            <div className="h-2.5 w-12 rounded-sm bg-[#0E1330]" />
+            <div className="relative h-2.5 w-9">
+              <div className="absolute inset-x-0 bottom-0 h-1.5 bg-[#D6F25B]" />
+            </div>
+            <div className="h-1 w-14 rounded-sm bg-[#55597A]" />
+            <div className="mt-1 h-2 w-8 rounded-full bg-[#3B3BFF]" />
+          </div>
+          <div className="relative h-14 w-11 shrink-0">
+            <div className="absolute inset-0 -rotate-6 rounded-t-full bg-[#3B3BFF]" />
+            <div className="absolute inset-0 rounded-t-full border border-[#0E1330] bg-[#E8E9F5]" />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 border-t border-[#DCDFEC] bg-white px-2 py-1.5">
+          <span className="h-3 rounded-sm border border-[#DCDFEC] bg-[#F5F6FA]" />
+          <span className="h-3 rounded-sm border border-[#DCDFEC] bg-[#F5F6FA]" />
+          <span className="h-3 rounded-sm border border-[#DCDFEC] bg-[#F5F6FA]" />
+        </div>
+      </div>
+    ),
+  },
   cobalt: {
     name: 'Cobalt',
     category: 'Designer / UI-UX',
