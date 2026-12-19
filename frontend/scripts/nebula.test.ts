@@ -155,7 +155,7 @@ test('recommendation: developers, engineers and CS/MCA students and freshers get
   assert.equal(recommendTemplate('technical', true, ''), 'bento', 'a fresher with no technical signal keeps Bento')
   assert.equal(recommendTemplate('technical', false, 'Network administrator'), 'terminal')
   assert.equal(recommendTemplate('professional', true, 'MBA fresher'), 'bento')
-  assert.equal(recommendTemplate('creative', false, 'UI/UX designer who knows React'), 'crimson')
+  assert.equal(recommendTemplate('creative', false, 'UI/UX designer who knows React'), 'lumina')
   assert.equal(recommendForAnalysis(DEMO_RESUME), 'nebula')
   assert.equal(recommendForAnalysis(MESSY), 'nebula')
 })

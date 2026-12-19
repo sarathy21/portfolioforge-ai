@@ -198,17 +198,17 @@ test('contact form: only shown when the portfolio has an email address to open',
   assert.match(noEmail, /Use the contact details on this page/)
 })
 
-test('recommendation: designers and UI/UX get Crimson; other creative work keeps Studio', async () => {
+test('recommendation: designers and UI/UX get Lumina; other creative work keeps Studio', async () => {
   const { recommendTemplate, recommendForAnalysis, TEMPLATE_IDS, DEFAULT_TEMPLATE_MODE } = await import('../src/lib/template-ids')
   assert.ok((TEMPLATE_IDS as readonly string[]).includes('crimson'))
   assert.equal(DEFAULT_TEMPLATE_MODE.crimson, 'light')
-  assert.equal(recommendTemplate('creative', false, 'Senior UI/UX designer'), 'crimson')
+  assert.equal(recommendTemplate('creative', false, 'Senior UI/UX designer'), 'lumina')
   assert.equal(recommendTemplate('creative', false, 'Content marketing lead'), 'studio')
   assert.equal(recommendTemplate('creative', false), 'studio')
   assert.equal(recommendTemplate('creative', true, 'UI/UX designer'), 'bento', 'early career still wins')
   assert.equal(recommendTemplate('technical', false, 'Engineer who uses Figma'), 'nebula')
   assert.equal(
     recommendForAnalysis({ professional: { headline: 'Product designer', summary: 'UX and branding in Figma.' }, experience: [{ role: 'UX Designer' }], skills: [] }),
-    'crimson'
+    'lumina'
   )
 })

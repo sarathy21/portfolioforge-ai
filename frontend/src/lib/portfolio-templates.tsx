@@ -343,6 +343,48 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  lumina: {
+    name: 'Lumina',
+    category: 'Designer / Creative',
+    audience: ['Creative'],
+    bestFor: 'Designers, UI/UX leads and creatives who want an airy glassmorphic showcase',
+    tier: 'free',
+    isNew: true,
+    description: 'An airy lavender-white page with soft glass cards, concentric rings around your portrait, a 3-column work grid, expertise tiles and a numbered journey.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#f8f7fc]">
+        <div className="flex items-center gap-1 border-b border-[#e5e2f3] bg-white/80 px-2 py-1">
+          <span className="h-2 w-2 rounded-sm bg-[#7c5cff]" />
+          <span className="h-1 w-6 rounded-sm bg-[#141226]" />
+          <span className="ml-auto h-1 w-3 rounded-sm bg-[#a8a4c4]" />
+          <span className="h-1 w-3 rounded-sm bg-[#a8a4c4]" />
+          <span className="h-2 w-5 rounded-md border border-[#d6d1ed] bg-white" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 px-2 py-1.5">
+          <div className="flex-1 space-y-1">
+            <div className="h-1.5 w-6 rounded-full border border-[#e5e2f3] bg-white" />
+            <div className="h-2.5 w-12 rounded-sm bg-[#141226]" />
+            <div className="h-1.5 w-10 rounded-sm bg-[#7c5cff]" />
+            <div className="flex gap-1 pt-0.5">
+              <span className="h-2 w-7 rounded-md bg-[#7c5cff]" />
+              <span className="h-2 w-6 rounded-md border border-[#d6d1ed] bg-white" />
+            </div>
+          </div>
+          <div className="relative flex h-12 w-14 shrink-0 items-center justify-center">
+            <div className="h-10 w-10 rounded-full border border-[#dcd6f7] bg-white/80 p-1">
+              <div className="h-full w-full rounded-full bg-[#e9e4fa]" />
+            </div>
+            <div className="absolute -right-0.5 bottom-0 h-4 w-6 rounded border border-[#e5e2f3] bg-white/90 shadow-xs" />
+          </div>
+        </div>
+        <div className="grid grid-cols-3 gap-1 px-2 pb-1.5">
+          <span className="h-4 rounded border border-[#e5e2f3] bg-white" />
+          <span className="h-4 rounded border border-[#e5e2f3] bg-white" />
+          <span className="h-4 rounded border border-[#e5e2f3] bg-white" />
+        </div>
+      </div>
+    ),
+  },
 }
 
 export const PORTFOLIO_TEMPLATES: PortfolioTemplateDefinition[] = TEMPLATE_IDS.map((id) => ({ id, ...DEFINITIONS[id] }))
