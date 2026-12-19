@@ -62,26 +62,6 @@ export function isUserOwnedS3Key(userId: string, objectKey: string): boolean {
 }
 
 /**
- * Generates a presigned URL for an authenticated user to upload their resume directly to S3.
- */
-export async function generateResumeUploadUrl(userId: string, contentType: string) {
-  if (!userId) {
-    throw new Error('Access denied: Missing authenticated user ID');
-  }
-  const uniqueId = crypto.randomUUID();
-  const objectKey = `resumes/${userId}/${uniqueId}.pdf`;
-
-  const command = new PutObjectCommand({
-    Bucket: getBucketName(),
-    Key: objectKey,
-    ContentType: contentType,
-  });
-
-  const uploadUrl = await getSignedUrl(getS3Client(), command, { expiresIn: 300 });
-  return { uploadUrl, objectKey };
-}
-
-/**
  * Uploads a resume buffer directly to S3 under the authenticated user's prefix.
  */
 export async function uploadResumeBufferToS3(userId: string, buffer: Buffer, contentType: string) {

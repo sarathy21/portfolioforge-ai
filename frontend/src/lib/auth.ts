@@ -19,16 +19,18 @@ export function isAuthConfigured(): boolean {
 }
 
 export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
+  let userId: string | null;
   try {
-    const { userId } = await auth();
-    if (!userId) return null;
-    const user = await currentUser();
-    const email = user?.primaryEmailAddress?.emailAddress;
-    if (!user || !email) return null;
-    return { id: user.id, email, name: user.fullName ?? user.username ?? null };
+    ({ userId } = await auth());
   } catch {
     return null;
   }
+  if (!userId) return null;
+  // Not caught: a Clerk outage must surface as a server error, not as "you are signed out".
+  const user = await currentUser();
+  const email = user?.primaryEmailAddress?.emailAddress;
+  if (!user || !email) return null;
+  return { id: user.id, email, name: user.fullName ?? user.username ?? null };
 }
 
 export async function requireAuthenticatedUser(): Promise<AuthenticatedUser> {

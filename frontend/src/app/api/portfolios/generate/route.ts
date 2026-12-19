@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuthenticatedUser } from '@/lib/auth';
+import { HOUR_MS, rateLimit } from '@/lib/server/rate-limit';
 import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { ResumeAnalysisSchema } from '@/lib/server/services/nemotron.service';
 import { normalizeResumeAnalysis } from '@/lib/server/services/resume-normalizer.service';
@@ -20,6 +21,10 @@ export async function POST(req: NextRequest) {
 
   try {
     const user = await requireAuthenticatedUser();
+    // One shared hourly budget for the paid AI calls.
+    if (!rateLimit(`ai:${user.id}`, 20, HOUR_MS)) {
+      return NextResponse.json({ error: 'Too many AI requests. Please try again in an hour.' }, { status: 429 });
+    }
     const body = await req.json().catch(() => ({}));
     const { resumeId, template, direction } = body || {};
     console.log(`[Generate] request=${requestId} user=${user.id} start resumeId=${resumeId || 'latest'}`);
@@ -69,22 +74,22 @@ export async function POST(req: NextRequest) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '') || 'portfolio';
 
-    let finalSlug = baseSlug;
-    let attempt = 1;
-    while (await isSlugTaken(finalSlug)) {
-      attempt++;
-      finalSlug = `${baseSlug}-${attempt}`;
+    // Two people with the same name can pass isSlugTaken together; the unique constraint decides, and the loser retries.
+    let newPortfolio: Awaited<ReturnType<typeof createPortfolio>> | undefined;
+    for (let attempt = 1; !newPortfolio; attempt++) {
+      const slug = attempt === 1 ? baseSlug : `${baseSlug}-${attempt}`;
+      if (await isSlugTaken(slug)) continue;
+      try {
+        newPortfolio = await createPortfolio(user.id, {
+          resume_id: targetResume.id,
+          slug,
+          template: specification.template,
+          content: { specification, resumeAnalysis: normalizedAnalysis },
+        });
+      } catch (error) {
+        if ((error as { code?: string }).code !== '23505') throw error;
+      }
     }
-
-    const newPortfolio = await createPortfolio(user.id, {
-      resume_id: targetResume.id,
-      slug: finalSlug,
-      template: specification.template,
-      content: {
-        specification,
-        resumeAnalysis: normalizedAnalysis,
-      },
-    });
 
     console.log(`[Generate] request=${requestId} done totalMs=${Date.now() - tStart} portfolioId=${newPortfolio.id}`);
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuthenticatedUser } from '@/lib/auth';
+import { HOUR_MS, rateLimit } from '@/lib/server/rate-limit';
 import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { downloadResumeFromS3 } from '@/lib/server/services/resume.service';
 import { extractPdfText } from '@/lib/server/services/pdf.service';
@@ -18,6 +19,10 @@ export async function POST(
 
   try {
     const user = await requireAuthenticatedUser();
+    // One shared hourly budget for the paid AI calls.
+    if (!rateLimit(`ai:${user.id}`, 20, HOUR_MS)) {
+      return NextResponse.json({ error: 'Too many AI requests. Please try again in an hour.' }, { status: 429 });
+    }
     userId = user.id;
     const params = await context.params;
     resumeId = assertValidUuid(params.resumeId, 'resumeId');
