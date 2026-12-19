@@ -141,6 +141,7 @@ Choose the template by the person's field:
 - "ruby": the same people as "crimson"; a lighter, softer layout. Prefer "crimson" unless the user asks for "ruby".
 - "cobalt": also designers; a bold blue-and-black layout. Use only if the user asks for "cobalt".
 - "request": a light editorial page with an arch portrait, numbered chapters and a timeline. Use only if the user asks for "request".
+- "prestige": a premium dark-and-gold editorial layout for senior or client-facing people. Use only if the user asks for "prestige" or "premium".
 - "scholar": academic, research, teaching and medical or healthcare roles.
 - "bento": students and freshers outside software with little or no work experience.
 - Only use "spark" when the user explicitly asks for it.

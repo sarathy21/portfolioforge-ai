@@ -268,6 +268,41 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  prestige: {
+    name: 'Prestige',
+    category: 'Premium',
+    audience: ['Business', 'Creative'],
+    bestFor: 'Senior professionals, consultants and freelancers who want a high-end, client-ready page',
+    tier: 'free',
+    isNew: true,
+    description: 'A premium dark-and-gold editorial page: a large serif name, a framed portrait, a real-numbers strip, alternating project showcases and a gold timeline.',
+    wireframe: (
+      <div className="flex h-full w-full flex-col overflow-hidden bg-[#0B0B0D]">
+        <div className="flex items-center justify-between border-b border-[#2A2A30] px-2 py-1">
+          <span className="h-2.5 w-2.5 rounded-full border border-[#D4B25F]" />
+          <span className="h-1 w-10 rounded-sm bg-[#2A2A30]" />
+        </div>
+        <div className="flex flex-1 items-center gap-2 px-2.5">
+          <div className="flex-1 space-y-1">
+            <div className="h-px w-5 bg-[#D4B25F]" />
+            <div className="h-2.5 w-14 rounded-sm bg-[#F4F1EA]" />
+            <div className="h-2.5 w-10 rounded-sm bg-[#D4B25F]" />
+            <div className="h-1 w-12 rounded-sm bg-[#5A574F]" />
+          </div>
+          <div className="relative h-14 w-11 shrink-0">
+            <div className="absolute inset-0 translate-x-1 translate-y-1 border border-[#D4B25F]/60" />
+            <div className="absolute inset-0 border border-[#2A2A30] bg-[#1C1C21]" />
+          </div>
+        </div>
+        <div className="grid grid-cols-4 gap-1 border-t border-[#2A2A30] px-2 py-1.5">
+          <span className="h-2 border-l border-[#2A2A30] bg-[#D4B25F]/70" />
+          <span className="h-2 border-l border-[#2A2A30] bg-[#D4B25F]/70" />
+          <span className="h-2 border-l border-[#2A2A30] bg-[#D4B25F]/70" />
+          <span className="h-2 border-l border-[#2A2A30] bg-[#D4B25F]/70" />
+        </div>
+      </div>
+    ),
+  },
   cobalt: {
     name: 'Cobalt',
     category: 'Designer / UI-UX',
