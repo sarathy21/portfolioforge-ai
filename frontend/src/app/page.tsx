@@ -1,16 +1,5 @@
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BarChart3,
-  CheckCircle2,
-  FileText,
-  Link2,
-  MousePointerClick,
-  PenLine,
-  Rocket,
-  Sparkles,
-  UploadCloud,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 
 import { buttonVariants } from '@/components/ui/button';
 import {
@@ -20,141 +9,61 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
+import LandingShowcase from '@/components/templates/LandingShowcase';
+import { TEMPLATE_IDS } from '@/lib/template-ids';
 
 const FOCUS =
   'rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]';
 
 const NAV_LINKS = [
-  { href: '#features', label: 'Features' },
-  { href: '#how-it-works', label: 'How it works' },
   { href: '#templates', label: 'Templates' },
+  { href: '#product', label: 'Product' },
+  { href: '#pricing', label: 'Pricing' },
   { href: '#faq', label: 'FAQ' },
-];
-
-const TRUST_SIGNALS = [
-  { icon: MousePointerClick, label: 'No-code visual editor' },
-  { icon: Link2, label: 'Your own custom URL' },
-  { icon: BarChart3, label: 'Built-in view analytics' },
 ];
 
 const STEPS = [
   {
-    icon: UploadCloud,
-    title: 'Upload your PDF',
-    description:
-      'Drop in the resume you already have. AI reads it and pulls out your experience, education, skills and projects.',
+    title: 'Upload your resume',
+    description: 'A text-based PDF up to 4 MB. AI pulls out your experience, education, skills and projects.',
   },
   {
-    icon: PenLine,
-    title: 'Review and edit',
-    description:
-      'Check every extracted field in the visual editor, and fix anything it missed.',
+    title: 'Check it and pick a design',
+    description: `Correct anything the AI missed. It suggests one of ${TEMPLATE_IDS.length} templates based on your work and career stage.`,
   },
   {
-    icon: Rocket,
-    title: 'Publish',
-    description:
-      'Pick a template, choose your link and go live. Your portfolio stays private until you decide to publish it.',
+    title: 'Publish your link',
+    description: 'Your portfolio goes live at /p/your-name. It stays private until you publish.',
   },
 ];
 
-const FEATURES = [
+const PRODUCT = [
   {
-    icon: Sparkles,
-    title: 'AI resume extraction',
-    description:
-      'Turns a PDF resume into structured sections: contact details, roles, achievements, education, projects and certifications.',
+    title: 'Edit everything in a live preview',
+    text: 'The visual editor covers every section of your portfolio, with the result beside you as you type.',
+    points: [
+      'Profile, about, experience, projects, skills, education, certifications and contact',
+      'Reorder or hide any section',
+      'Upload your photo and project images',
+      'Light or dark mode, accent colour and background',
+    ],
   },
   {
-    icon: FileText,
-    title: '3 portfolio templates',
-    description:
-      'Minimal, Professional and Modern Developer layouts. Switch between them at any time without losing your content.',
-  },
-  {
-    icon: MousePointerClick,
-    title: 'Visual editor',
-    description:
-      'Edit text, reorder and hide sections, and see every change in a live preview before it goes public.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Portfolio analytics',
-    description:
-      'See how many people view your portfolio over time, right from your dashboard.',
-  },
-  {
-    icon: Link2,
-    title: 'Shareable link',
-    description:
-      'Every published portfolio gets a clean /p/your-name link to put on your resume, LinkedIn or email signature.',
+    title: 'See who is looking',
+    text: 'Each published portfolio has its own analytics in your dashboard.',
+    points: [
+      'Views over the last 7, 30 or 90 days',
+      'Which projects people click',
+      'Where your visitors come from',
+    ],
   },
 ];
 
-const TEMPLATES = [
-  {
-    name: 'Minimal',
-    description: 'Clean typography and plenty of white space. Lets your work speak for itself.',
-    preview: (
-      <div className="h-full bg-white p-4 flex flex-col gap-2">
-        <div className="h-3 w-24 rounded bg-[#172033]" />
-        <div className="h-2 w-32 rounded bg-[#D0D5DD]" />
-        <div className="mt-3 space-y-1.5">
-          <div className="h-1.5 w-full rounded bg-[#EAECF0]" />
-          <div className="h-1.5 w-5/6 rounded bg-[#EAECF0]" />
-          <div className="h-1.5 w-4/6 rounded bg-[#EAECF0]" />
-        </div>
-        <div className="mt-auto flex gap-1.5">
-          <div className="h-4 w-10 rounded-full border border-[#D0D5DD]" />
-          <div className="h-4 w-12 rounded-full border border-[#D0D5DD]" />
-          <div className="h-4 w-8 rounded-full border border-[#D0D5DD]" />
-        </div>
-      </div>
-    ),
-  },
-  {
-    name: 'Professional',
-    description: 'A structured layout with a timeline, suited to experienced candidates.',
-    preview: (
-      <div className="h-full bg-[#F8FAFC] flex">
-        <div className="w-1/3 bg-[#1E293B] p-3 flex flex-col gap-2">
-          <div className="h-6 w-6 rounded-full bg-[#64748B]" />
-          <div className="h-2 w-full rounded bg-[#94A3B8]" />
-          <div className="h-1.5 w-3/4 rounded bg-[#475569]" />
-          <div className="h-1.5 w-2/3 rounded bg-[#475569]" />
-        </div>
-        <div className="flex-1 p-3 space-y-2.5">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="flex gap-2">
-              <div className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-[#4F46E5]" />
-              <div className="flex-1 space-y-1">
-                <div className="h-1.5 w-3/4 rounded bg-[#CBD5E1]" />
-                <div className="h-1.5 w-1/2 rounded bg-[#E2E8F0]" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
-  },
-  {
-    name: 'Modern Developer',
-    description: 'A dark, code-inspired theme with project cards up front, built for engineers.',
-    preview: (
-      <div className="h-full bg-[#0B1120] p-4 flex flex-col gap-2 font-mono">
-        <div className="text-[9px] text-[#34D399]">~/portfolio $ whoami</div>
-        <div className="h-2.5 w-24 rounded bg-[#E2E8F0]" />
-        <div className="mt-2 grid grid-cols-2 gap-1.5 flex-1">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="rounded border border-[#1E293B] bg-[#111827] p-1.5 space-y-1">
-              <div className="h-1.5 w-2/3 rounded bg-[#818CF8]" />
-              <div className="h-1 w-full rounded bg-[#334155]" />
-            </div>
-          ))}
-        </div>
-      </div>
-    ),
-  },
+const PLAN = [
+  `All ${TEMPLATE_IDS.length} templates`,
+  'AI resume extraction',
+  'Visual editor with live preview',
+  'Public link and analytics',
 ];
 
 const FAQS = [
@@ -176,7 +85,7 @@ const FAQS = [
   },
   {
     q: 'Can I change the template later?',
-    a: 'Yes. Switch between Minimal, Professional and Modern Developer whenever you like; your content carries over.',
+    a: 'Yes. Switch between all the templates whenever you like; your content carries over.',
   },
   {
     q: 'Do I need to know how to code?',
@@ -193,99 +102,18 @@ function Logo() {
       >
         P
       </span>
-      <span className="text-[15px] font-semibold tracking-tight text-[#172033]">
+      <span className="hidden min-[400px]:inline text-[15px] font-semibold tracking-tight text-[#172033] whitespace-nowrap">
         PortfolioForge AI
       </span>
     </span>
   );
 }
 
-function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
+function SectionHeading({ title, text }: { title: string; text?: string }) {
   return (
-    <div className="max-w-2xl mx-auto text-center mb-12">
-      <p className="text-[12px] font-semibold uppercase tracking-wider text-[#4F46E5] mb-2">{eyebrow}</p>
-      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#172033]">{title}</h2>
-      {text && <p className="mt-3 text-[15px] md:text-base text-[#475467] leading-relaxed">{text}</p>}
-    </div>
-  );
-}
-
-function ProductMockup() {
-  return (
-    <div className="relative max-w-5xl mx-auto" aria-hidden="true">
-      <div className="absolute -inset-x-8 -top-8 -bottom-8 rounded-[32px] bg-gradient-to-b from-[#EEF2FF] to-transparent" />
-      <div className="relative grid md:grid-cols-[1fr_auto_1.6fr] items-center gap-4 md:gap-6">
-        {/* Resume PDF */}
-        <div className="rounded-xl border border-[#E7EAF0] bg-white p-5 shadow-[0_8px_24px_rgba(16,24,40,0.06)] text-left">
-          <div className="flex items-center gap-2 mb-4">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-red-50 text-red-600">
-              <FileText className="h-4 w-4" />
-            </span>
-            <span className="text-[12px] font-medium text-[#344054]">resume.pdf</span>
-          </div>
-          <div className="h-2.5 w-28 rounded bg-[#344054]" />
-          <div className="mt-1.5 h-1.5 w-36 rounded bg-[#D0D5DD]" />
-          {['Experience', 'Education', 'Skills'].map((label) => (
-            <div key={label} className="mt-4">
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-[#475467]">{label}</div>
-              <div className="mt-1.5 space-y-1">
-                <div className="h-1.5 w-full rounded bg-[#EAECF0]" />
-                <div className="h-1.5 w-4/5 rounded bg-[#EAECF0]" />
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Arrow */}
-        <div className="flex md:flex-col items-center justify-center gap-2 text-[#4F46E5]">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4F46E5] text-white shadow-lg shadow-indigo-200">
-            <Sparkles className="h-5 w-5" />
-          </span>
-          <ArrowRight className="h-4 w-4 rotate-90 md:rotate-0" />
-        </div>
-
-        {/* Live portfolio */}
-        <div className="rounded-xl border border-[#E7EAF0] bg-white shadow-[0_16px_40px_rgba(16,24,40,0.08)] overflow-hidden text-left">
-          <div className="px-4 py-2.5 border-b border-[#E7EAF0] bg-[#F7F8FA] flex items-center gap-3">
-            <div className="flex gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FDA29B]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FEC84B]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#6CE9A6]" />
-            </div>
-            <span className="flex-1 truncate rounded-md bg-white border border-[#E7EAF0] px-2.5 py-1 text-[11px] text-[#475467]">
-              /p/your-name
-            </span>
-          </div>
-          <div className="p-5 sm:p-6">
-            <div className="flex items-center gap-3">
-              <span className="h-11 w-11 shrink-0 rounded-full bg-gradient-to-br from-[#6366F1] to-[#A855F7]" />
-              <div className="flex-1">
-                <div className="h-3 w-32 rounded bg-[#172033]" />
-                <div className="mt-1.5 h-2 w-44 max-w-full rounded bg-[#D0D5DD]" />
-              </div>
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
-                <CheckCircle2 className="h-3 w-3" /> Published
-              </span>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-1.5">
-              {['TypeScript', 'React', 'Node.js', 'PostgreSQL', 'AWS'].map((s) => (
-                <span key={s} className="rounded-full bg-[#EEF2FF] px-2.5 py-0.5 text-[11px] font-medium text-[#4338CA]">
-                  {s}
-                </span>
-              ))}
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              {[0, 1].map((i) => (
-                <div key={i} className="rounded-lg border border-[#E7EAF0] p-3">
-                  <div className="h-16 rounded-md bg-gradient-to-br from-[#F2F4F7] to-[#EAECF0]" />
-                  <div className="mt-2 h-2 w-2/3 rounded bg-[#344054]" />
-                  <div className="mt-1.5 h-1.5 w-full rounded bg-[#EAECF0]" />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="mb-10 max-w-2xl">
+      <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-[#172033]">{title}</h2>
+      {text && <p className="mt-3 text-base text-[#475467] leading-relaxed">{text}</p>}
     </div>
   );
 }
@@ -324,13 +152,13 @@ export default function Home() {
             <Link
               href="/login"
               className={cn(
-                'text-[14px] font-medium text-[#475467] hover:text-[#172033] transition-colors px-2 sm:px-3 py-2',
+                'text-[14px] font-medium text-[#475467] hover:text-[#172033] transition-colors px-2 sm:px-3 py-2 whitespace-nowrap',
                 FOCUS
               )}
             >
               Log in
             </Link>
-            <Link href="/signup" className={cn(buttonVariants(), 'h-9 px-3 sm:px-4 text-[14px]')}>
+            <Link href="/sign-up" className={cn(buttonVariants(), 'h-9 px-3 sm:px-4 text-[14px]')}>
               Get started free
             </Link>
           </div>
@@ -338,141 +166,89 @@ export default function Home() {
       </header>
 
       <main id="main" className="flex-1">
-        {/* Hero */}
-        <section className="px-4 sm:px-6 pt-16 sm:pt-20 pb-20 overflow-hidden">
-          <div className="max-w-[1200px] mx-auto text-center">
-            <p className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] border border-[#E0E7FF] text-[#4338CA] text-[12px] font-medium mb-6">
-              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-              AI resume-to-portfolio builder
-            </p>
-
-            <h1 className="text-[36px] leading-[1.1] sm:text-5xl md:text-[60px] font-bold tracking-tight text-[#172033] max-w-4xl mx-auto">
-              Turn your resume into a <span className="text-[#4F46E5]">live portfolio</span> in 60 seconds
-            </h1>
-
-            <p className="mt-5 text-base md:text-lg text-[#475467] max-w-2xl mx-auto leading-relaxed">
-              Upload your PDF resume. AI turns it into a polished personal website you can edit
-              visually and share with one link. No code, no design skills needed.
-            </p>
-
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href="/signup"
-                className={cn(buttonVariants(), 'w-full sm:w-auto h-11 px-6 text-[15px]')}
-              >
-                <UploadCloud aria-hidden="true" />
-                Build my portfolio free
-              </Link>
-              <a
-                href="#how-it-works"
-                className={cn(buttonVariants({ variant: 'outline' }), 'w-full sm:w-auto h-11 px-6 text-[15px]')}
-              >
-                See how it works
-                <ArrowRight aria-hidden="true" />
-              </a>
+        <section id="templates" className="scroll-mt-16 px-4 sm:px-6 pt-14 sm:pt-20 pb-20">
+          <div className="max-w-[1200px] mx-auto">
+            <div className="mb-10 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+              <h1 className="text-[40px] leading-[1.05] md:text-[64px] font-semibold tracking-[-0.035em] text-[#172033]">
+                Your resume, published as a website
+              </h1>
+              <div>
+                <p className="text-base md:text-lg text-[#475467] leading-relaxed">
+                  Upload a PDF. AI fills in your portfolio, you edit it, and you share one link. Try the{' '}
+                  {TEMPLATE_IDS.length} templates below.
+                </p>
+                <Link href="/sign-up" className={cn(buttonVariants(), 'mt-5 w-full sm:w-auto h-11 px-6 text-[15px]')}>
+                  Build my portfolio free
+                </Link>
+              </div>
             </div>
-
-            <div className="mt-16">
-              <ProductMockup />
-            </div>
+            <LandingShowcase />
           </div>
         </section>
 
-        {/* Trust signals */}
-        <section aria-label="Included features" className="border-y border-[#E7EAF0] bg-white px-4 sm:px-6 py-6">
-          <ul className="max-w-[1200px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {TRUST_SIGNALS.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center justify-center gap-2 text-[13px] sm:text-[14px] font-medium text-[#344054]">
-                <Icon className="h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden="true" />
-                {label}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-16 px-4 sm:px-6 py-20 md:py-24">
+        <section id="how-it-works" className="border-t border-[#E7EAF0] bg-white px-4 sm:px-6 py-20">
           <div className="max-w-[1200px] mx-auto">
-            <SectionHeading
-              eyebrow="How it works"
-              title="From PDF to published in three steps"
-              text="No templates to wrestle with and no website builder to learn."
-            />
-            <ol className="grid md:grid-cols-3 gap-6">
-              {STEPS.map(({ icon: Icon, title, description }, i) => (
-                <li
-                  key={title}
-                  className="relative rounded-2xl bg-white border border-[#E7EAF0] p-6 shadow-[0_1px_3px_rgba(16,24,40,0.04)]"
-                >
-                  <div className="flex items-center justify-between mb-5">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5]">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="text-[13px] font-semibold text-[#475467]">Step {i + 1}</span>
-                  </div>
-                  <h3 className="text-lg font-semibold text-[#172033] mb-2">{title}</h3>
-                  <p className="text-[14px] text-[#475467] leading-relaxed">{description}</p>
+            <SectionHeading title="From PDF to published" />
+            <ol className="grid md:grid-cols-3 gap-8">
+              {STEPS.map(({ title, description }, i) => (
+                <li key={title} className="border-t-2 border-[#172033] pt-4">
+                  <h3 className="text-lg font-semibold mb-2">
+                    {i + 1}. {title}
+                  </h3>
+                  <p className="text-[15px] text-[#475467] leading-relaxed">{description}</p>
                 </li>
               ))}
             </ol>
           </div>
         </section>
 
-        {/* Features */}
-        <section id="features" className="scroll-mt-16 border-t border-[#E7EAF0] bg-white px-4 sm:px-6 py-20 md:py-24">
-          <div className="max-w-[1200px] mx-auto">
-            <SectionHeading
-              eyebrow="Features"
-              title="Everything you need to stand out"
-              text="A complete toolkit for turning a static resume into a portfolio people actually read."
-            />
-            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {FEATURES.map(({ icon: Icon, title, description }) => (
-                <li
-                  key={title}
-                  className="rounded-2xl bg-[#FBFCFE] border border-[#E7EAF0] p-6 transition-shadow hover:shadow-[0_8px_24px_rgba(16,24,40,0.06)]"
-                >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#EEF2FF] border border-[#E0E7FF] text-[#4F46E5] mb-4">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-[16px] font-semibold text-[#172033] mb-1.5">{title}</h3>
-                  <p className="text-[14px] text-[#475467] leading-relaxed">{description}</p>
-                </li>
-              ))}
-            </ul>
+        <section id="product" className="scroll-mt-16 border-t border-[#E7EAF0] px-4 sm:px-6 py-20">
+          <div className="max-w-[1200px] mx-auto divide-y divide-[#E7EAF0]">
+            {PRODUCT.map(({ title, text, points }) => (
+              <div key={title} className="grid gap-8 py-12 first:pt-0 last:pb-0 md:grid-cols-2">
+                <div>
+                  <h2 className="text-3xl font-semibold tracking-tight">{title}</h2>
+                  <p className="mt-3 text-base text-[#475467] leading-relaxed">{text}</p>
+                </div>
+                <ul className="space-y-3">
+                  {points.map((point) => (
+                    <li key={point} className="flex gap-3 text-[15px] text-[#344054]">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden="true" />
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* Templates */}
-        <section id="templates" className="scroll-mt-16 border-t border-[#E7EAF0] px-4 sm:px-6 py-20 md:py-24">
-          <div className="max-w-[1200px] mx-auto">
-            <SectionHeading
-              eyebrow="Templates"
-              title="Three designs, one click apart"
-              text="Your content stays the same. Pick the look that fits the job you want."
-            />
-            <ul className="grid md:grid-cols-3 gap-6">
-              {TEMPLATES.map((template) => (
-                <li key={template.name} className="rounded-2xl border border-[#E7EAF0] bg-white overflow-hidden shadow-[0_1px_3px_rgba(16,24,40,0.04)]">
-                  <div className="aspect-[4/3] border-b border-[#E7EAF0] p-4 bg-[#F2F4F7]" aria-hidden="true">
-                    <div className="h-full overflow-hidden rounded-lg shadow-[0_4px_12px_rgba(16,24,40,0.08)]">
-                      {template.preview}
-                    </div>
-                  </div>
-                  <div className="p-5">
-                    <h3 className="text-[16px] font-semibold text-[#172033]">{template.name}</h3>
-                    <p className="mt-1 text-[14px] text-[#475467] leading-relaxed">{template.description}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+        <section id="pricing" className="scroll-mt-16 border-t border-[#E7EAF0] bg-[#172033] px-4 sm:px-6 py-20">
+          <div className="max-w-[1200px] mx-auto grid gap-10 md:grid-cols-2 md:items-center text-white">
+            <div>
+              <h2 className="text-6xl font-semibold tracking-tight">Free</h2>
+              <p className="mt-3 text-base text-[#D0D5DD]">Create, publish and share without paying.</p>
+            </div>
+            <div className="rounded-xl bg-white p-6 text-[#172033]">
+              <ul className="space-y-3">
+                {PLAN.map((item) => (
+                  <li key={item} className="flex gap-3 text-[15px]">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/sign-up" className={cn(buttonVariants(), 'mt-6 w-full h-11 text-[15px]')}>
+                Create my account
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* FAQ */}
         <section id="faq" className="scroll-mt-16 border-t border-[#E7EAF0] bg-white px-4 sm:px-6 py-20 md:py-24">
           <div className="max-w-3xl mx-auto">
-            <SectionHeading eyebrow="FAQ" title="Questions, answered" />
+            <SectionHeading title="Questions" />
             <Accordion className="rounded-2xl border border-[#E7EAF0] bg-[#FBFCFE] px-5 sm:px-6">
               {FAQS.map((item) => (
                 <AccordionItem key={item.q} value={item.q} className="border-[#E7EAF0]">
@@ -488,38 +264,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Final CTA */}
-        <section className="px-4 sm:px-6 py-20">
-          <div className="max-w-[1200px] mx-auto rounded-3xl bg-[#172033] px-6 py-14 sm:px-12 text-center">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white">
-              Your next opportunity starts with a link
-            </h2>
-            <p className="mt-3 text-base text-[#D0D5DD] max-w-xl mx-auto">
-              Upload your resume and have a portfolio ready to share in about a minute.
-            </p>
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href="/signup"
-                className={cn(
-                  buttonVariants(),
-                  'w-full sm:w-auto h-11 px-6 text-[15px] focus-visible:ring-white/70'
-                )}
-              >
-                Get started free
-                <ArrowRight aria-hidden="true" />
-              </Link>
-              <Link
-                href="/login"
-                className={cn(
-                  'inline-flex w-full sm:w-auto h-11 items-center justify-center rounded-lg border border-white/25 px-6 text-[15px] font-medium text-white hover:bg-white/10 transition-colors',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
-                )}
-              >
-                Log in
-              </Link>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-[#E7EAF0] bg-white px-4 sm:px-6 py-10 text-[14px] text-[#475467]">
@@ -546,7 +290,7 @@ export default function Home() {
                 </Link>
               </li>
               <li>
-                <Link href="/signup" className={cn('hover:text-[#172033] transition-colors', FOCUS)}>
+                <Link href="/sign-up" className={cn('hover:text-[#172033] transition-colors', FOCUS)}>
                   Sign up
                 </Link>
               </li>
