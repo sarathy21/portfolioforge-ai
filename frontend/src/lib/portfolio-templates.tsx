@@ -14,6 +14,9 @@ export interface PortfolioTemplateDefinition {
   wireframe: React.ReactNode
 }
 
+/** Templates in this category get their own gallery section and a live demo page. */
+export const CATEGORY_3D = '3D Design'
+
 export const TEMPLATE_AUDIENCES = ['Tech', 'Business', 'Creative', 'Academic', 'Students'] as const
 export type TemplateAudience = (typeof TEMPLATE_AUDIENCES)[number]
 
@@ -305,7 +308,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
   },
   journey3d: {
     name: 'Journey 3D',
-    category: '3D Design',
+    category: CATEGORY_3D,
     audience: ['Tech', 'Creative'],
     bestFor: 'Developers and makers who want their story told as a scroll-driven 3D journey',
     tier: 'free',

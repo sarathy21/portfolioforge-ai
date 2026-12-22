@@ -401,7 +401,7 @@
     if (has('build')) { // 02 My Works: the real project cards deal in as app windows, each with its own category and status
       const g = new T.Group(); g.position.copy(stationAt(stations.length)).add(new T.Vector3(0.7, 0.18, 1.1)); g.rotation.y = -0.08; scene.add(g);  // forward and flat: the cards read like a real grid
       const P2 = DATA.projects, n = P2.length;
-      if (n > 6) { g.scale.setScalar(0.8); g.position.x -= 0.5; g.position.y += 0.05; }  // a third row: shrink so the grid still fits the frame
+      g.scale.setScalar(0.8); g.position.x -= 0.65; if (n > 6) g.position.y += 0.05;  // shrunk and shifted left so the grid fits a 16:10 frame at any count
       const cards = P2.map((p, i) => {
         const live = /^live$/i.test(p.status);
         const cardPanel = withDesc => panel([

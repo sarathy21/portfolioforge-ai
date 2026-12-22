@@ -19,7 +19,7 @@ import PrestigeTemplate from './templates/PrestigeTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
 
-const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; preview?: boolean }>> = {
+const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; preview?: boolean; live3d?: boolean }>> = {
   crimson: CrimsonTemplate,
   nebula: NebulaTemplate,
   ruby: RubyTemplate,
@@ -59,7 +59,8 @@ const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string 
 }
 
 /** `preview` renders without AnalyticsProvider, so links fall back to its no-op tracker and no events are sent. */
-export default function TemplateFactory({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
+/** `live3d` keeps a 3D layer on in preview mode; only for a page that holds nothing but the template. */
+export default function TemplateFactory({ portfolio, preview = false, live3d = false }: { portfolio: Portfolio; preview?: boolean; live3d?: boolean }) {
   // Old rows may still hold modern-developer / professional / minimal.
   const templateId = normalizeTemplateId(portfolio.content?.specification?.template ?? portfolio.template)
   const TemplateComponent = templates[templateId]
@@ -92,7 +93,7 @@ export default function TemplateFactory({ portfolio, preview = false }: { portfo
       data-template={templateId}
       data-mode={mode}
     >
-      <TemplateComponent portfolio={rendered} preview={preview} />
+      <TemplateComponent live3d={live3d} portfolio={rendered} preview={preview} />
       <p className="border-t border-current/10 px-4 py-4 text-center text-[0.8125rem]">
         Made with{' '}
         <a href="/" className="font-semibold underline underline-offset-4">

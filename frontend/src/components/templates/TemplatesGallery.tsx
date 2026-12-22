@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button'
 import { useDashboard } from '@/components/DashboardProvider'
 import TemplateFactory from '@/components/portfolio/TemplateFactory'
-import { PORTFOLIO_TEMPLATES, TEMPLATE_AUDIENCES, type TemplateAudience } from '@/lib/portfolio-templates'
+import { CATEGORY_3D, PORTFOLIO_TEMPLATES, TEMPLATE_AUDIENCES, type TemplateAudience } from '@/lib/portfolio-templates'
 import { makeDemoPortfolio } from '@/lib/demo-portfolio'
 import { DEFAULT_TEMPLATE_MODE, recommendForAnalysis, type TemplateId } from '@/lib/template-ids'
 import ScaledFrame from './ScaledFrame'
@@ -88,8 +88,20 @@ export default function TemplatesGallery() {
           No templates for this audience yet. Choose All to see every template.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((t) => (
+        <>
+          {[
+            { id: '3d', title: '3D', note: 'Scroll-driven 3D sites. Open Preview to try the live demo.', items: shown.filter((t) => t.category === CATEGORY_3D) },
+            { id: 'classic', title: 'Classic', note: null, items: shown.filter((t) => t.category !== CATEGORY_3D) },
+          ]
+            .filter((section) => section.items.length > 0)
+            .map((section) => (
+              <section key={section.id} aria-labelledby={`templates-${section.id}`} className="space-y-3">
+                <div>
+                  <h2 id={`templates-${section.id}`} className="text-[18px] font-semibold text-[#172033]">{section.title}</h2>
+                  {section.note && <p className="text-[13px] text-[#667085]">{section.note}</p>}
+                </div>
+                <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {section.items.map((t) => (
             <li key={t.id} className="flex flex-col overflow-hidden rounded-xl border border-[#E7EAF0] bg-white shadow-[0_1px_3px_rgba(16,24,40,0.02)]">
               <LiveThumbnail templateId={t.id} />
               <div className="flex flex-1 flex-col gap-3 p-4">
@@ -117,8 +129,11 @@ export default function TemplatesGallery() {
                 </div>
               </div>
             </li>
-          ))}
-        </ul>
+                  ))}
+                </ul>
+              </section>
+            ))}
+        </>
       )}
     </div>
   )

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, Monitor, Moon, Smartphone, Sun, Tablet } from 'lucide-react'
 import TemplateFactory from '@/components/portfolio/TemplateFactory'
-import { PORTFOLIO_TEMPLATES } from '@/lib/portfolio-templates'
+import { CATEGORY_3D, PORTFOLIO_TEMPLATES } from '@/lib/portfolio-templates'
 import { makeDemoPortfolio } from '@/lib/demo-portfolio'
 import { DEFAULT_TEMPLATE_MODE, type TemplateId } from '@/lib/template-ids'
 import ScaledFrame from './ScaledFrame'
@@ -27,6 +27,7 @@ export default function TemplatePreview({ templateId }: { templateId: TemplateId
   const [device, setDevice] = useState<(typeof DEVICES)[number]['id']>('desktop')
   const [mode, setMode] = useState<'light' | 'dark'>(DEFAULT_TEMPLATE_MODE[templateId])
   const width = DEVICES.find((d) => d.id === device)!.width
+  const is3d = info.category === CATEGORY_3D
   const portfolio = useMemo(() => makeDemoPortfolio(templateId, mode), [templateId, mode])
 
   return (
@@ -62,6 +63,15 @@ export default function TemplatePreview({ templateId }: { templateId: TemplateId
       <section aria-label={`${info.name} preview with sample data`} className="rounded-xl border border-[#E7EAF0] bg-[#F2F4F7] p-2 sm:p-3">
         <p className="mb-2 px-1 text-[12px] text-[#667085]">
           {info.name} · sample data from a fictional person. Links in the preview are not tracked.
+          {is3d && (
+            <>
+              {' '}
+              Live 3D demo: scroll inside the frame and click a card.{' '}
+              <a href={`/template-demo/${templateId}?mode=${mode}`} target="_blank" rel="noopener" className="font-medium text-[#4F46E5] underline">
+                Open full screen
+              </a>
+            </>
+          )}
         </p>
         <ScaledFrame
           key={device}
@@ -70,7 +80,12 @@ export default function TemplatePreview({ templateId }: { templateId: TemplateId
           className="min-h-[420px] rounded-lg bg-white"
           innerProps={{ tabIndex: 0, 'aria-label': 'Scrollable template preview', role: 'region' }}
         >
-          <TemplateFactory portfolio={portfolio} preview />
+          {is3d ? (
+            // The 3D layer restyles its whole page, so it runs in a frame of its own.
+            <iframe key={mode} src={`/template-demo/${templateId}?mode=${mode}`} title={`${info.name} live 3D demo`} className="h-full w-full border-0" />
+          ) : (
+            <TemplateFactory portfolio={portfolio} preview />
+          )}
         </ScaledFrame>
       </section>
     </div>

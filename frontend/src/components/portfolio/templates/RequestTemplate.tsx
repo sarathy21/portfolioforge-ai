@@ -491,7 +491,7 @@ function Response({ data, firstName, number, preview }: { data: PreparedPortfoli
 }
 
 /** `journey3d` adds sarathy.me's full-screen 3D journey (public/templates/journey-3d.js) over the same design. */
-export default function RequestTemplate({ portfolio, preview = false, journey3d = false }: { portfolio: Portfolio; preview?: boolean; journey3d?: boolean }) {
+export default function RequestTemplate({ portfolio, preview = false, journey3d = false, live3d = false }: { portfolio: Portfolio; preview?: boolean; journey3d?: boolean; live3d?: boolean }) {
   const data = polishPortfolio(preparePortfolio(portfolio))
   const dark = portfolio.content.specification.theme.mode === 'dark'
   const p = dark ? PALETTE.dark : PALETTE.light
@@ -616,7 +616,7 @@ export default function RequestTemplate({ portfolio, preview = false, journey3d 
       </noscript>
 
       {/* The preview frame shares its page with the editor, so the 3D layer (which restyles the page) stays off there. */}
-      {journey3d && !preview && (
+      {journey3d && (!preview || live3d) && (
         <Journey3D
           data-curiosity={showAbout ? 'about' : undefined}
           data-build={showBuild ? 'projects' : undefined}
