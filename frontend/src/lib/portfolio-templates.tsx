@@ -303,6 +303,26 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  journey3d: {
+    name: 'Journey 3D',
+    category: '3D Design',
+    audience: ['Tech', 'Creative'],
+    bestFor: 'Developers and makers who want their story told as a scroll-driven 3D journey',
+    tier: 'free',
+    isNew: true,
+    description: 'The sarathy.me 3D journey: scroll past a motherboard, project windows, stack layers and a git-log timeline, and click any card to open it.',
+    wireframe: (
+      <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#F5F6FA]">
+        <div className="absolute top-1.5 h-2 w-16 rounded-full border border-[#DCDFEC] bg-white" />
+        <div className="absolute h-px w-[120%] -rotate-12 bg-[#3B3BFF]/40" />
+        <div className="relative h-10 w-10 rotate-12 rounded-lg bg-[#3B3BFF] shadow-lg">
+          <div className="absolute -inset-2 -rotate-45 rounded-full border border-[#D6F25B]" />
+        </div>
+        <div className="absolute bottom-3 left-3 h-6 w-9 -rotate-6 rounded bg-[#0E1330]" />
+        <div className="absolute top-6 right-3 h-6 w-9 rotate-6 rounded border border-[#DCDFEC] bg-white" />
+      </div>
+    ),
+  },
   cobalt: {
     name: 'Cobalt',
     category: 'Designer / UI-UX',

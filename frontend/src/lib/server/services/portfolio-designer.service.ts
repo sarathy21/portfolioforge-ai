@@ -140,6 +140,7 @@ Choose the template by the person's field:
 - "crimson": designers, including UI/UX, product and graphic design.
 - "ruby": the same people as "crimson"; a lighter, softer layout. Prefer "crimson" unless the user asks for "ruby".
 - "cobalt": also designers; a bold blue-and-black layout. Use only if the user asks for "cobalt".
+- "journey3d": a scroll-driven 3D journey. Use only if the user asks for "3d".
 - "request": a light editorial page with an arch portrait, numbered chapters and a timeline. Use only if the user asks for "request".
 - "prestige": a premium dark-and-gold editorial layout for senior or client-facing people. Use only if the user asks for "prestige" or "premium".
 - "scholar": academic, research, teaching and medical or healthcare roles.

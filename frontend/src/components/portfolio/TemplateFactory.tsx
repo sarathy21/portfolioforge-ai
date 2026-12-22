@@ -14,6 +14,7 @@ import RubyTemplate from './templates/RubyTemplate'
 import CobaltTemplate from './templates/CobaltTemplate'
 import LuminaTemplate from './templates/LuminaTemplate'
 import RequestTemplate from './templates/RequestTemplate'
+import Journey3DTemplate from './templates/Journey3DTemplate'
 import PrestigeTemplate from './templates/PrestigeTemplate'
 import { AnalyticsProvider } from './AnalyticsProvider'
 import { FONT_VARIABLE_CLASSES } from './fonts'
@@ -24,6 +25,7 @@ const templates: Record<TemplateId, React.ComponentType<{ portfolio: Portfolio; 
   ruby: RubyTemplate,
   cobalt: CobaltTemplate,
   request: RequestTemplate,
+  journey3d: Journey3DTemplate,
   prestige: PrestigeTemplate,
   terminal: TerminalTemplate,
   executive: ExecutiveTemplate,
@@ -52,6 +54,7 @@ const TEMPLATE_ACCENT: Partial<Record<TemplateId, { light: string; dark: string 
   cobalt: { light: '#0b4ff5', dark: '#5b8cff' },
   lumina: { light: '#7c5cff', dark: '#9b82ff' },
   request: { light: '#3b3bff', dark: '#7c7cff' },
+  journey3d: { light: '#3b3bff', dark: '#7c7cff' },
   prestige: { light: '#7d5f18', dark: '#d4b25f' },
 }
 

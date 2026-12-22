@@ -20,6 +20,7 @@ import {
 import { ContactAnchor, ProjectAnchor, TrackedLink } from '../links'
 import { ContactForm, Reveal } from '../motion'
 import { BentoReveal, CopyEmail, Float, HeroHighlight, HeroIn, LimeHighlight, RequestNav, RequestProgress, Ring, ScrollLink, type Chapter } from './request-client'
+import { Journey3D } from './journey3d-client'
 
 // Request: a port of the sarathy.me design ("The Request"). A floating pill nav, an arch-portrait hero, numbered
 // chapters (Curiosity, Build, Stack, Journey, Response) in bento cards, a git-log journey and a travelling
@@ -207,12 +208,12 @@ function ProjectLinks({ project, size }: { project: PreparedProject; size: 'lg' 
   )
 }
 
-function Build({ projects, number }: { projects: PreparedProject[]; number: string }) {
+function Build({ projects, number, title }: { projects: PreparedProject[]; number: string; title: string }) {
   const [featured, ...rest] = projects
   const rowSpans = spans(rest.length)
   return (
     <Chapter id="projects" tone="canvas">
-      <ChapterHeader number={number} title={`Build — ${projects.length} ${projects.length === 1 ? 'Case Study' : 'Case Studies'}`} />
+      <ChapterHeader number={number} title={`${title} — ${projects.length} ${projects.length === 1 ? 'Case Study' : 'Case Studies'}`} />
       <div className="grid grid-cols-1 items-end gap-6 pt-10 pb-10 md:pt-12 md:pb-12 lg:grid-cols-12 lg:gap-8">
         <Reveal className="lg:col-span-7">
           <h2 id="projects-title" className={`${DISPLAY} text-[clamp(2rem,4.4cqi,3.35rem)] leading-[1.08] font-bold tracking-[-0.028em] text-balance text-[var(--r-ink)]`}>
@@ -489,7 +490,8 @@ function Response({ data, firstName, number, preview }: { data: PreparedPortfoli
   )
 }
 
-export default function RequestTemplate({ portfolio, preview = false }: { portfolio: Portfolio; preview?: boolean }) {
+/** `journey3d` adds sarathy.me's full-screen 3D journey (public/templates/journey-3d.js) over the same design. */
+export default function RequestTemplate({ portfolio, preview = false, journey3d = false }: { portfolio: Portfolio; preview?: boolean; journey3d?: boolean }) {
   const data = polishPortfolio(preparePortfolio(portfolio))
   const dark = portfolio.content.specification.theme.mode === 'dark'
   const p = dark ? PALETTE.dark : PALETTE.light
@@ -567,7 +569,7 @@ export default function RequestTemplate({ portfolio, preview = false }: { portfo
   // Chapters that exist, numbered in order.
   const present = [
     showAbout && CHAPTERS.about,
-    showBuild && CHAPTERS.projects,
+    showBuild && (journey3d ? { ...CHAPTERS.projects, label: 'My Works' } : CHAPTERS.projects),
     showStack && CHAPTERS.skills,
     showJourney && { id: journeyId, label: CHAPTERS.journey.label },
     showResponse && CHAPTERS.contact,
@@ -612,6 +614,20 @@ export default function RequestTemplate({ portfolio, preview = false }: { portfo
       <noscript>
         <style>{NO_SCRIPT_CSS}</style>
       </noscript>
+
+      {/* The preview frame shares its page with the editor, so the 3D layer (which restyles the page) stays off there. */}
+      {journey3d && !preview && (
+        <Journey3D
+          data-curiosity={showAbout ? 'about' : undefined}
+          data-build={showBuild ? 'projects' : undefined}
+          data-stack={showStack ? 'skills' : undefined}
+          data-journey={showJourney ? journeyId : undefined}
+          data-response={showResponse ? 'contact' : undefined}
+          data-words={allSkills.join('|').toUpperCase()}
+          data-initial={(firstName ?? 'P').charAt(0).toUpperCase()}
+          data-handle={handle}
+        />
+      )}
 
       <RequestNav brand={handle} chapters={chapters} cta={showResponse ? { href: '#contact', label: 'Contact' } : null} />
 
@@ -715,7 +731,7 @@ export default function RequestTemplate({ portfolio, preview = false }: { portfo
         </section>
 
         {showAbout && <About journey={showJourney} headline={data.headline} facts={shownFacts} number={numberOf('about')} />}
-        {showBuild && <Build projects={projects} number={numberOf('projects')} />}
+        {showBuild && <Build title={journey3d ? 'My Works' : 'Build'} projects={projects} number={numberOf('projects')} />}
         {showStack && <Stack groups={stackGroups} total={skillTotal} number={numberOf('skills')} />}
         {showJourney && <Journey id={journeyId} entries={entries} number={numberOf(journeyId)} />}
         {showResponse && <Response data={data} firstName={firstName} number={numberOf('contact')} preview={preview} />}
