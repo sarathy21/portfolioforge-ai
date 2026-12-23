@@ -16,6 +16,11 @@ export async function POST(req: NextRequest) {
       product_cart: [{ product_id: process.env.DODO_PAYMENTS_PRODUCT_ID!, quantity: 1 }],
       customer: { email: user.email, name: user.name ?? user.email },
       metadata: { app_user_id: user.id },
+      billing_currency: 'INR',
+      // UPI only shows as upi_intent, for an Indian billing address.
+      allowed_payment_method_types: ['upi_intent', 'credit', 'debit'],
+      // Card mandates would otherwise ask the bank to authorise up to Rs 15,000.
+      mandate_min_amount_inr_paise: 20900,
       return_url: `${back}?checkout=done`,
     });
     if (!session.checkout_url) throw new Error('Could not start checkout.');

@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { ChevronRight, Sparkles } from 'lucide-react'
 import { PORTFOLIO_TEMPLATES } from '@/lib/portfolio-templates'
 import { recommendTemplate } from '@/lib/template-ids'
+import { useDashboard } from '@/components/DashboardProvider'
+import SubscribeButton from '@/components/templates/SubscribeButton'
 
 interface TemplateStepProps {
   direction: string
@@ -17,13 +19,14 @@ interface TemplateStepProps {
 
 export default function TemplateStep({ direction, isEarlyCareer, value, onChange, onBack, onContinue }: TemplateStepProps) {
   const recommendedTemplate = recommendTemplate(direction, isEarlyCareer)
+  const { lockedTemplates } = useDashboard()
 
   return (
     <div className="p-6 md:p-8 animate-in fade-in slide-in-from-right-4 duration-300 flex flex-col h-full">
       <div className="shrink-0">
         <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">Select a template</h2>
         <p className="text-[13px] md:text-[14px] text-slate-500 mt-1">
-          All templates are free. We&apos;ve highlighted the one that fits your profile best.
+          We&apos;ve highlighted the one that fits your profile best.
         </p>
       </div>
 
@@ -59,7 +62,7 @@ export default function TemplateStep({ direction, isEarlyCareer, value, onChange
                       {isSelected && <span className="w-2 h-2 bg-slate-900 rounded-full" />}
                     </span>
                   </span>
-                  <span className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider">{tpl.category}</span>
+                  <span className="block text-[11px] font-medium text-slate-500 uppercase tracking-wider">{tpl.category}{tpl.tier === 'premium' && ' · Premium'}</span>
                   <span className="block text-[12px] text-slate-500 mt-1">{tpl.description}</span>
                 </span>
               </span>
@@ -72,9 +75,13 @@ export default function TemplateStep({ direction, isEarlyCareer, value, onChange
         <Button variant="ghost" onClick={onBack} className="h-11 md:h-9 text-[13px] text-slate-500 hidden md:flex">
           Back
         </Button>
-        <Button onClick={onContinue} className="w-full md:w-auto h-11 md:h-9 bg-slate-950 text-white hover:bg-slate-900 shadow-sm px-6">
-          Review & Create <ChevronRight className="w-4 h-4 ml-1.5" />
-        </Button>
+        {lockedTemplates.includes(value) ? (
+          <SubscribeButton className="w-full md:w-auto" />
+        ) : (
+          <Button onClick={onContinue} className="w-full md:w-auto h-11 md:h-9 bg-slate-950 text-white hover:bg-slate-900 shadow-sm px-6">
+            Review & Create <ChevronRight className="w-4 h-4 ml-1.5" />
+          </Button>
+        )}
       </div>
     </div>
   )

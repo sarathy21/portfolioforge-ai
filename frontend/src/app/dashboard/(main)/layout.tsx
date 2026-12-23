@@ -5,6 +5,7 @@ import { Portfolio } from '@/types/portfolio'
 import { DashboardDialogs } from '@/components/DashboardDialogs'
 import { fetchApi } from '@/lib/api-server'
 import { getAuthenticatedUser } from '@/lib/auth'
+import { lockedTemplates } from '@/lib/server/billing'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,10 +19,11 @@ export default async function DashboardLayout({
     redirect('/login')
   }
 
-  const [profileRes, portfoliosRes, resumesRes] = await Promise.all([
+  const [profileRes, portfoliosRes, resumesRes, locked] = await Promise.all([
     fetchApi<{ profile: { full_name?: string; email?: string } }>('/api/profile'),
     fetchApi<{ portfolios: Portfolio[] }>('/api/portfolios'),
     fetchApi<{ resumes: any[] }>('/api/resumes'),
+    lockedTemplates(user.id),
   ])
 
   const typedPortfolios = portfoliosRes?.portfolios || []
@@ -37,6 +39,7 @@ export default async function DashboardLayout({
       initialPortfolios={typedPortfolios}
       initialResumes={typedResumes}
       user={userData}
+      lockedTemplates={locked}
     >
       <AppShell user={userData}>
         {children}

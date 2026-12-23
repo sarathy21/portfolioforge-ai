@@ -37,3 +37,8 @@ test('webhook rejects a bad signature', async () => {
   const res = await POST(new NextRequest('http://localhost/api/webhooks/dodo', { method: 'POST', body: '{"type":"subscription.active"}', headers }));
   assert.equal(res.status, 401);
 });
+
+test('a portfolio keeps the premium template it was grandfathered with', async () => {
+  // Returns before any database lookup.
+  assert.equal(await isTemplateLocked('u', 'nebula', 'nebula'), false);
+});

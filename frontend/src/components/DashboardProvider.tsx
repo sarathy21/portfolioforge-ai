@@ -21,6 +21,8 @@ interface DashboardContextType {
   /** Template picked in the gallery; the create flow starts with it and does not replace it. */
   createInitialTemplate: TemplateId | undefined
   setCreateDialogOpen: (open: boolean, initialTemplate?: TemplateId) => void
+  /** Premium templates this user has not paid for. */
+  lockedTemplates: readonly string[]
 }
 
 const DashboardContext = createContext<DashboardContextType | undefined>(undefined)
@@ -29,12 +31,14 @@ export function DashboardProvider({
   children, 
   initialPortfolios, 
   initialResumes, 
-  user 
+  user,
+  lockedTemplates = [] 
 }: { 
   children: React.ReactNode
   initialPortfolios: Portfolio[]
   initialResumes: any[]
   user: { name: string; email: string }
+  lockedTemplates?: readonly string[]
 }) {
   const router = useRouter()
   const [portfolios, setPortfolios] = useState<Portfolio[]>(initialPortfolios)
@@ -153,6 +157,7 @@ export function DashboardProvider({
     })
     if (!res.ok) {
       if (res.status === 401) throw new Error('Your session expired. Please log in again.')
+      if (res.status === 402) throw new Error(PREMIUM_REQUIRED_MESSAGE)
       if (res.status === 404) throw new Error('Portfolio not found. It may have been deleted.')
       if (res.status === 400) throw new Error('This portfolio has data the server could not accept. Open it in the editor and save it first.')
       throw new Error(`Server error (${res.status}). The template was not changed.`)
@@ -165,7 +170,7 @@ export function DashboardProvider({
 
   return (
     <DashboardContext.Provider value={{
-      portfolios, resumes, user,
+      portfolios, resumes, user, lockedTemplates,
       handlePublish, handleRegenerate, handleDeletePortfolio,
       handleDeleteResume, handleCreateFromResume, handleApplyTemplate,
       isCreateDialogOpen, createInitialTemplate, setCreateDialogOpen

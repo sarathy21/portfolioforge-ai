@@ -32,6 +32,8 @@ export interface PortfolioRecord {
   template: string;
   content: any;
   is_published: boolean;
+  /** Premium template this portfolio keeps for free (published before it became premium). */
+  free_template?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -191,7 +193,7 @@ export async function deleteResume(userId: string, id: string): Promise<boolean>
 // --- Portfolios (strictly owner-scoped by userId) ---
 export async function listPortfolios(userId: string): Promise<PortfolioRecord[]> {
   const { rows } = await query<PortfolioRecord>(
-    `SELECT id, user_id, resume_id, slug, template, content, is_published, created_at, updated_at
+    `SELECT id, user_id, resume_id, slug, template, content, is_published, free_template, created_at, updated_at
      FROM portfolios
      WHERE user_id = $1
      ORDER BY updated_at DESC`,
@@ -202,7 +204,7 @@ export async function listPortfolios(userId: string): Promise<PortfolioRecord[]>
 
 export async function getPortfolioById(userId: string, id: string): Promise<PortfolioRecord | null> {
   const { rows } = await query<PortfolioRecord>(
-    `SELECT id, user_id, resume_id, slug, template, content, is_published, created_at, updated_at
+    `SELECT id, user_id, resume_id, slug, template, content, is_published, free_template, created_at, updated_at
      FROM portfolios
      WHERE id = $1 AND user_id = $2`,
     [id, userId]
@@ -212,7 +214,7 @@ export async function getPortfolioById(userId: string, id: string): Promise<Port
 
 export async function getPublishedPortfolioBySlug(slug: string): Promise<PortfolioRecord | null> {
   const { rows } = await query<PortfolioRecord>(
-    `SELECT id, user_id, resume_id, slug, template, content, is_published, created_at, updated_at
+    `SELECT id, user_id, resume_id, slug, template, content, is_published, free_template, created_at, updated_at
      FROM portfolios
      WHERE slug = $1 AND is_published = TRUE`,
     [slug]
@@ -230,13 +232,13 @@ export async function isSlugTaken(slug: string): Promise<boolean> {
 
 export async function createPortfolio(
   userId: string,
-  data: Omit<PortfolioRecord, 'id' | 'user_id' | 'is_published' | 'created_at' | 'updated_at'>
+  data: Omit<PortfolioRecord, 'id' | 'user_id' | 'is_published' | 'free_template' | 'created_at' | 'updated_at'>
 ): Promise<PortfolioRecord> {
   const id = crypto.randomUUID();
   const { rows } = await query<PortfolioRecord>(
     `INSERT INTO portfolios (id, user_id, resume_id, slug, template, content, is_published)
      VALUES ($1, $2, $3, $4, $5, $6::jsonb, FALSE)
-     RETURNING id, user_id, resume_id, slug, template, content, is_published, created_at, updated_at`,
+     RETURNING id, user_id, resume_id, slug, template, content, is_published, free_template, created_at, updated_at`,
     [
       id,
       userId,
@@ -261,7 +263,7 @@ export async function updatePortfolio(
          is_published = COALESCE($5, is_published),
          updated_at = now()
      WHERE id = $1 AND user_id = $2
-     RETURNING id, user_id, resume_id, slug, template, content, is_published, created_at, updated_at`,
+     RETURNING id, user_id, resume_id, slug, template, content, is_published, free_template, created_at, updated_at`,
     [
       id,
       userId,

@@ -68,7 +68,8 @@ export async function PUT(
       }
     }
 
-    if (existingPortfolio.is_published && (await isTemplateLocked(user.id, parsedSpec.data.template))) {
+    const currentTemplate = existingPortfolio.content?.specification?.template ?? existingPortfolio.template;
+    if (parsedSpec.data.template !== currentTemplate && (await isTemplateLocked(user.id, parsedSpec.data.template, existingPortfolio.free_template))) {
       return NextResponse.json({ error: PREMIUM_REQUIRED_MESSAGE }, { status: 402 });
     }
 

@@ -15,6 +15,7 @@ import ReviewStep from './steps/ReviewStep'
 import DirectionStep from './steps/DirectionStep'
 import TemplateStep from './steps/TemplateStep'
 import GeneratingStep from './steps/GeneratingStep'
+import { useDashboard } from '@/components/DashboardProvider'
 import { DEFAULT_TEMPLATE, recommendTemplate, type TemplateId } from '@/lib/template-ids'
 
 interface CreatePortfolioModalProps {
@@ -34,6 +35,7 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes, init
   const [direction, setDirection] = useState<string>('technical')
   const [template, setTemplate] = useState<string>(DEFAULT_TEMPLATE)
   const [uploadError, setUploadError] = useState<string | null>(null)
+  const { lockedTemplates } = useDashboard()
 
   useEffect(() => {
     if (open && initialTemplate) setTemplate(initialTemplate)
@@ -118,7 +120,8 @@ export default function CreatePortfolioModal({ open, onOpenChange, resumes, init
                   onChange={setDirection}
                   onContinue={() => {
                     // Preselect the recommended template; the user can still pick another one.
-                    if (!initialTemplate) setTemplate(recommendTemplate(direction, !resumeAnalysis?.experience?.length))
+                    const suggested = recommendTemplate(direction, !resumeAnalysis?.experience?.length)
+                    if (!initialTemplate) setTemplate(lockedTemplates.includes(suggested) ? DEFAULT_TEMPLATE : suggested)
                     setStep('design')
                   }}
                 />

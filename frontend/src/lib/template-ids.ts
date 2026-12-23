@@ -5,10 +5,10 @@ export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export const DEFAULT_TEMPLATE: TemplateId = 'terminal';
 
-/** Templates that need a subscription to be published. Editing and previewing stay free. */
+/** Templates that need a subscription to create or switch to. Previewing stays free. */
 export const PREMIUM_TEMPLATE_IDS: readonly TemplateId[] = ['nebula', 'request', 'prestige', 'journey3d'];
 export const PREMIUM_PRICE = '₹209 / month';
-export const PREMIUM_REQUIRED_MESSAGE = `This is a premium template. Subscribe (${PREMIUM_PRICE}) on the Templates page to publish it.`;
+export const PREMIUM_REQUIRED_MESSAGE = `This is a premium template. Subscribe (${PREMIUM_PRICE}) on the Templates page to use it.`;
 
 /** Ids stored by older versions of the app. Existing database rows still contain them. */
 export const LEGACY_TEMPLATE_MAP: Record<string, TemplateId> = {

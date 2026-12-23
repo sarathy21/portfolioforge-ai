@@ -36,10 +36,17 @@ export async function getBilling(userId: string) {
   return { premium: rows.some((r) => grantsAccess(r)), customerId: rows[0]?.customer_id ?? null };
 }
 
-/** True when this user may not put this template on a public page. */
-export async function isTemplateLocked(userId: string, template: unknown) {
-  if (!billingEnabled() || !PREMIUM_TEMPLATE_IDS.includes(normalizeTemplateId(template))) return false;
+/** True when this user may not use this template. `freeTemplate` is the one a portfolio keeps for free. */
+export async function isTemplateLocked(userId: string, template: unknown, freeTemplate?: string | null) {
+  const id = normalizeTemplateId(template);
+  if (!billingEnabled() || id === freeTemplate || !PREMIUM_TEMPLATE_IDS.includes(id)) return false;
   return !(await getBilling(userId)).premium;
+}
+
+/** Premium templates this user cannot pick yet; drives the lock labels in the dashboard. */
+export async function lockedTemplates(userId: string): Promise<readonly string[]> {
+  if (!billingEnabled() || (await getBilling(userId)).premium) return [];
+  return PREMIUM_TEMPLATE_IDS;
 }
 
 /** Stores what Dodo says now, so repeated or out-of-order webhooks end in the same state. */

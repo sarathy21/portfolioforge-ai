@@ -6,6 +6,7 @@ import { CheckCircle2, Loader2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useDashboard } from '@/components/DashboardProvider'
+import SubscribeButton from './SubscribeButton'
 import { PORTFOLIO_TEMPLATES } from '@/lib/portfolio-templates'
 import { normalizeTemplateId, type TemplateId } from '@/lib/template-ids'
 import type { Portfolio } from '@/types/portfolio'
@@ -33,7 +34,7 @@ export default function UseTemplateButton({
   variant?: 'default' | 'outline'
   className?: string
 }) {
-  const { portfolios, setCreateDialogOpen, handleApplyTemplate } = useDashboard()
+  const { portfolios, setCreateDialogOpen, handleApplyTemplate, lockedTemplates } = useDashboard()
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState<Step>('choose')
   const [selected, setSelected] = useState<string | null>(null)
@@ -79,6 +80,8 @@ export default function UseTemplateButton({
       setSaving(false)
     }
   }
+
+  if (lockedTemplates.includes(templateId)) return <SubscribeButton className={className} />
 
   return (
     <>

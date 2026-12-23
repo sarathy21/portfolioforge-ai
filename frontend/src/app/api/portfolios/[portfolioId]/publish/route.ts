@@ -35,7 +35,7 @@ export async function PATCH(
           { status: 400 }
         );
       }
-      if (await isTemplateLocked(user.id, parsedSpec.data.template)) {
+      if (await isTemplateLocked(user.id, parsedSpec.data.template, existingPortfolio.free_template)) {
         return NextResponse.json({ error: PREMIUM_REQUIRED_MESSAGE }, { status: 402 });
       }
     }

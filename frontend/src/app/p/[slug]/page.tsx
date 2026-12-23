@@ -35,7 +35,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ slug
 
   // A lapsed subscription (or a switch made by regenerate) shows the free default; the saved choice is kept.
   const shown = portfolio as unknown as Portfolio;
-  if (await isTemplateLocked(portfolio.user_id, shown.content.specification.template ?? shown.template)) {
+  if (await isTemplateLocked(portfolio.user_id, shown.content.specification.template ?? shown.template, portfolio.free_template)) {
     shown.content.specification.template = DEFAULT_TEMPLATE;
   }
 

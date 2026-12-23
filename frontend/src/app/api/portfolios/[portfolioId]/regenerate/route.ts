@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isTemplateLocked } from '@/lib/server/billing';
+import { normalizeTemplateId } from '@/lib/template-ids';
 import { requireAuthenticatedUser } from '@/lib/auth';
 import { HOUR_MS, rateLimit } from '@/lib/server/rate-limit';
 import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
@@ -58,6 +60,9 @@ export async function POST(
     const specification = await designPortfolio(normalizedAnalysis, {
       mode: currentMode === 'light' || currentMode === 'dark' ? currentMode : undefined,
     });
+    if (await isTemplateLocked(user.id, specification.template, existingPortfolio.free_template)) {
+      specification.template = normalizeTemplateId(existingPortfolio.content?.specification?.template ?? existingPortfolio.template);
+    }
     const keptCustom = ThemeCustomSchema.safeParse(currentTheme?.custom);
     if (currentTheme?.custom !== undefined && keptCustom.success) specification.theme.custom = keptCustom.data;
     const keptDensity = (currentTheme?.typography as { density?: unknown } | undefined)?.density;

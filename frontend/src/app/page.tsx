@@ -71,7 +71,7 @@ const FAQS = [
   {
     q: 'Is PortfolioForge AI free to use?',
     a: billingEnabled()
-      ? `Yes, with a free template. Premium templates are ${PREMIUM_PRICE} to publish; previewing and editing them is free.`
+      ? `Yes, with a free template. Previewing premium templates is free; building a portfolio with one costs ${PREMIUM_PRICE}.`
       : 'Yes. You can create an account, upload your resume, build a portfolio and publish it without paying.',
   },
   {

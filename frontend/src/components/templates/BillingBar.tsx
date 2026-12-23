@@ -13,10 +13,10 @@ export default async function BillingBar({ justPaid = false }: { justPaid?: bool
     <div className="flex flex-wrap items-center gap-3 rounded-xl border border-[#E7EAF0] bg-white p-4">
       <p role="status" className="mr-auto text-[13px] text-[#475467]">
         {premium
-          ? 'Premium is active. You can publish every template.'
+          ? 'Premium is active. You can use every template.'
           : justPaid
             ? 'Payment received. Premium can take a minute to switch on: reload this page.'
-            : `Premium templates: preview and edit free, ${PREMIUM_PRICE} to publish.`}
+            : `Premium templates: preview free, ${PREMIUM_PRICE} to use. Pay by UPI or card.`}
       </p>
       {customerId && (
         <form method="post" action="/api/billing/portal">

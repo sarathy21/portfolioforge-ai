@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isTemplateLocked } from '@/lib/server/billing';
+import { DEFAULT_TEMPLATE, PREMIUM_REQUIRED_MESSAGE } from '@/lib/template-ids';
 import { requireAuthenticatedUser } from '@/lib/auth';
 import { HOUR_MS, rateLimit } from '@/lib/server/rate-limit';
 import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
@@ -28,6 +30,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const { resumeId, template, direction } = body || {};
     console.log(`[Generate] request=${requestId} user=${user.id} start resumeId=${resumeId || 'latest'}`);
+
+    if (template && (await isTemplateLocked(user.id, template))) {
+      return NextResponse.json({ error: PREMIUM_REQUIRED_MESSAGE }, { status: 402 });
+    }
 
     let targetResume = null;
 
@@ -65,6 +71,8 @@ export async function POST(req: NextRequest) {
       direction,
     });
     console.log(`[Generate] request=${requestId} designPortfolioMs=${Date.now() - tAi}`);
+    // The designer may pick a premium template on its own.
+    if (await isTemplateLocked(user.id, specification.template)) specification.template = DEFAULT_TEMPLATE;
 
     const profile = await getProfile(user.id, { email: user.email, name: user.name });
     const candidateName = normalizedAnalysis.personal?.name || profile.full_name || 'portfolio';
