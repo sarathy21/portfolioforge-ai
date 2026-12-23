@@ -306,6 +306,24 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
       </div>
     ),
   },
+  crew: {
+    name: 'Crew 3D',
+    category: CATEGORY_3D,
+    audience: ['Tech', 'Creative'],
+    bestFor: 'Makers who want a page that builds itself in front of the visitor',
+    tier: 'premium',
+    isNew: true,
+    description: 'A live crew of cursors assembles the page as you scroll, around a pinned 3D stack that pulls apart layer by layer.',
+    wireframe: (
+      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[#07070b]">
+        <div className="text-[26px] font-black leading-none tracking-tight text-[#ff4a1c]">PORTFOLIO</div>
+        <div className="mt-1 h-1.5 w-12 rounded bg-[#f4f1ec]" />
+        <div className="absolute top-3 left-3 rounded bg-[#4fd1e8] px-1 text-[6px] font-bold text-[#07070b]">Copy</div>
+        <div className="absolute right-3 top-8 rounded bg-[#ffd83d] px-1 text-[6px] font-bold text-[#07070b]">Layout</div>
+        <div className="absolute bottom-3 left-8 rounded bg-[#52d98a] px-1 text-[6px] font-bold text-[#07070b]">Test</div>
+      </div>
+    ),
+  },
   journey3d: {
     name: 'Journey 3D',
     category: CATEGORY_3D,

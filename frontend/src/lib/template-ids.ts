@@ -1,12 +1,12 @@
 // Single source of truth for portfolio template ids. Safe to import from client and server code.
 
-export const TEMPLATE_IDS = ['ruby', 'cobalt', 'lumina', 'terminal', 'executive', 'studio', 'scholar', 'spark', 'bento', 'crimson', 'nebula', 'request', 'prestige', 'journey3d'] as const;
+export const TEMPLATE_IDS = ['ruby', 'cobalt', 'lumina', 'terminal', 'executive', 'studio', 'scholar', 'spark', 'bento', 'crimson', 'nebula', 'request', 'prestige', 'journey3d', 'crew'] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
 export const DEFAULT_TEMPLATE: TemplateId = 'terminal';
 
 /** Templates that need a subscription to create or switch to. Previewing stays free. */
-export const PREMIUM_TEMPLATE_IDS: readonly TemplateId[] = ['nebula', 'request', 'prestige', 'journey3d'];
+export const PREMIUM_TEMPLATE_IDS: readonly TemplateId[] = ['nebula', 'request', 'prestige', 'journey3d', 'crew'];
 export const PREMIUM_PRICE = '₹209 / month';
 export const PREMIUM_REQUIRED_MESSAGE = `This is a premium template. Subscribe (${PREMIUM_PRICE}) on the Templates page to use it.`;
 
@@ -32,6 +32,7 @@ export const DEFAULT_TEMPLATE_MODE: Record<TemplateId, 'light' | 'dark'> = {
   lumina: 'light',
   request: 'light',
   journey3d: 'light',
+  crew: 'dark',
   prestige: 'dark',
 };
 
