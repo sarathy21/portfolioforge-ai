@@ -75,7 +75,7 @@ async function renderAndClickAll(preview: boolean, templateId: string): Promise<
 }
 
 test('every template id has gallery info', async () => {
-  const { TEMPLATE_IDS } = await import('../src/lib/template-ids')
+  const { TEMPLATE_IDS, PREMIUM_TEMPLATE_IDS } = await import('../src/lib/template-ids')
   const { PORTFOLIO_TEMPLATES, TEMPLATE_AUDIENCES } = await import('../src/lib/portfolio-templates')
   for (const id of TEMPLATE_IDS) {
     const t = PORTFOLIO_TEMPLATES.find((x) => x.id === id)
@@ -83,7 +83,7 @@ test('every template id has gallery info', async () => {
     assert.ok(t.name && t.description && t.bestFor && t.wireframe, `${id} is missing text or a sketch`)
     assert.ok(t.audience.length >= 1 && t.audience.length <= 2, `${id} needs 1-2 audience tags`)
     assert.ok(t.audience.every((a) => (TEMPLATE_AUDIENCES as readonly string[]).includes(a)), `${id} has an unknown audience`)
-    assert.equal(t.tier, 'free')
+    assert.equal(t.tier, PREMIUM_TEMPLATE_IDS.includes(t.id) ? 'premium' : 'free')
     assert.equal(typeof t.isNew, 'boolean')
   }
   assert.equal(PORTFOLIO_TEMPLATES.length, TEMPLATE_IDS.length, 'gallery lists an id that is not a template')

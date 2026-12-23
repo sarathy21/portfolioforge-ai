@@ -7,7 +7,7 @@ import { useDashboard } from '@/components/DashboardProvider'
 import TemplateFactory from '@/components/portfolio/TemplateFactory'
 import { CATEGORY_3D, PORTFOLIO_TEMPLATES, TEMPLATE_AUDIENCES, type TemplateAudience } from '@/lib/portfolio-templates'
 import { makeDemoPortfolio } from '@/lib/demo-portfolio'
-import { DEFAULT_TEMPLATE_MODE, recommendForAnalysis, type TemplateId } from '@/lib/template-ids'
+import { DEFAULT_TEMPLATE_MODE, PREMIUM_PRICE, recommendForAnalysis, type TemplateId } from '@/lib/template-ids'
 import ScaledFrame from './ScaledFrame'
 import UseTemplateButton from './UseTemplateButton'
 
@@ -108,7 +108,11 @@ export default function TemplatesGallery() {
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <h3 className="mr-1 text-[15px] font-semibold text-[#172033]">{t.name}</h3>
-                    <span className={`${BADGE} bg-[#ECFDF3] text-[#067647]`}>Free</span>
+                    {t.tier === 'premium' ? (
+                      <span className={`${BADGE} bg-[#FEF3C7] text-[#92400E]`}>Premium · {PREMIUM_PRICE}</span>
+                    ) : (
+                      <span className={`${BADGE} bg-[#ECFDF3] text-[#067647]`}>Free</span>
+                    )}
                     {t.isNew && <span className={`${BADGE} bg-[#EEF2FF] text-[#4338CA]`}>New</span>}
                     {recommended === t.id && <span className={`${BADGE} bg-[#FFF4E5] text-[#93370D]`}>Recommended for you</span>}
                   </div>

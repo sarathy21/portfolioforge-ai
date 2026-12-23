@@ -1,4 +1,6 @@
 import { notFound } from 'next/navigation';
+import { isTemplateLocked } from '@/lib/server/billing';
+import { DEFAULT_TEMPLATE } from '@/lib/template-ids';
 import TemplateFactory from '@/components/portfolio/TemplateFactory';
 import { Portfolio } from '@/types/portfolio';
 import { Metadata } from 'next';
@@ -31,5 +33,11 @@ export default async function PortfolioPage({ params }: { params: Promise<{ slug
     notFound();
   }
 
-  return <TemplateFactory portfolio={portfolio as unknown as Portfolio} />;
+  // A lapsed subscription (or a switch made by regenerate) shows the free default; the saved choice is kept.
+  const shown = portfolio as unknown as Portfolio;
+  if (await isTemplateLocked(portfolio.user_id, shown.content.specification.template ?? shown.template)) {
+    shown.content.specification.template = DEFAULT_TEMPLATE;
+  }
+
+  return <TemplateFactory portfolio={shown} />;
 }

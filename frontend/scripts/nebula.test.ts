@@ -146,7 +146,7 @@ test('recommendation: developers, engineers and CS/MCA students and freshers get
   assert.ok((TEMPLATE_IDS as readonly string[]).includes('nebula'))
   assert.equal(DEFAULT_TEMPLATE_MODE.nebula, 'dark')
   const meta = PORTFOLIO_TEMPLATES.find((t) => t.id === 'nebula')!
-  assert.deepEqual([meta.name, meta.category, meta.tier, meta.isNew], ['Nebula', 'Developer', 'free', true])
+  assert.deepEqual([meta.name, meta.category, meta.tier, meta.isNew], ['Nebula', 'Developer', 'premium', true])
 
   assert.equal(recommendTemplate('technical', false, 'Senior software engineer'), 'nebula')
   assert.equal(recommendTemplate('technical', true, 'MCA student, Python and SQL'), 'nebula')

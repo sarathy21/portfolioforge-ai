@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isTemplateLocked } from '@/lib/server/billing';
+import { PREMIUM_REQUIRED_MESSAGE } from '@/lib/template-ids';
 import { requireAuthenticatedUser } from '@/lib/auth';
 import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { ResumeAnalysisSchema } from '@/lib/server/services/nemotron.service';
@@ -64,6 +66,10 @@ export async function PUT(
           { status: 400 }
         );
       }
+    }
+
+    if (existingPortfolio.is_published && (await isTemplateLocked(user.id, parsedSpec.data.template))) {
+      return NextResponse.json({ error: PREMIUM_REQUIRED_MESSAGE }, { status: 402 });
     }
 
     const updatedPortfolio = await updatePortfolio(user.id, portfolioId, {

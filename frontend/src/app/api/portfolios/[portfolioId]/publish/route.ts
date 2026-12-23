@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isTemplateLocked } from '@/lib/server/billing';
+import { PREMIUM_REQUIRED_MESSAGE } from '@/lib/template-ids';
 import { requireAuthenticatedUser } from '@/lib/auth';
 import { assertValidUuid, authErrorResponse } from '@/lib/server/api-auth';
 import { ResumeAnalysisSchema } from '@/lib/server/services/nemotron.service';
@@ -32,6 +34,9 @@ export async function PATCH(
           { error: 'Cannot publish portfolio with invalid data.' },
           { status: 400 }
         );
+      }
+      if (await isTemplateLocked(user.id, parsedSpec.data.template)) {
+        return NextResponse.json({ error: PREMIUM_REQUIRED_MESSAGE }, { status: 402 });
       }
     }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { PREMIUM_REQUIRED_MESSAGE } from '@/lib/template-ids'
 import { useState, useEffect } from 'react'
 import { Portfolio } from '@/types/portfolio'
 import { Settings2, ExternalLink, CheckCircle2, Copy } from 'lucide-react'
@@ -65,6 +66,7 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
         body: JSON.stringify({ content: workingPortfolio.content, template: workingPortfolio.template })
       })
 
+      if (res.status === 402) alert(PREMIUM_REQUIRED_MESSAGE)
       if (!res.ok) throw new Error('Failed to save portfolio')
 
       const { portfolio } = await res.json()
@@ -92,6 +94,7 @@ export default function VisualEditor({ initialPortfolio }: { initialPortfolio: P
         body: JSON.stringify({ isPublished: true })
       })
 
+      if (res.status === 402) alert(PREMIUM_REQUIRED_MESSAGE)
       if (!res.ok) throw new Error('Failed to publish portfolio')
 
       const { portfolio } = await res.json()

@@ -9,7 +9,7 @@ export interface PortfolioTemplateDefinition {
   audience: TemplateAudience[]
   /** One line shown in the gallery. */
   bestFor: string
-  tier: 'free'
+  tier: 'free' | 'premium'
   isNew: boolean
   wireframe: React.ReactNode
 }
@@ -243,7 +243,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     category: 'Personal brand',
     audience: ['Tech', 'Creative'],
     bestFor: 'Developers and makers who want a personal, story-led page with a clear journey',
-    tier: 'free',
+    tier: 'premium',
     isNew: true,
     description: 'The sarathy.me design: a floating pill nav, an arch portrait with lime accents, numbered chapters in bento cards, a git-log journey and a travelling progress bar.',
     wireframe: (
@@ -276,7 +276,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     category: 'Premium',
     audience: ['Business', 'Creative'],
     bestFor: 'Senior professionals, consultants and freelancers who want a high-end, client-ready page',
-    tier: 'free',
+    tier: 'premium',
     isNew: true,
     description: 'A premium dark-and-gold editorial page: a large serif name, a framed portrait, a real-numbers strip, alternating project showcases and a gold timeline.',
     wireframe: (
@@ -311,7 +311,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     category: CATEGORY_3D,
     audience: ['Tech', 'Creative'],
     bestFor: 'Developers and makers who want their story told as a scroll-driven 3D journey',
-    tier: 'free',
+    tier: 'premium',
     isNew: true,
     description: 'The sarathy.me 3D journey: scroll past a motherboard, project windows, stack layers and a git-log timeline, and click any card to open it.',
     wireframe: (
@@ -365,7 +365,7 @@ const DEFINITIONS: Record<TemplateId, Omit<PortfolioTemplateDefinition, 'id'>> =
     category: 'Developer',
     audience: ['Tech', 'Students'],
     bestFor: 'Developers, engineers and CS students who want a modern dark look',
-    tier: 'free',
+    tier: 'premium',
     isNew: true,
     description: 'A dark developer page: your photo on a glowing circle, a code card with your own details, skill bars and numbered project cards.',
     wireframe: (

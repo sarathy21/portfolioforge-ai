@@ -1,5 +1,6 @@
 'use client'
 
+import { PREMIUM_REQUIRED_MESSAGE } from '@/lib/template-ids'
 import React, { createContext, useContext, useState } from 'react'
 import { Portfolio } from '@/types/portfolio'
 import { useRouter } from 'next/navigation'
@@ -63,6 +64,7 @@ export function DashboardProvider({
       
       if (!res.ok) {
         if (res.status === 401) throw new Error('Authentication expired. Please log in again.')
+        if (res.status === 402) throw new Error(PREMIUM_REQUIRED_MESSAGE)
         if (res.status === 403) throw new Error('Permission denied. You cannot modify this portfolio.')
         if (res.status === 404) throw new Error('Portfolio not found. It may have been deleted.')
         throw new Error(`Server error (${res.status}). Failed to publish.`)

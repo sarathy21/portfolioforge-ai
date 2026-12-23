@@ -10,7 +10,8 @@ import {
 } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 import LandingShowcase from '@/components/templates/LandingShowcase';
-import { TEMPLATE_IDS } from '@/lib/template-ids';
+import { PREMIUM_PRICE, PREMIUM_TEMPLATE_IDS, TEMPLATE_IDS } from '@/lib/template-ids';
+import { billingEnabled } from '@/lib/server/billing';
 
 const FOCUS =
   'rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4F46E5]';
@@ -60,7 +61,7 @@ const PRODUCT = [
 ];
 
 const PLAN = [
-  `All ${TEMPLATE_IDS.length} templates`,
+  billingEnabled() ? `${TEMPLATE_IDS.length - PREMIUM_TEMPLATE_IDS.length} free templates` : `All ${TEMPLATE_IDS.length} templates`,
   'AI resume extraction',
   'Visual editor with live preview',
   'Public link and analytics',
@@ -69,7 +70,9 @@ const PLAN = [
 const FAQS = [
   {
     q: 'Is PortfolioForge AI free to use?',
-    a: 'Yes. You can create an account, upload your resume, build a portfolio and publish it without paying.',
+    a: billingEnabled()
+      ? `Yes, with a free template. Premium templates are ${PREMIUM_PRICE} to publish; previewing and editing them is free.`
+      : 'Yes. You can create an account, upload your resume, build a portfolio and publish it without paying.',
   },
   {
     q: 'What kind of resume can I upload?',
@@ -227,7 +230,10 @@ export default function Home() {
           <div className="max-w-[1200px] mx-auto grid gap-10 md:grid-cols-2 md:items-center text-white">
             <div>
               <h2 className="text-6xl font-semibold tracking-tight">Free</h2>
-              <p className="mt-3 text-base text-[#D0D5DD]">Create, publish and share without paying.</p>
+              <p className="mt-3 text-base text-[#D0D5DD]">
+                Create, publish and share without paying.
+                {billingEnabled() && ` Premium templates: ${PREMIUM_PRICE}.`}
+              </p>
             </div>
             <div className="rounded-xl bg-white p-6 text-[#172033]">
               <ul className="space-y-3">
